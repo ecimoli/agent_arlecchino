@@ -2,7 +2,7 @@
 """
 Created on Sat Jun 15 20:36:55 2019
 
-@author: d_turner
+@author: d_turner & e_cimoli
 """
 
 import numpy as np
@@ -23,23 +23,18 @@ def f_NDVI(bands,reflec,red_wl,nir_wl):
     nir_index=temp.index(min(temp))
 
     #calculate number of pixels to process
-    rows=reflec.shape[1]
+    rows=reflec.shape[0]
     ndvi=np.zeros(rows,dtype=float)
     ndvi[:]=-1
     
     # extract RED and NIR reflectances and calc NDVI for each pixel
     for r in range(rows):
-        RED=reflec[red_index,r]
-        NIR=reflec[nir_index,r]
+        RED=reflec[r, red_index]
+        NIR=reflec[r, nir_index]
         if NIR != 0 and RED != 0 :
             ndvi[r]=(NIR-RED)/(NIR+RED)
 
     return ndvi
-
-
-
-
-
 
 
 def f_MCARI2(bands,reflec,wl1,wl2,wl3):
@@ -202,9 +197,6 @@ def f_TO(bands,reflec,wl1,wl2,wl3,wl4):
 #
 #    return output
 
-
-
-
 def f_ANMB(bands,reflec,waveMBD):
 
     #% This is script computing the ANMB optical index from reflectance
@@ -252,3 +244,8 @@ def f_ANMB(bands,reflec,waveMBD):
     return ANMB
 
 
+    # def f_AUC(bands,reflec,waveMBD):
+        
+    # def f_LAUC(bands,reflec,waveMBD):
+    
+    # def f_ANCB(bands,reflec,waveMBD):
