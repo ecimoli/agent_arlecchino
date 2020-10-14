@@ -4,11 +4,47 @@ Created on Mon Oct  5 14:44:08 2020
 
 @author: ecimoli
 """
-
->>> # Save the first 10 principal components of an image
-data = open_image('92AV3C.lan').load()
+from spectral import kmeans
+import matplotlib.pyplot as plt
 from spectral import principal_components
-pc = principal_components(envi_data)
+
+#%%
+# K-means clustering
+
+(m, c) = kmeans(spec_array, 5, 30)
+
+view = imshow(m, (30, 20, 10), classes=gt)
+
+# plot cluster centers
+
+for i in range(c.shape[0]):
+     plt.plot(c[i])
+   
+   
+#%% PCA
+
+# Save the first 10 principal components of an image
+
+pc = principal_components(spec_array)
+
+# Display covariance matrix 
+v = imshow(pc.cov)
+
+# Select eigenvalues variance range
+
+pc_red = pc.reduce(fraction=0.9)
+
+for i in range(pc_red.eigenvectors.shape[0]):
+     plt.plot(bands,pc_red.eigenvectors[:,i])
+   
+plt.plot(bands,pc.eigenvectors[:,0:3])    
+
+# Visualize 
+
+xdata = pc.transform(spec_array)
+spy.settings.WX_GL_DEPTH_SIZE = 16
+w = spy.view_nd(xdata[:,:,:3])
+
 pcdata = pc.reduce(num=10).transform(data)
 envi.save_image('pcimage.hdr', pcdata, dtype=np.float32)
 

@@ -249,3 +249,5 @@ def f_ANMB(bands,reflec,waveMBD):
     # def f_LAUC(bands,reflec,waveMBD):
     
     # def f_ANCB(bands,reflec,waveMBD):
+        
+    # def f_
