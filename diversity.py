@@ -20,4 +20,4 @@ Created on Mon Oct 12 12:45:51 2020
 # spectrally, functionally or phylogenetically distinct units in a community (which
 # can be species, other phylogenetic or functional groups, individuals or image
 # pixels) based on the number of units, the regularity (evenness) and dispersion
-# of their distribution in mathematical space (see below).
+# of their distribution in mathematical space (see below).I shall make it
