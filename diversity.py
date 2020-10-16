@@ -21,3 +21,4 @@ Created on Mon Oct 12 12:45:51 2020
 # can be species, other phylogenetic or functional groups, individuals or image
 # pixels) based on the number of units, the regularity (evenness) and dispersion
 # of their distribution in mathematical space (see below).I shall make it
+ce la faro
