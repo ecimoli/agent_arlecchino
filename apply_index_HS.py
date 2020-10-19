@@ -55,9 +55,9 @@ if __name__ == '__main__':
     start_time = time.perf_counter()
 
     #specify teh input/output files
-    in_data = r"D:\OneDrive - University of Tasmania\indices\pass4_f2_rad_savgol_trim_geo.bsq"
-    in_data_hdr = r"D:\OneDrive - University of Tasmania\indices\pass4_f2_rad_savgol_trim_geo.hdr"
-    out_data = r"D:\OneDrive - University of Tasmania\indices\pass4a_veg.bsq"
+    in_data = r"C:/Users/ecimoli/Downloads/data_tests/Samford3_16113_18658_rad_geo.bsq"
+    in_data_hdr = r"C:/Users/ecimoli/Downloads/data_tests/Samford3_16113_18658_rad_geo.hdr"
+    out_data = r"C:/Users/ecimoli/Downloads/data_tests/veg.bsq"
     
     
     # open the envi inputfile
@@ -74,15 +74,14 @@ if __name__ == '__main__':
     for b in range(num_bands):
         bands[b]=str(data.tags(b+1)).split("'")[3]
 
-
     # read image data
     image=data.read()
 
     # set up shared variables for input/output
     X_shape = (num_bands, lines, rows)
     OUT_shape = (num_out, lines, rows)
-    X = RawArray('f', X_shape[0] * X_shape[1] * X_shape[2] )
-    OUT = RawArray('f', OUT_shape[0] * OUT_shape[1] * OUT_shape[2] )
+    X = RawArray('f', X_shape[0] * X_shape[1] * X_shape[2])
+    OUT = RawArray('f', OUT_shape[0] * OUT_shape[1] * OUT_shape[2])
 
     # Wrap X amd OUT as numpy arrays so we can easily manipulates their data.
     X_np = np.frombuffer(X,dtype=np.float32).reshape(X_shape)

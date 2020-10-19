@@ -36,8 +36,14 @@ pc_red = pc.reduce(fraction=0.9)
 
 for i in range(pc_red.eigenvectors.shape[0]):
      plt.plot(bands,pc_red.eigenvectors[:,i])
-   
-plt.plot(bands,pc.eigenvectors[:,0:3])    
+     
+# plot specific components loadings
+     
+n_pc = 3   
+plt.plot(bands,pc.eigenvectors[:,0:n_pc])    
+
+# plot image loading 
+
 
 # Visualize 
 

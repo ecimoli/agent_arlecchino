@@ -170,9 +170,6 @@ def f_TO(bands,reflec,wl1,wl2,wl3,wl4):
             TO[r] = 1.0
     return TO
 
-
-
-#
 #def f_cont_remove(bands,reflec):
 #    # bands = vector of wavelengths [nm] entering of teh input spectra
 #    # reflec = vector of reflectance values per each wavelength defined in bands vector
@@ -234,7 +231,6 @@ def f_ANMB(bands,reflec,waveMBD):
         for ii in range(n-1):
             auc[ii]=(bands[ii+1]- bands[ii])*(crmb[ii,p]+ crmb[ii+1,p])
 
-    
 
         #% computation of the ANMB
         AUC = np.sum(auc)
@@ -250,4 +246,4 @@ def f_ANMB(bands,reflec,waveMBD):
     
     # def f_ANCB(bands,reflec,waveMBD):
         
-    # def f_
+    # def f_TRIBAND(schneider)

@@ -24,7 +24,7 @@ sys.path.append(r'C:/Users/ecimoli/Documents/GitHub/HyperSpecCode')
 # import modules
 import indices
 
-#%% import ENVI data
+#%% import entire ENVI image data
 # set path image data to be imported
 
 # forest
@@ -36,11 +36,13 @@ test_file_hdr=('C:/Users/ecimoli/Downloads/data_tests/Samford3_16113_18658_rad_g
 test_file_raw=('C:/Users/ecimoli/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.dat')
 test_file_hdr=('C:/Users/ecimoli/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.hdr')
 
-# open ENVI image 
+# open ENVI image in Spy class
 envi_data=envi.open(test_file_hdr, test_file_raw)
 
-# read hdr data
+# read hdr data in Spy class
 hdr_data=envi.read_envi_header(test_file_hdr)
+
+#%% import using numpy arrays
 
 # extract sensor information
 
@@ -48,10 +50,14 @@ bands_str=hdr_data['wavelength']
 
 bands=[float(i) for i in bands_str]
 
-# display all info
-print(envi_data)
+# extract image array and geo data (useful for georeferenced images)
+data, geodata=load_data(test_file_raw, gdal_driver='GTiff')
+plt.imshow(data)
 
-print(hdr_data)
+# import as memmap
+
+spec_array = envi_data.open_memmap()
+view = imshow(spec_array)
 
 #%% visualization
 
@@ -77,6 +83,7 @@ view = imshow(envi_data, (bandAi, bandBi, bandCi))
 print(view)
 
 # hypercube
+
 view_cube(envi_data, bands=[bandAi, bandBi, bandCi])
 
 # basic spectral stats from SpyFile
@@ -89,10 +96,12 @@ plt.ylabel('Radiance/Reflectance')
 plt.show()
 
 
-# select a specific pixel
-pixel = envi_data[50,100]
+# basic stats
+mean_spec=spec_array.mean(axis=2)
 
-#%% extract area of interest from hypercube into numpy array
+
+
+#%% extract area of interest from hypercube into numpy array and vectors (for testing image subchunk)
 
 # select wavelength range of interest
 
@@ -110,31 +119,30 @@ spec_array=envi_data[1000:2000, 1000:2000, minbi:maxbi]
 
 spec_array=envi_data[:, :, minbi:maxbi]
 
-# basic stats
-
-mean_spec=spec_array.mean(axis=2)
-
-
-
-# unfold data cube 3D to 2D
-
-unfold_spec = spec_array.reshape(-1,len(spec_array[1,1,:]))
-
-# import as memmap
-
-spec_memmap = envi_data.open_memmap()
-
-view = imshow(spec_memmap)
-
 # from bounding boxes ROI
 
+drawing = False
+mode = True
+roi_corners = []
+ix, iy = -1, -1
+mean_DN = []
+reflectance = []
+brightness = 1.0
 
+(image, ndv, alpha, GeoTransform, Projection, driver) = Read_Image(test_file_raw)
+
+draw_polygon(event,x,y,flags,param)
     
 #%% normalization
 
 #% by single vector
 
-#%%
+#%% Apply specific indices to imagery
+
+# unfold data cube 3D to 2D
+
+unfold_spec = spec_array.reshape(-1,len(bands))
+
 # apply a specific index from the indices module (no georefercing)
 
 NDVI_proc = indices.f_NDVI(bands,unfold_spec,650,750)
@@ -146,9 +154,16 @@ plt.colorbar()
 plt.show()
 
 
-#%% create new files
+#%% Ouputfiles
+
+# output in ENVI format without georeferencing
 
 envi.save_image('C:/Users/ecimoli/Downloads/data_tests/proc.hdr', sub_sample, dtype=np.float32, ext='bil',interleave='bil')
+
+# output modified georeferenced image data in geoTIF
+
+file_out="C:/Users/ecimoli/Downloads/data_tests/test.tif"
+array2raster(NDVI_proc, geodata, file_out, gdal_driver='GTiff')
 
 #%% cache data, load the entire image into memory (only for small chunks)
 
