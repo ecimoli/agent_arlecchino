@@ -15,7 +15,6 @@ FIELDS = [
     'data type'
     ]
 
-
 def read_header(fpath, process = True) -> dict:
     with open(fpath, 'r') as fp:
         lines = fp.readlines()
@@ -118,6 +117,3 @@ def load_envi(header_file, data_file = None, data_suffix = '.dat') -> xr.DataArr
                         coords=dict(W=header['wavelength']))
     logger.debug(f'Loaded cube: {cube}')
     return cube
-# test
-
-load_envi(header_file, data_file = None, data_suffix = '.dat') -> xr.DataArray:
