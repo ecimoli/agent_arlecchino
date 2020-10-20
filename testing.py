@@ -28,8 +28,8 @@ import indices
 # set path image data to be imported
 
 # forest
-test_file_raw=('C:/Users/ecimoli/Downloads/data_tests/Samford3_16113_18658_rad_geo.bsq')
-test_file_hdr=('C:/Users/ecimoli/Downloads/data_tests/Samford3_16113_18658_rad_geo.hdr')
+test_file_raw=('C:/Users/emici/Downloads/data_tests/Samford3_16113_18658_rad_geo.bsq')
+test_file_hdr=('C:/Users/emici/Downloads/data_tests/Samford3_16113_18658_rad_geo.hdr')
 
 # sea ice
 
@@ -50,9 +50,12 @@ bands_str=hdr_data['wavelength']
 
 bands=[float(i) for i in bands_str]
 
-# extract image array and geo data (useful for georeferenced images)
+# extract one band image array and geo data (useful for georeferenced images)
 data, geodata=load_data(test_file_raw, gdal_driver='GTiff')
 plt.imshow(data)
+
+# extract multi-band imager array and geo data (useful for georeferenced images)
+(image, ndv, alpha, GeoTransform, Projection, driver) = Read_Image(test_file_raw)
 
 # import as memmap
 
@@ -129,7 +132,7 @@ mean_DN = []
 reflectance = []
 brightness = 1.0
 
-(image, ndv, alpha, GeoTransform, Projection, driver) = Read_Image(test_file_raw)
+
 
 draw_polygon(event,x,y,flags,param)
     
