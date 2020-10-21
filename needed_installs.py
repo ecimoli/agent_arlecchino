@@ -17,5 +17,9 @@ pip install opencv-python
 pip install spectral
 
 pip install GDAL
+
+pip install "holoviews[recommended]"
+
+pip install bokeh
 # for xarray approach
 pip install xarray

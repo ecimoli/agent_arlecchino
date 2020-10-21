@@ -8,7 +8,7 @@ Created on Sat Jun 15 20:36:55 2019
 import numpy as np
 import math
 
-def f_NDVI(bands,reflec,red_wl,nir_wl):
+def f_NDVI(img_array,bands,reflec,red_wl,nir_wl):
 
     # processes one line of HS image data
     # bands = vector of wavelengths [nm] entering of the input spectra
@@ -247,3 +247,5 @@ def f_ANMB(bands,reflec,waveMBD):
     # def f_ANCB(bands,reflec,waveMBD):
         
     # def f_TRIBAND(schneider)
+    
+    
