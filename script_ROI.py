@@ -20,9 +20,11 @@ from spectral import imshow, view_cube
 #%% import HyperSpecCode modules 
 #select folder to import particular modules
 sys.path.append(r'C:/Users/ecimoli/Documents/GitHub/HyperSpecCode')
+sys.path.append(r'C:/Users/ecimoli/Documents/GitHub/HyperSpecCode/xr_array_based')
 
 # import modules
 import indices
+import envi_arjun
 
 #%% import entire ENVI image data
 # set path image data to be imported
@@ -47,57 +49,21 @@ hdr_data=envi.read_envi_header(test_file_hdr)
 # extract sensor information
 
 bands_str=hdr_data['wavelength']
-
 bands=[float(i) for i in bands_str]
 
-# extract image array and geo data (useful for georeferenced images)
+# extract one band image array and geo data (useful for georeferenced images)
 data, geodata=load_data(test_file_raw, gdal_driver='GTiff')
 plt.imshow(data)
+
 
 # import as memmap
 
 spec_array = envi_data.open_memmap()
 view = imshow(spec_array)
 
-#%% visualization
+#import XR array
 
-# particular band
-
-band = 680
-band=min(bands, key=lambda x:abs(x-band))
-bandi=bands.index(band)
-band = envi_data[:,:,bandi]
-view = imshow(band)
-
-# specific bands composite
-
-bandA=min(bands, key=lambda x:abs(x-780))
-bandB=min(bands, key=lambda x:abs(x-560))
-bandC=min(bands, key=lambda x:abs(x-480))
-bandAi=bands.index(bandA)
-bandBi=bands.index(bandB)
-bandCi=bands.index(bandC)
-
-view = imshow(envi_data, (bandAi, bandBi, bandCi))
-
-print(view)
-
-# hypercube
-
-view_cube(envi_data, bands=[bandAi, bandBi, bandCi])
-
-# basic spectral stats from SpyFile
-
-plt.plot(bands, envi_data[955,792])
-plt.plot(bands, envi_data[1000:1002,1300:1302])
-plt.title('Leaf Spectral Footprint\n(Pixel {},{})'.format(leaf_pixel_x, leaf_pixel_y))
-plt.xlabel('Wavelength (nm)')
-plt.ylabel('Radiance/Reflectance')
-plt.show()
-
-
-# basic stats
-mean_spec=spec_array.mean(axis=2)
+load_envi(header_file, data_file = None, data_suffix = '.dat')
 
 
 
@@ -129,7 +95,7 @@ mean_DN = []
 reflectance = []
 brightness = 1.0
 
-(image, ndv, alpha, GeoTransform, Projection, driver) = Read_Image(test_file_raw)
+
 
 draw_polygon(event,x,y,flags,param)
     
@@ -137,21 +103,7 @@ draw_polygon(event,x,y,flags,param)
 
 #% by single vector
 
-#%% Apply specific indices to imagery
 
-# unfold data cube 3D to 2D
-
-unfold_spec = spec_array.reshape(-1,len(bands))
-
-# apply a specific index from the indices module (no georefercing)
-
-NDVI_proc = indices.f_NDVI(bands,unfold_spec,650,750)
-
-NDVI_proc = np.reshape(NDVI_proc, (len(spec_array[:,1,1]), len(spec_array[1,:,1])))
-
-plt.imshow(NDVI_proc, origin="lower", cmap='viridis', interpolation='nearest')
-plt.colorbar()
-plt.show()
 
 
 #%% Ouputfiles
