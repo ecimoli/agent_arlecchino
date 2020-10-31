@@ -30,13 +30,13 @@ import envi_arjun
 # set path image data to be imported
 
 # forest
-test_file_raw=('C:/Users/ecimoli/Downloads/data_tests/Samford3_16113_18658_rad_geo.bsq')
-test_file_hdr=('C:/Users/ecimoli/Downloads/data_tests/Samford3_16113_18658_rad_geo.hdr')
+test_file_raw=('C:/Users/emici/Downloads/data_tests/Samford3_16113_18658_rad_geo.bsq')
+test_file_hdr=('C:/Users/emici/Downloads/data_tests/Samford3_16113_18658_rad_geo.hdr')
 
 # sea ice
 
-test_file_raw=('C:/Users/ecimoli/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.dat')
-test_file_hdr=('C:/Users/ecimoli/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.hdr')
+test_file_raw=('C:/Users/emici/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.dat')
+test_file_hdr=('C:/Users/emici/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.hdr')
 
 # open ENVI image in Spy class
 envi_data=envi.open(test_file_hdr, test_file_raw)
