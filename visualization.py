@@ -36,7 +36,7 @@ bandAi=bands.index(bandA)
 bandBi=bands.index(bandB)
 bandCi=bands.index(bandC)
 
-view = imshow(spec_array, (bandAi, bandBi, bandCi))
+view = imshow(img_array, (bandAi, bandBi, bandCi))
 
 print(view)
 

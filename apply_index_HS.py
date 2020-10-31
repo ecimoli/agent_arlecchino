@@ -10,21 +10,22 @@ import rasterio
 import indices
 import time
 from multiprocessing import Pool, RawArray
+import matplotlib.pyplot as plt
 
 
- #%% Apply specific indices to imagery
+#%% Apply specific indices to imagery
 
 
- def apply_index(img_array,bands,indices,*args):
+def apply_index(img_array,bands,indices,*args):
      
-     # unfold data cube 3D to 2D
-unfold_spec = img_array.reshape(-1,len(bands))
+    # unfold data cube 3D to 2D
+    unfold_spec = img_array.reshape(-1,len(bands))
 
-# apply a specific index from the indices module (no georefercing)
+    # apply a specific index from the indices module (no georefercing)
 
-NDVI_proc = indices.f_NDVI(bands,unfold_spec,650,750)
+    NDVI_proc = indices.f_NDVI(bands,unfold_spec,650,750)
 
-NDVI_proc = np.reshape(NDVI_proc, (len(spec_array[:,1,1]), len(spec_array[1,:,1])))
+    NDVI_proc = np.reshape(NDVI_proc, (len(spec_array[:,1,1]), len(spec_array[1,:,1])))
 
 plt.imshow(NDVI_proc, origin="lower", cmap='viridis', interpolation='nearest')
 plt.colorbar()
@@ -135,7 +136,7 @@ if __name__ == '__main__':
     out_file.set_band_description(5,'TO')
     out_file.set_band_description(6,'ANMB')
     
-    # write out teh result bands
+    # write out the result bands
     out_file.write(OUT_np[0,:,:],1)
     out_file.write(OUT_np[1,:,:],2)
     out_file.write(OUT_np[2,:,:],3)
