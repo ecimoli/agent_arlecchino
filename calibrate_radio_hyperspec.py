@@ -121,16 +121,8 @@ print("Processing hyperspec file...")
 
 image_full=np.zeros(shape=(num_lines,num_pixels,bands),dtype=np.float)
 
-
-
-
 start_time = clock()
 #outf=open(out_data,'wb')
-
-
-
-
-
 
 for line in range(num_lines) :
 #for line in range(int(100)) :

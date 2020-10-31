@@ -24,7 +24,7 @@ sys.path.append(r'C:/Users/ecimoli/Documents/GitHub/HyperSpecCode/xr_array_based
 
 # import modules
 import indices
-import envi_arjun
+import geocode
 
 #%% import entire ENVI image data
 # set path image data to be imported
@@ -51,20 +51,20 @@ hdr_data=envi.read_envi_header(test_file_hdr)
 bands_str=hdr_data['wavelength']
 bands=[float(i) for i in bands_str]
 
-# extract one band image array and geo data (useful for georeferenced images)
-data, geodata=load_data(test_file_raw, gdal_driver='GTiff')
-plt.imshow(data)
+# extract one band image array and geodata (useful for georeferenced images)
+img_array, geodata = geocode.load_data(test_file_raw, gdal_driver='GTiff')
 
+# extract multiband image and geodata
+img_array, ndv, alpha, GeoTransform, Projection, driver = geocode.Read_Image(test_file_raw)
 
 # import as memmap
 
-spec_array = envi_data.open_memmap()
-view = imshow(spec_array)
+img_array = envi_data.open_memmap()
+view = imshow(img_array)
 
 #import XR array
 
 load_envi(header_file, data_file = None, data_suffix = '.dat')
-
 
 
 #%% extract area of interest from hypercube into numpy array and vectors (for testing image subchunk)
@@ -81,23 +81,28 @@ bands = bands[minbi:maxbi]
 
 # extract subimage as a numpy array
 
-spec_array=envi_data[1000:2000, 1000:2000, minbi:maxbi]
+img_array=envi_data[1000:2000, 1000:2000, minbi:maxbi]
 
-spec_array=envi_data[:, :, minbi:maxbi]
+img_array=envi_data[:, :, minbi:maxbi]
 
 # from bounding boxes ROI
 
-drawing = False
-mode = True
-roi_corners = []
-ix, iy = -1, -1
-mean_DN = []
-reflectance = []
-brightness = 1.0
 
+#%% apply indices
 
+    # unfold data cube 3D to 2D
+    unfold_spec = img_array.reshape(-1,len(bands))
 
-draw_polygon(event,x,y,flags,param)
+    # apply a specific index from the indices module (no georefercing)
+    # NDVI 
+    NDVI_proc = indices.f_NDVI(bands,unfold_spec,650,750)
+    NDVI_proc = np.reshape(NDVI_proc, (len(spec_array[:,1,1]), len(spec_array[1,:,1])))
+    # MCARI
+    
+
+plt.imshow(NDVI_proc, origin="lower", cmap='viridis', interpolation='nearest')
+plt.colorbar()
+plt.show()
     
 #%% normalization
 
@@ -112,22 +117,7 @@ draw_polygon(event,x,y,flags,param)
 
 envi.save_image('C:/Users/ecimoli/Downloads/data_tests/proc.hdr', sub_sample, dtype=np.float32, ext='bil',interleave='bil')
 
-# output modified georeferenced image data in geoTIF
+# output modified single band georeferenced image data in geoTIF or other GDAL formats
 
-file_out="C:/Users/ecimoli/Downloads/data_tests/test.tif"
-array2raster(NDVI_proc, geodata, file_out, gdal_driver='GTiff')
-
-#%% cache data, load the entire image into memory (only for small chunks)
-
-entire_image = envi_data.load()
-
-entire_image_nparray= np.array(envi_data.load())
-
-arr.__class__
-spy.image.ImageArray
-
-print(arr.info())
-
-arr.shape(145, 145, 220)  
-
-
+file_out="C:/Users/ecimoli/Downloads/data_tests/testing.bsq"
+geocode.array2raster(img_array, geodata, file_out, gdal_driver='ENVI')
