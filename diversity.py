@@ -5,6 +5,28 @@ Created on Mon Oct 12 12:45:51 2020
 @author: ecimoli
 """
 
+from scipy.spatial import ConvexHull, convex_hull_plot_2d
+import scipy
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+from matplotlib import pyplot
+from mpl_toolkits.mplot3d import Axes3D
+import random
+
+
+#%% 3D convex hull volume
+
+img=np.dstack((THREEBAND_CHL_proc,THREEBAND_CAR_proc,THREEBAND_ANT_proc))
+unfold_stack = img.reshape(-1,3)
+
+fig = pyplot.figure()
+ax = Axes3D(fig)
+
+ax.scatter(unfold_stack[:,0], unfold_stack[:,1], unfold_stack[:,2])
+pyplot.show()
+
+
+
 # Dissimilary matrix to measure association between spectral dversity original proxies of diversity
 # We assessed the association between species spectral, functional and phylogenetic distance using spectral,
 # functional and phylogenetic dissimilarity matrices. The spectral dissimilarity matrix
@@ -21,4 +43,5 @@ Created on Mon Oct 12 12:45:51 2020
 # can be species, other phylogenetic or functional groups, individuals or image
 # pixels) based on the number of units, the regularity (evenness) and dispersion
 # of their distribution in mathematical space (see below).I shall make it
-ce la faro
+
+
