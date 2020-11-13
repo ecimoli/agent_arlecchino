@@ -65,6 +65,8 @@ load_envi(header_file, data_file = None, data_suffix = '.dat')
 
 band_view(img_array,bands,450)
 
+view = comp_view(img_array,bands,450,550,670)
+
 #%% crop array dimensions
 
 # select wavelength range of interest

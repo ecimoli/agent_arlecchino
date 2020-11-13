@@ -27,6 +27,7 @@ def band_view(spectral_array,bands,w1):
     plt.colorbar()
     plt.show()
     
+    return view
 
     ######################################################################################
     
@@ -39,35 +40,56 @@ def comp_view(spectral_array,bands,w1,w2,w3):
     bandAi=bands.index(bandA)
     bandBi=bands.index(bandB)
     bandCi=bands.index(bandC)
-    spy.imshow(spectral_array, (bandAi, bandBi, bandCi))
+
+    view = spy.imshow(spectral_array, (bandAi, bandBi, bandCi), )
     
-    return fig
+    return view
 
     ######################################################################################
 
-def spec_stats(spectral_array,bands): 
-    
-    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2)
+def stats_view(spectral_array,bands): 
     
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
        unfold_spec = spectral_array.reshape(-1,len(bands))
     else:
        unfold_spec = spectral_array
+    
+    fig, (ax1, ax2, ax3) = plt.subplots(3, sharex=True, figsize=(7,8))
 
-# basic stats
+# calculate basic stats
 mean_spec=unfold_spec.mean(axis=0)
 min_spec=unfold_spec.min(axis=0)
 max_spec=unfold_spec.max(axis=0)
-plt.plot(bands, mean_spec)
-plt.plot(bands, min_spec)
-plt.plot(bands, max_spec)
-# plt.title('Leaf Spectral Footprint\n(Pixel {},{})'.format(leaf_pixel_x, leaf_pixel_y))
-plt.xlabel('Wavelength (nm)')
-plt.ylabel('Radiance/Reflectance')
-plt.show()
+std_spec = unfold_spec.std(0)
 
-return fig
+# create plot 
+#subplot 1
+cccc
+ax1.fill_between(bands, mean_spec-std_spec, mean_spec+std_spec,  facecolor='blue', alpha=0.5)
+
+#subplot 2
+ax2.plot(bands, min_spec)
+ax2.plot(bands, max_spec)
+
+#subplot 3
+
+rand_sample = unfold_spec[np.random.randint(10, size=10),:]
+ax3.plot(bands, rand_sample[], lw=2, label='mean population 2')
+
+# figure properties
+ax1.set_title('Spectral data stats')
+ax1.legend(loc='upper left')
+ax1.set_ylabel('intensity')
+ax2.set_xlabel('wavelength (nm)')
+ax2.legend(loc='upper left')
+ 
+fig.tight_layout()
+
+for ax in axs:
+  ax.label_outer()
+
+return view
 
 #save to file
 

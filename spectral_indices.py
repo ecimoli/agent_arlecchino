@@ -320,7 +320,95 @@ def f_ANMB(bands,reflec,waveMBD):
     # def tri_PRI
     
     # def PRI
+    
+    
+    # WORK IN PROGRESS MATLAB CONVERSION
         
-   
+   def HI_ANMB(spectral_array,bands,w1,w2):
+
+# This is script computing the ANMB optical index from
+#transmittance/reflectance
+# removed continuum at x-y nm wavelength interval from n spectral bands for
+# all spectrums in an HI image.
+
+# wave Nx1 = vector of wavelengths [nm] entering the continuum removal
+# reflec = vector of reflectance values per each wavelength defined in wave vector
+# waveMBD = wavelength of the Maximal Bend Depth [nm]
+
+if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+
+[N,bin1] = histc(r1,WVrange);
+[N,bin2] = histc(r2,WVrange);
+
+WVrange = WVrange(bin1:bin2,:);
+unfolded_HI = unfolded_HI(:,bin1:bin2);
+
+n=length(WVrange);
+m=length(unfolded_HI(:,1));
+
+%Create empty arrays
+interpb = nan(m,n);
+crmb = nan(m,n);
+auc = nan(m,1);
+CRBD_wave = zeros(m,1);
+MBD = zeros(m,1);
+WLMBD = zeros(m,1);
+ones_ref = ones(m,n);
+
+WVrange = WVrange';
+
+for ii=1:m
+    if nnz(isnan(unfolded_HI(ii,:))) > 0 && nnz(isnan(unfolded_HI(ii,:))) < 30;
+    unfolded_HI(ii,isnan(unfolded_HI(ii,:))) = 0.00001;
+    else
+    % do nothing
+    end
+end
+
+for ii=1:m
+    if isnan(unfolded_HI(ii,1))
+       % do nothing
+    else
+    interpb(ii,:) = continuum_removed(unfolded_HI(ii,:),'Sampling',WVrange,'Plots','no');
+    end
+end
+
+%Calculate area under curve    
+
+% invert area
+crmb = ones_ref-interpb;
+
+for ii=1:m
+    auc(ii,1) = trapz(WVrange,crmb(ii,:));
+end
+
+% Find position(WLBD)and value(MBD)of maximun band depth of every continuum removed curve
+
+WVrange = WVrange';
+
+for ii=1:m
+    [N,I] = max(crmb(ii,:));
+    WLMBD(ii,1) = WVrange(I,1);
+    MBD(ii,1) = crmb(ii, I);
+end
+ 
+
+%Calculate ANMB
+% MBD(MBD < 0.001) = NaN;
+AUC = auc;
+ANMB = AUC./MBD;
+CR_SPECTRA=crmb;
+result = reshape(ANMB, numel(HI(:,1,1)), numel(HI(1,:,1)));
+
+%Plotting
+% figure; plot(WVrange,crmb'); hold on; stem(WLBD,MBD);
+
+% figure; imagesc(result); title('ANMB HI');
+
+return result, CR_SPECTRA, MBD, WLMBD
     
     
