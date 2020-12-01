@@ -63,9 +63,9 @@ load_envi(header_file, data_file = None, data_suffix = '.dat')
 
 #%% vis
 
-band_view(img_array,bands,450)
+img_view(img_array,bands,450,650,750)
 
-view = comp_view(img_array,bands,450,550,670)
+stats_view(img_array,bands)
 
 #%% crop array dimensions
 
