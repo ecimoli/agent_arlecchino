@@ -20,7 +20,7 @@ from spectral import imshow, view_cube
 #%% import HyperSpecCode modules 
 
 #select folder to import particular modules
-sys.path.append(r'C:/Users/emici/Documents/GitHub/HyperSpecCode')
+sys.path.append(r'C:\Users\ecimoli\github\Harlequin')
 sys.path.append(r'C:/Users/emici/Documents/GitHub/HyperSpecCode/xr_array_based')
 
 # import modules
@@ -32,13 +32,11 @@ import vis
 # set path image data to be imported
 
 # forest
-test_file_raw=('C:/Users/emici/Downloads/data_tests/Samford3_16113_18658_rad_geo.bsq')
-test_file_hdr=('C:/Users/emici/Downloads/data_tests/Samford3_16113_18658_rad_geo.hdr')
+test_file_raw=(r"E:\Tumbarumba\hyperspec\flight1\Tumba1_pass1_rad_geo_refl_crop.bsq")
+test_file_hdr=(r"E:\Tumbarumba\hyperspec\flight1\Tumba1_pass1_rad_geo_refl_crop.hdr")
 
 # forest single band
 test_file_raw=('C:/Users/emici/Downloads/data_tests/testing.bsq')
-
-
 test_file_raw=('G:/2019_Cape_Evans_data/2018-19_GIS_DEMs_Orthos/area_maps/under_SFM_2019_1_Ortho_GEO.tif')
 
 # sea ice
