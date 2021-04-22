@@ -55,10 +55,15 @@ while line :
 f.close()
 fo.close()
 
-#%% Extract data for CaligeoPRO
+#%% Extract data from PostProcessed Kinematica file for CaligeoPRO
 
-sd_file=r"Z:\_data\Swansea_Brodribb\20210218\hyperspec_fx17\Swansea_Day2_Swansea_Day2_flight1_2021-02-17_23-48-15\SpatialLog_21-02-18_10-45-30\PostProcessed.csv"
-outfile=r"Z:\_data\Swansea_Brodribb\20210218\hyperspec_fx17\Swansea_Day2_Swansea_Day2_flight1_2021-02-17_23-48-15\SpatialLog_21-02-18_10-45-30\gps-imu_PPK_flight2_FX17.csv"
+sd_file=r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Specim_FX10\FX10e_Flight1_FX10_2021-04-07_03-30-26\SpatialLog_21-04-07_13-20-35\PostProcessed.csv"
+outfile=r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Specim_FX10\FX10e_Flight1_FX10_2021-04-07_03-30-26\SpatialLog_21-04-07_13-20-35\badger_creek_gps-imu_PPK_flight1_FX10.csv"
+
+sd_file=r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Specim_FX10\FX10e_Flight2_FX10_2021-04-07_04-57-36\SpatialLog_21-04-07_14-56-02\PostProcessed\PostProcessed.csv"
+outfile=r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Specim_FX10\FX10e_Flight2_FX10_2021-04-07_04-57-36\SpatialLog_21-04-07_14-56-02\PostProcessed\swansea_gps-imu_PPK_flight1_FX10.csv"
+
+
 f = open(sd_file,'r')
 fo = open(outfile,'w')
 line=f.readline()
@@ -66,8 +71,8 @@ line=f.readline()
 #gps_events=[]
 
 yy=2021
-mo=2
-dd=18
+mo=4
+dd=7
 
 while line :
     data=line.split(',')

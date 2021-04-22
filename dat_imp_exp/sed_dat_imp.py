@@ -16,12 +16,12 @@ import glob
 import numpy as np
 
 file_format = 0 # 0 for refl or 1 for rad_irrad. Select if the spectral ecolution files format is reflectance (0) (three columns) or radiance/irradiance (1) (one column)
-file_n_start = 104 # charachter in the file name where naming starts
-file_n_end = -4 # charachter in the file name where naming starts
-meta_lines = 33 # number of metadata lines associated with the file
+file_n_start = 104 # character in the file name where naming starts
+file_n_end = -4 # character in the file name where naming starts
+meta_lines = 26 # number of metadata lines associated with the file
 
 # set the path of your files folder 
-path = r"R:\SET\Spatial Science\UAV\_data\IMAS\20210303_Plastic_Spectra\20210303_Plastic_samples" 
+path = r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\Corrected_3_24_2021" 
 # path = r"E:\Swansea\Spectral_evolution\20210217\IRRAD_data"
 # path = r"R:\SET\Spatial Science\UAV\_data\Riveaux_HuonPine\20210107\Spectral_Evolution\2021_Jan_07_Riveaux_Creek_8_RAD_field_samples"
 
@@ -33,10 +33,10 @@ if file_format == 0:
     # spectra_rad_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\IMAS\20210303_Plastic_Spectra\20210303_Plastic_Polymers_library\20210303_lab_spectra_rad_only_polymers.csv" # select your output file
     # spectra_refl_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\IMAS\20210303_Plastic_Spectra\20210303_Plastic_Polymers_library\20210303_lab_spectra_refl_only_polymers.csv" # select your output file
 
-    outfile_csv = r"R:\SET\Spatial Science\UAV\_data\IMAS\20210303_Plastic_Spectra\20210303_Plastic_samples\20210303_lab_spectra_plastics.csv" # select your output file
-    spectra_ref_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\IMAS\20210303_Plastic_Spectra\20210303_Plastic_samples\20210303_lab_spectra_ref_plastics.csv" # select your output file
-    spectra_rad_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\IMAS\20210303_Plastic_Spectra\20210303_Plastic_samples\20210303_lab_spectra_rad_plastics.csv" # select your output file
-    spectra_refl_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\IMAS\20210303_Plastic_Spectra\20210303_Plastic_samples\20210303_lab_spectra_refl_plastics.csv" # select your output file
+    outfile_csv = r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\Corrected_3_24_2021\swansea_panels.csv" # select your output file
+    spectra_ref_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\Corrected_3_24_2021\swansea_panels_ref.csv" # select your output file
+    spectra_rad_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\Corrected_3_24_2021\swansea_panels_rad.csv" # select your output file
+    spectra_refl_outfile_csv = r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\Corrected_3_24_2021\swansea_panels_refl.csv" # select your output file
 
 elif file_format == 1:
 # for rad/irrad files
@@ -89,11 +89,11 @@ for filename in all_files:
         
           # skiprows indicates the line from which the metadata ends and the spectrum starts
     
-        ref_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(6,20)], skiprows=32, index_col = 0) # target radiance dataframe
+        ref_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(6,20)], skiprows=26, index_col = 0) # target radiance dataframe
         spectra_ref_df.append(ref_df)
-        rad_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(20,34)], skiprows=32, index_col = 0) # target radiance dataframe
+        rad_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(20,34)], skiprows=26, index_col = 0) # target radiance dataframe
         spectra_rad_df.append(rad_df)
-        refl_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(35,None)], skiprows=32, index_col = 0) # reflectance dataframe
+        refl_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(36,None)], skiprows=26, index_col = 0) # reflectance dataframe
         spectra_refl_df.append(refl_df)
 
     elif file_format == 1:
