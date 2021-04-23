@@ -9,13 +9,13 @@ all samples measurements in another and so on.
 
 @author: ecimoli & SPECTRAL HUNTERS PTY
 """
-# importing libraries
+# importing modules
 import os
 import pandas as pd
 import glob
 import numpy as np
 
-file_format = 0 # 0 for refl or 1 for rad_irrad. Select if the spectral ecolution files format is reflectance (0) (three columns) or radiance/irradiance (1) (one column)
+file_format = 0 # 0 for refl or 1 for rad_irrad. Select if the spectral evolution files format is reflectance (0) (three columns) or radiance/irradiance (1) (one column)
 file_n_start = 104 # character in the file name where naming starts
 file_n_end = -4 # character in the file name where naming starts
 meta_lines = 26 # number of metadata lines associated with the file
@@ -89,22 +89,24 @@ for filename in all_files:
         
           # skiprows indicates the line from which the metadata ends and the spectrum starts
     
-        ref_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(6,20)], skiprows=26, index_col = 0) # target radiance dataframe
+        ref_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(6,20)], skiprows=meta_lines, index_col = 0) # target radiance dataframe
         spectra_ref_df.append(ref_df)
-        rad_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(20,34)], skiprows=26, index_col = 0) # target radiance dataframe
+        rad_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(20,34)], skiprows=meta_lines, index_col = 0) # target radiance dataframe
         spectra_rad_df.append(rad_df)
-        refl_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(36,None)], skiprows=26, index_col = 0) # reflectance dataframe
+        refl_df = pd.read_fwf(filename, header=0, colspecs = [(0,6),(36,None)], skiprows=meta_lines, index_col = 0) # reflectance dataframe
         spectra_refl_df.append(refl_df)
 
     elif file_format == 1:
     
     # skiprows indicates the line from which the metadata ends and the spectrum starts    
     
-         df = pd.read_fwf(filename, header=0, colspecs = [(0,5), (6,None)], skiprows=32, index_col = 0) 
+         df = pd.read_fwf(filename, header=0, colspecs = [(6,None)], skiprows=32, index_col = 0)  # select number from which the column starts
         
          spectra_df.append(df)
          
 #%% format and output dataframes 
+
+wave = pd.read_fwf(filename, header=0, colspecs = [(0,6)], skiprows=meta_lines)   
 
 # files ouput for rad / irrad files    
 if file_format == 0:
