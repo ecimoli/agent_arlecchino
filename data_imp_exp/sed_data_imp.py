@@ -9,12 +9,17 @@ all samples measurements in another and so on.
 
 @author: ecimoli & TerraLuma lab
 """
-# importing modules
+##############################################################################
+# IMPORT STATEMENTS
 import os
 import pandas as pd
 import glob
 import numpy as np
 from pathlib import Path
+
+##############################################################################
+### USER INPUT
+##############################################################################
 
 file_format = 0 # 0 for refl or 1 for rad_irrad. Select if the spectral evolution files format is reflectance (0) (three columns) or radiance/irradiance (1) (one column)
 file_n_start = 122# character in the file name where naming starts
@@ -23,21 +28,21 @@ meta_lines = 33 # number of metadata lines associated with the file
 
 # set the path of your files folder 
 
-data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Riveaux_HuonPine\20210107\Spectral_Evolution\2021_Jan_08_Riveaux_Creek_8_RAD_lab_samples" )
+data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210408_BadgerCreek_leaf_spectra_SED" )
 
 if file_format == 0:
 # set name and output folder of your exported .csv dataframes
 # for refl files
 
-    outfile_csv = data_folder / "riveaux_lab_samples_refl_all_meta.csv" # select your output file
-    spectra_ref_outfile_csv = data_folder / "riveaux_lab_field_samples_ref.csv" # select your output file
-    spectra_rad_outfile_csv = data_folder / "riveaux_lab_field_samples_rad.csv" # select your output file
-    spectra_refl_outfile_csv = data_folder / "riveaux_lab_field_samples_refl.csv" # select your output file
+    outfile_csv = data_folder / "badger_lab_samples_refl_all_meta.csv" # select your output file
+    spectra_ref_outfile_csv = data_folder / "badger_lab_samples_ref.csv" # select your output file
+    spectra_rad_outfile_csv = data_folder / "badger_lab_samples_rad.csv" # select your output file
+    spectra_refl_outfile_csv = data_folder / "badger_lab_samples_refl.csv" # select your output file
 
 elif file_format == 1:
 # for rad/irrad files
-    outfile_csv = data_folder / "riveaux_solar_irrad_all_meta.csv" # select your output file
-    spectra_outfile_csv = data_folder / "riveaux_solar_irrad.csv" # select your output file
+    outfile_csv = data_folder / "badger_solar_irrad_all_meta.csv" # select your output file
+    spectra_outfile_csv = data_folder / "badger_solar_irrad.csv" # select your output file
     
 #%% creates necessary variables
 all_files = glob.glob(str(data_folder)  + "/*.sed")
@@ -101,11 +106,10 @@ for filename in all_files:
          
 #%% format and output dataframes 
 
-wave = pd.read_fwf(filename, header=0, colspecs = [(0,6)], skiprows=meta_lines)   
-
 # files ouput for rad / irrad files    
 if file_format == 0:
     
+     wave = ref_df[0] # define wavelength vector
      spectra_ref_df = pd.concat(spectra_ref_df, axis=1)
      spectra_ref_df = spectra_ref_df[1]
      spectra_rad_df = pd.concat(spectra_rad_df, axis=1)
@@ -115,9 +119,9 @@ if file_format == 0:
      
     # add wavelength (nm) as index
 
-     spectra_ref_df_test = pd.concat([wave, spectra_ref_df], axis=1, ignore_index=True)
-     spectra_ref_df_test = spectra_ref_df_test.set_index(0)
-     spectra_ref_df_test.index.name = 'Wavelength (nm)'
+     spectra_ref_df = pd.concat([wave, spectra_ref_df], axis=1, ignore_index=True)
+     spectra_ref_df = spectra_ref_df.set_index(0)
+     spectra_ref_df.index.name = 'Wavelength (nm)'
      
      spectra_rad_df = pd.concat([wave, spectra_rad_df], axis=1, ignore_index=True)
      spectra_rad_df = spectra_rad_df.set_index(0)
@@ -149,9 +153,11 @@ if file_format == 0:
 
 # files ouput for rad / irrad files
 elif file_format == 1:
-    
-     spectra_df = pd.concat(spectra_df, axis=1)
-     spectra_df = spectra_df[1]
+     
+     spectra_df_concat = pd.concat(spectra_df, axis=1)
+     wave = spectra_df[0] # define wavelength vector
+     wave = wave[0] # define wavelength vector
+     spectra_df = spectra_df_concat[1]
      
      # add wavelength (nm) as index
      

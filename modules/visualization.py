@@ -12,13 +12,11 @@ import pylab
 import spectral.io.envi as envi
 import spectral as spy
 from spectral import imshow, view_cube
-
 import georaster
-
-from mpl_toolkits.axes_grid1.axes_divider import make_axes_locatable
 
 #%% visualization
 
+# visualise a spectral image with at least one band
 def img_view(spectral_array,bands,w1,w2=None,w3=None): 
         # specific bands composite
     if w1 and w2 is not None:
@@ -29,7 +27,7 @@ def img_view(spectral_array,bands,w1,w2=None,w3=None):
         bandAi=bands.index(bandA)
         bandBi=bands.index(bandB)
         bandCi=bands.index(bandC)
-        view = spy.imshow(spectral_array, (bandAi, bandBi, bandCi))
+        view = spy.imshow(spectral_array, (bandAi, bandBi, bandCi)) # I need to modify spy.imshow so it shows the wavelengths when plotting th spectra
         return view
 
     else:
@@ -94,32 +92,12 @@ def stats_view(spectral_array,bands):
     ax3.grid(linestyle='--')
 
     ######################################################################################
-  
+ # plots processed single band image with a colormap
 def proc_view(proc_array): 
-      
-    sides = {'left', 'right', 'top', 'bottom'}
-    nolabels = {s: False for s in sides}
-    nolabels.update({'label%s' % s: False for s in sides})
-    
-    with plt.rc_context(rc={'axes.grid': False}):
-        fig, (ax1, ax2) = plt.subplots(1,2, figsize=(8,4))
-        ax1.matshow(x)
-        img2 = ax2.matshow(x2, cmap='RdYlGn_r')    
-        for ax in(ax1,ax2):
-            ax.tick.params(axis='both', which='both', **nolabels)
-        for i, j in zip(*x.nonzero()):
-            ax1.text(i, j x[i, j], color='white', ha='center', va='center')
-            divider = make_axes_locatable(ax2)
-            cax = divider.append_axes('right', size='5%', pad=0)
-            plt.colorbar(img2, cax=cax)
-            fig.suptitle('diocano', fontsize=16)
-            
-    plt.show(args, kw)
     
     view = plt.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest')
     plt.colorbar()
     plt.show()
 
     ######################################################################################
-    
     

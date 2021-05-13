@@ -97,5 +97,3 @@ full_df = pd.concat(full_df)
 
 full_df.to_csv(outfile_csv)
 spectra_df.to_csv(spectra_outfile_csv)
-
-

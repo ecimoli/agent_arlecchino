@@ -3,11 +3,11 @@
 Created on Sat Jun 15 20:36:55 2019
 
 @author: d_turner & e_cimoli
+
 """
 
 import numpy as np
 import math
-
 
      ######################################################################################
 def f_NDVI(spectral_array,bands,w1,w2):
@@ -51,6 +51,7 @@ def f_NDVI(spectral_array,bands,w1,w2):
     ######################################################################################
    
 def f_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
+    
      if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
        unfold_spec = spectral_array.reshape(-1,len(bands))
@@ -79,7 +80,7 @@ def f_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
      temp=[abs(x-w3b) for x in bands]
      w3b_index=temp.index(min(temp))
         
-        # calculate number of pixels to process
+    # calculate number of pixels to process
      rows=unfold_spec.shape[0]
      triband=np.zeros(rows,dtype=float)
      triband[:]=-1
@@ -100,170 +101,149 @@ def f_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
    
     ######################################################################################
     
-def f_MCARI2(spectral_array,bands,w1,w2,w3):
+    # MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical 
+    # characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013). 
+
+def f_MTVI2(spectral_array,bands,w1,w2,w3):
+    
+      if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+      else:
+       unfold_spec = spectral_array
+        # processes one line of HS image data
+        # bands = vector of wavelengths [nm] entering of the input spectra
+        # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+        # w1 = wavelength to use for 550nm variable of formula
+        # w2 = wavelength to use for 670nm (RED) variable of formula    
+        # w3 = wavelength to use for 800nm (NIR) variable of formula    
+    
+        # find the index of each of the target wavelengths
+       temp=[abs(x-w1) for x in bands]
+       w1_index=temp.index(min(temp))
+       temp=[abs(x-w2) for x in bands]
+       w2_index=temp.index(min(temp))
+       temp=[abs(x-w3) for x in bands]
+       w3_index=temp.index(min(temp))
+    
+       #calculate number of pixels to process
+       rows=unfold_spec.shape[0]
+       mtvi2=np.zeros(rows,dtype=float)
+       mtvi2[:]=-1
+    
+        # calculate index across the row
+      for r in range(rows):
+       R550=unfold_spec[w1_index,r]
+       R670=unfold_spec[w2_index,r]
+       R800=unfold_spec[w3_index,r]
+        
+       nominator = 1.5*(1.2*(R800-R550)-2.5*(R670-R550))
+       denominator = np.sqrt(((2*R800+1)**2)-(6*R800-5*np.sqrt(R670))-0.5)
+       mtvi2[r] = nominator/denominator
+            
+      if spectral_array.ndim == 3: 
+           mtvi2 = np.reshape(mtvi2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return mtvi2
+      else: 
+           return mtvi2      
+       
+     ######################################################################################
+
+def f_MSAVI2(spectral_array,bands,w1,w2):
     
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
        unfold_spec = spectral_array.reshape(-1,len(bands))
     else:
-       unfold_spec = spectral_array
+       unfold_spec = spectral_array   
+       
     # processes one line of HS image data
     # bands = vector of wavelengths [nm] entering of the input spectra
-    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
-    # wl = wavelength to use for variable in index formula
-    # w2 = wavelength to use for variable in index formula
-    # w3 = wavelength to use for variable in index formula
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector    
+    # w1 = wavelength to use for 670nm (RED) variable of formula
+    # w2 = wavelength to use for 800nm (NIR) variable of formula    
 
-        # find array index of selected target bands
+    # find the index of each of the target wavelengths
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    msavi2=np.zeros(rows,dtype=float)
+    msavi2[:]=-1
+
+    # calculate index across the row
+    for r in range(rows):
+        RED=unfold_spec[w1_index,r]
+        NIR=unfold_spec[w2_index,r]
+        msavi2[r]=0.5*(2*NIR+1-np.sqrt((2*NIR+1)**2-8*(NIR-RED)))
+        
+    if spectral_array.ndim == 3: 
+           msavi2 = np.reshape(msavi2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return msavi2
+    else: 
+           return msavi2     
+       
+    ######################################################################################
+
+def f_TO(unfold_spec,bands,w1,w2,w3,w4):
+    
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array   
+       
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector 
+    # w1 = wavelength to use for 550nm variable of formula
+    # w2 = wavelength to use for 670nm (RED) variable of formula    
+    # w3 = wavelength to use for 700nm (NIR1) variable of formula    
+    # w4 = wavelength to use for 800nm (NIR2) variable of formula    
+
+    # find the index of each of the target wavelengths
     temp=[abs(x-w1) for x in bands]
     w1_index=temp.index(min(temp))
     temp=[abs(x-w2) for x in bands]
     w2_index=temp.index(min(temp))
     temp=[abs(x-w3) for x in bands]
     w3_index=temp.index(min(temp))
-    
-    #calculate number of pixels to process
-    rows=unfold_spec.shape[0]
-    mcari2=np.zeros(rows,dtype=float)
-    mcari2[:]=-1
-     
-    # calculate index across the row
-    for r in range(rows):
-        w1=unfold_spec[r, w1_index]
-        w2=unfold_spec[r, w2_index]
-        w3=unfold_spec[r, w3_index]
-        
-        nominator = 1.5*(2.5*(w3-w2)-1.3*(w3-w1))
-        denominator = np.sqrt(((2*w3+1)**2)-(6*w3-5*np.sqrt(w2))-0.5)
-        mcari2[r]=nominator/denominator
-    return mcari2
-
-    ######################################################################################
-
-def f_MTVI2(bands,reflec,wl1,wl2,wl3):
-    # bands = vector of wavelengths [nm] entering of the input spectra
-    # reflec = 2D Array of reflectance values, rows x bands per each wavelength defined in bands vector
-    # wl1 = wavelength to use for 550nm variable of formula
-    # wl2 = wavelength to use for 670nm (RED) variable of formula    
-    # wl3 = wavelength to use for 800nm (NIR) variable of formula    
-
-    # find the index of each of the target wavelengths
-    temp=[abs(x-wl1) for x in bands]
-    wl1_index=temp.index(min(temp))
-    temp=[abs(x-wl2) for x in bands]
-    wl2_index=temp.index(min(temp))
-    temp=[abs(x-wl3) for x in bands]
-    wl3_index=temp.index(min(temp))
-
-    #calculate number of pixels to process
-    rows=reflec.shape[1]
-    mtvi2=np.zeros(rows,dtype=float)
-    mtvi2[:]=-1
-
-    # calculate index across the row
-    for r in range(rows):
-        R550=reflec[wl1_index,r]
-        R670=reflec[wl2_index,r]
-        R800=reflec[wl3_index,r]
-        
-        up = 1.5*(1.2*(R800-R550)-2.5*(R670-R550))
-        down = np.sqrt(((2*R800+1)**2)-(6*R800-5*np.sqrt(R670))-0.5)
-        mtvi2[r]=up/down
-        
-    return mtvi2
-
-
-def f_MSAVI2(bands,reflec,wl1,wl2):
-    # bands = vector of wavelengths [nm] entering of teh input spectra
-    # reflec = vector of reflectance values per each wavelength defined in bands vector
-    # wl1 = wavelength to use for 670nm (RED) variable of formula
-    # wl2 = wavelength to use for 800nm (NIR) variable of formula    
-
-    # find the index of each of the target wavelengths
-    temp=[abs(x-wl1) for x in bands]
-    wl1_index=temp.index(min(temp))
-    temp=[abs(x-wl2) for x in bands]
-    wl2_index=temp.index(min(temp))
-
-    #calculate number of pixels to process
-    rows=reflec.shape[1]
-    msavi2=np.zeros(rows,dtype=float)
-    msavi2[:]=-1
-
-    # calculate index across the row
-    for r in range(rows):
-        RED=reflec[wl1_index,r]
-        NIR=reflec[wl2_index,r]
-        msavi2[r]=0.5*(2*NIR+1-np.sqrt((2*NIR+1)**2-8*(NIR-RED)))
-    return msavi2
-
-
-
-def f_TO(bands,reflec,wl1,wl2,wl3,wl4):
-    # bands = vector of wavelengths [nm] entering of the input spectra
-    # reflec = 2D Array of reflectance values, rows x bands per each wavelength defined in bands vector
-    # wl1 = wavelength to use for 550nm variable of formula
-    # wl2 = wavelength to use for 670nm (RED) variable of formula    
-    # wl3 = wavelength to use for 700nm (NIR1) variable of formula    
-    # wl4 = wavelength to use for 800nm (NIR2) variable of formula    
-
-    # find the index of each of the target wavelengths
-    temp=[abs(x-wl1) for x in bands]
-    wl1_index=temp.index(min(temp))
-    temp=[abs(x-wl2) for x in bands]
-    wl2_index=temp.index(min(temp))
-    temp=[abs(x-wl3) for x in bands]
-    wl3_index=temp.index(min(temp))
-    temp=[abs(x-wl4) for x in bands]
-    wl4_index=temp.index(min(temp))
+    temp=[abs(x-w4) for x in bands]
+    w4_index=temp.index(min(temp))
 
 
     #calculate number of pixels to process
-    rows=reflec.shape[1]
+    rows=unfold_spec[0]
     TO=np.zeros(rows,dtype=float)
     TO[:]=-1
 
     # calculate index across the row
     for r in range(rows):
-        R550=reflec[wl1_index,r]
-        R670=reflec[wl2_index,r]
-        R700=reflec[wl3_index,r]
-        R800=reflec[wl4_index,r]
+        R550=unfold_spec[w1_index,r]
+        R670=unfold_spec[w2_index,r]
+        R700=unfold_spec[w3_index,r]
+        R800=unfold_spec[w4_index,r]
         
         TCARI = 3*((R700-R670)- 0.2*(R700-R550)*(R700/R670))
         OSAVI = (1.16*(R800-R670)/(R800+R670+0.16))
         TO[r]=TCARI/OSAVI
         if math.isnan(TO[r]) or TO[r] <= -1.0 :
-#            print(TCARI,OSAVI,TO[r],math.isnan(TO[r]),R550,R670,R700,R800)
+            print(TCARI,OSAVI,TO[r],math.isnan(TO[r]),R550,R670,R700,R800)
             TO[r] = -1.0
             
         if TO[r] >= 1.0 :
             TO[r] = 1.0
-    return TO
-
-#def f_cont_remove(bands,reflec):
-#    # bands = vector of wavelengths [nm] entering of teh input spectra
-#    # reflec = vector of reflectance values per each wavelength defined in bands vector
-#
-#    # this function computes the continuum removal of the input 'reflec'
-#    # reflec is a matrix. each col is a wavelength; each row is a sample; 
-#
-#
-#    # number of wavelengths
-#    n=reflec.shape[0]
-#
-#    interpb=np.zeros(n, dtype=float)
-#    output=np.zeros(n, dtype=float)
-#
-#    
-#    for ii in range(n) :
-#        #interpolation of the continuum removal base line
-#        interpb[ii] = reflec[n-1]+(reflec[0] - reflec[n-1])*(bands[ii]- bands[n-1])/(bands[0]-bands[n-1])
-#
-#        # continuum removal of the reflectance between wl1 and wl(n) 
-#        output[ii]= 1-(reflec[ii]/interpb[ii])
-#
-#    return output
+     
+    if spectral_array.ndim == 3: 
+           TO = np.reshape(TO, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return TO
+    else: 
+           return TO
+       
+    ######################################################################################    
 
 def f_ANMB(bands,reflec,waveMBD):
 
@@ -323,23 +303,36 @@ def f_ANMB(bands,reflec,waveMBD):
     
     
     # WORK IN PROGRESS MATLAB CONVERSION
+    
+test_anmb_result = f_ANMB(img_array, bands, 670)     
         
-   def HI_ANMB(spectral_array,bands,w1,w2):
+def f_ANMB(spectral_array,bands,w1):
 
 # This is script computing the ANMB optical index from
-#transmittance/reflectance
+# transmittance/reflectance
 # removed continuum at x-y nm wavelength interval from n spectral bands for
 # all spectrums in an HI image.
 
-# wave Nx1 = vector of wavelengths [nm] entering the continuum removal
-# reflec = vector of reflectance values per each wavelength defined in wave vector
-# waveMBD = wavelength of the Maximal Bend Depth [nm]
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = waveMBD wavelength choosen fro maximun band depth (MBD)
 
-if spectral_array.ndim == 3:
-            # unfold data cube 3D to 2D
-       unfold_spec = spectral_array.reshape(-1,len(bands))
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1,len(bands))
     else:
-       unfold_spec = spectral_array
+        unfold_spec = spectral_array
+    
+        # find array index of selected target bands
+        temp=[abs(x-w1) for x in bands]
+        w1_index=temp.index(min(temp))
+    
+        # calculate number of pixels to process
+        rows=unfold_spec.shape[0]
+        anmb=np.zeros(rows,dtype=float)
+        anmb[:]=-1
+        
+    return anmb
 
 [N,bin1] = histc(r1,WVrange);
 [N,bin2] = histc(r2,WVrange);
@@ -371,7 +364,7 @@ end
 
 for ii=1:m
     if isnan(unfolded_HI(ii,1))
-       % do nothing
+        % do nothing
     else
     interpb(ii,:) = continuum_removed(unfolded_HI(ii,:),'Sampling',WVrange,'Plots','no');
     end

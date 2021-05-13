@@ -5,7 +5,8 @@ Created on Wed Sep 30 17:34:12 2020
 @author: ecimoli
 """
 
-#%% set environment
+##############################################################################
+# IMPORT STATEMENTS
 
 # import standard library modules
 import numpy as np
@@ -16,124 +17,110 @@ import pylab
 import spectral.io.envi as envi
 import spectral as spy
 from spectral import imshow, view_cube
+from pathlib import Path
 
-#%% import HyperSpecCode modules 
+#%% import HSS modules 
 
-#select folder to import particular modules
-sys.path.append(r'C:\Users\ecimoli\github\Harlequin')
-sys.path.append(r'C:/Users/emici/Documents/GitHub/HyperSpecCode/xr_array_based')
+# select folder to import particular modules
+sys.path.append(r'C:\Users\ecimoli\github\HSS\modules')
+sys.path.append(r'C:\Users\ecimoli\github\HSS\xr_array_based\xr_project')
 
-# import modules
+# import HSS modules
 import spectral_indices as spi
 import imp_exp
-import vis
+import visualization as vis
 
 #%% import entire ENVI image data
-# set path image data to be imported
+# define working folders and files
 
-# forest
-test_file_raw=(r"E:\Tumbarumba\hyperspec\flight1\Tumba1_pass1_rad_geo_refl_crop.bsq")
-test_file_hdr=(r"E:\Tumbarumba\hyperspec\flight1\Tumba1_pass1_rad_geo_refl_crop.hdr")
+# import hyperspectral image
+data_folder = Path(r"E:\Tumbarumba\hyperspec\flight3\Pass1")
+img_file = data_folder / "Tumba3_10789_13248_rad_geo_refl_crop.bsq" # 
+file_hdr = data_folder / "Tumba3_10789_13248_rad_geo_refl_crop.hdr" #
 
-# forest single band
-test_file_raw=('C:/Users/emici/Downloads/data_tests/testing.bsq')
-test_file_raw=('G:/2019_Cape_Evans_data/2018-19_GIS_DEMs_Orthos/area_maps/under_SFM_2019_1_Ortho_GEO.tif')
+# import multispectral image
+data_folder = Path(r"E:\Tumbarumba\Micasense_RedEdge" ) # multispectral image
+img_file = data_folder / "tumba_rededge_20190919_refl.tif" # 
 
-# sea ice
+# import RGB image
+data_folder = Path(r"E:\Tumbarumba\P4_Orthos" ) # RGB image
+img_file = data_folder / "190919_Tumba_Flight3_ortho.tif" # 
 
-test_file_raw=('C:/Users/emici/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.dat')
-test_file_hdr=('C:/Users/emici/Dropbox/Sharing Groups/Arjun_sharing_Antarctic/t4_paper_subset_long_2.hdr')
+# # sea ice test
+# img_file = ('E:\CE_tests/t4_paper_subset_long_2.dat')
+# file_hdr = ('E:\CE_tests/t4_paper_subset_long_2.hdr')
+
+# define output folders
+file_out="C:/Users/emici/Downloads/data_tests/testing.bsq"
+hdr_out="C:/Users/emici/Downloads/data_tests/testing.hdr"
+
 
 #%% import data
 
 # # extract one band image array and geodata (useful for georeferenced images)
 # img_array, geodata = imp_exp.read_GTiff(test_file_raw, gdal_driver='GTiff')
 
-# ENVI image and geodata
-img_array, alpha, GeoTransform, Projection, envi_data, hdr_data, bands, driver = imp_exp.read_array(test_file_raw, test_file_hdr)
+# import image and geodata from ENVI format
+img_array, alpha, GeoTransform, Projection, envi_data, hdr_data, bands, driver = imp_exp.read_array(str(img_file), str(file_hdr))
 
-# Geotif image and geodata
-img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(test_file_raw)
+# import image and geodata from GeoTif format
+img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(str(img_file))
+# create or import bands vector for GeoTif
+bands = [475, 560, 668, 717, 842] # define bands of multispectral image.
 
-# import XR array
+#%% clear outliers / convert nans
 
-load_envi(header_file, data_file = None, data_suffix = '.dat')
+img_array[img_array > 1] = 0
+img_array[img_array < 0] = 0
 
-#%% vis
+#%% basic visualization and statistics
 
-img_view(img_array,bands,450,650,750)
+vis.img_view(img_array,bands,450,650,750) # need to add bands into plot (maximun of three for composite)
 
-stats_view(img_array,bands)
+vis.stats_view(img_array,bands)
 
 #%% crop array dimensions
 
 # select wavelength range of interest
-
 minb=min(bands, key=lambda x:abs(x-400))
 maxb=min(bands, key=lambda x:abs(x-850))
 minbi=bands.index(minb)
 maxbi=bands.index(maxb)
 
-bands_str=bands_str[minbi:maxbi]
+# crop image array subsection with bands
+img_array=envi_data[500:1000, :, minbi:maxbi] # here select pixels to be kept
+
+# crop bands vector
 bands = bands[minbi:maxbi]
-
-# extract subimage as a numpy array
-
-img_array=envi_data[1500:2000, 1500:2000, minbi:maxbi]
-
-img_array=envi_data[:, :, minbi:maxbi]
-
-# from bounding boxes ROI
-
-
     
-#%% normalization
 
-#% by single vector
-
-
-#%% Apply indices
+#%% Apply trait indices
 
 # apply a specific index from the indices module (no georeferencing)
 # NDVI 
 NDVI_proc = spi.f_NDVI(img_array,bands,650,750)
-plt.imshow(NDVI_proc, origin="lower", cmap='viridis', interpolation='nearest')
-plt.colorbar()
-plt.show()
+vis.proc_view(NDVI_proc)
 
 # THREE_Band_CHL
 THREEBAND_CHL_proc = spi.f_THREE_BAND(img_array,bands,540,560,760,800,760,800)
-plt.imshow(THREEBAND_CHL_proc, origin="lower", cmap='viridis', interpolation='nearest')
-plt.colorbar()
-plt.show()
-
+vis.proc_view(THREEBAND_CHL_proc)
+ 
 # THREE_Band_CAR
 THREEBAND_CAR_proc = spi.f_THREE_BAND(img_array,bands,510,520,690,710,760,800)
-plt.imshow(THREEBAND_CAR_proc, origin="lower", cmap='viridis', interpolation='nearest')
-plt.colorbar()
-plt.show()
-
+vis.proc_view(THREEBAND_CAR_proc)
+ 
 # THREE_Band_ANT
 THREEBAND_ANT_proc = spi.f_THREE_BAND(img_array,bands,530,570,690,710,760,800)
-plt.imshow(THREEBAND_ANT_proc, origin="lower", cmap='viridis', interpolation='nearest')
-plt.colorbar()
-plt.show()
+vis.proc_view(THREEBAND_ANT_proc)
+ 
+# MTVI2 (or MCARI2)
+MTVI2_proc = spi.f_MTVI2(img_array,bands,550,670,800)
 
-# MCARI
-MCARI2_proc = spi.f_MCARI2(img_array,bands,550,670,800)
-plt.imshow(MCARI2_proc, origin="lower", cmap='viridis', interpolation='nearest')
-plt.colorbar()
-plt.show()
-    
-#%%
-
-
+# TO   
+TO_proc = spi.f_TO(img_array,bands,550,670,700,800)
 
 
 #%% Ouput files
-
-file_out="C:/Users/emici/Downloads/data_tests/testing.bsq"
-hdr_out="C:/Users/emici/Downloads/data_tests/testing.hdr"
 
 # output in ENVI format without georeferencing
 
@@ -141,8 +128,8 @@ envi.save_image(hdr_out, img_array, dtype=np.float32, ext='bsq',interleave='bsq'
 
 # output modified single band georeferenced image data in geoTIF or other GDAL formats
 
-geocode.array2raster(img_array, geodata, file_out, gdal_driver='GTiff')
+imp_exp.array2raster(img_array, geodata, file_out, gdal_driver='GTiff')
 
-# output a multidimensional array 
+# output a hyperspectral or multispectral image with georeferencing
 
-geocode.array2array(img_array, GeoTransform, Projection, file_out, driver)
+imp_exp.array2array(img_array, GeoTransform, Projection, file_out, driver)

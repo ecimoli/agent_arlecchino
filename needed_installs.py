@@ -10,18 +10,15 @@ Created on Tue Oct  6 12:17:11 2020
 
 
 
-# important install for the HyperSpecCode
-pip install PyOpenGL
-pip install wxpython
-pip install opencv-python
-pip install spectral
+# Important install for the HSS code
+!pip install PyOpenGL
+!pip install wxpython
+!pip install opencv-python
+!pip install spectral
+!pip install pysptools
 
-
-# for xarray approach
-pip install xarray
-
-pip install GDAL
-
-pip install "holoviews[recommended]"
-
-pip install bokeh
+# Important installs for x-array approach
+!pip install xarray
+!pip install GDAL
+!pip install "holoviews[recommended]"
+!pip install bokeh

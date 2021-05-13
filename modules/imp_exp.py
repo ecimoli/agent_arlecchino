@@ -11,8 +11,6 @@ from osgeo.gdalconst import *
 import numpy as np
 import spectral.io.envi as envi
 
-
-
 def read_array(file_name, hdr_name=None):
 #  Rad image using GDAL to avoid unusual bands problem by opencv
 #     Converts a GDAL compatable file into a numpy array and associated geodata.
@@ -175,4 +173,3 @@ def array2array(img_array, GeoTransform, Projection, file_out, driver):
             #                 Dst=OutFile))
             
             print("Output saved: %s" %file_out)
-

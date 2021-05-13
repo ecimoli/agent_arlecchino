@@ -4,7 +4,6 @@ Created on Mon Oct 12 12:45:51 2020
 
 @author: ecimoli
 """
-
 from scipy.spatial import ConvexHull, convex_hull_plot_2d
 import scipy
 import matplotlib.pyplot as plt
@@ -12,6 +11,8 @@ from mpl_toolkits.mplot3d import Axes3D
 from matplotlib import pyplot
 from mpl_toolkits.mplot3d import Axes3D
 import random
+
+#%% spectral diversity (relative)
 
 
 #%% 3D convex hull volume
