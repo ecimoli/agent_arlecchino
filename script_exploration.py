@@ -55,6 +55,8 @@ img_file = data_folder / "190919_Tumba_Flight3_ortho.tif" #
 file_out="C:/Users/emici/Downloads/data_tests/testing.bsq"
 hdr_out="C:/Users/emici/Downloads/data_tests/testing.hdr"
 
+#import CSV dataframe spectra (non-imaging)
+
 
 #%% import data
 
