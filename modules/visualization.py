@@ -13,6 +13,7 @@ import spectral.io.envi as envi
 import spectral as spy
 from spectral import imshow, view_cube
 import georaster
+from math import gcd
 
 #%% visualization
 
@@ -93,11 +94,18 @@ def stats_view(spectral_array,bands):
 
     ######################################################################################
  # plots processed single band image with a colormap
-def proc_view(proc_array): 
+def proc_view(proc_array, min_value, max_value): 
     
-    view = plt.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest')
-    plt.colorbar()
-    plt.show()
-
+    pixels_y = proc_array.shape[0]
+    pixels_x = proc_array.shape[1]
+    div = round(pixels_y/pixels_x).as_integer_ratio()
+    
+    fig, ax = plt.subplots(figsize=(1.5*div[1], 1.5*div[0]))
+    ax.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest')
+    plt.colorbar(z1_plot,cax=ax1)
+    # ax.tight_layout()
+    ax.autoscale(True)
+    ax.clim(min_value, max_value)
+    
     ######################################################################################
     
