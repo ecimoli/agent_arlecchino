@@ -21,8 +21,39 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from numpy import genfromtxt
 from pathlib import Path
+import spectral.io.envi as envi
 
 ##############################################################################
+
+def f_spectra_crop(spectral_array,bands,envi_data,wrange1,wrange2):
+    
+# y1 and y2 are the pixels along the y dimension of the image
+# x1 and x2 are the pixels along the y dimension of the image
+# w1 and w2 define the bands range you want to keep (crop the rest)
+    
+    if spectral_array.ndim == 3:
+       minb=min(bands, key=lambda x:abs(x-wrange1))
+       maxb=min(bands, key=lambda x:abs(x-wrange2))
+       minbi=bands.index(minb)
+       maxbi=bands.index(maxb)
+        
+       # crop image array subsection with bands
+       spec_crop_unfold_spec=envi_data[:, :, minbi:maxbi] # here select pixels to be kept
+        
+       # crop bands vector
+       bands = bands[minbi:maxbi]
+       
+       return spec_crop_unfold_spec, bands
+   
+    # # need to add crops spectra for tables
+    # else:
+       
+    
+    # return spec_crop_unfold_spec, bands
+
+
+##############################################################################
+    
 
 def f_savgol(spectral_array,bands,win_len,polynumb):
     
@@ -46,9 +77,7 @@ def f_savgol(spectral_array,bands,win_len,polynumb):
  
 ##############################################################################
 
-
-
-def f_continuum_remove(spectral_array,bands,add=None,negative=None):
+def f_continuum_removal(spectral_array,bands,add=None,negative=None):
     
     # This function has a dependencies on pysptools which uses a special type of object that includes spectrums and bands as lists, 
     # thus requires conversion into array.
@@ -60,6 +89,8 @@ def f_continuum_remove(spectral_array,bands,add=None,negative=None):
        unfold_spec = spectral_array
        
 # handling of negative values by addition of intensity to the spectrum or coversion to zero of negative values, can be selected in input
+# need to improve this shit to add values only on negative?
+
     if add is not None:  
         unfold_spec = unfold_spec + add
     if negative is not None:
@@ -82,35 +113,8 @@ def f_continuum_remove(spectral_array,bands,add=None,negative=None):
     else: 
                return cont_remov
 
-##############################################################################        
+##############################################################################
 
-# def f_cont_remove(spectra_array,bands):
-#     # bands = vector of wavelengths [nm] entering of teh input spectra
-#     # reflec = vector of reflectance values per each wavelength defined in bands vector
+# derivatives 
 
-#     # this function computes the continuum removal of the input 'reflec'
-#     # reflec is a matrix. each col is a wavelength; each row is a sample; 
 
-#     # number of wavelengths
-#     if spectral_array.ndim == 3:
-#         # unfold data cube 3D to 2D
-#         unfold_spec = spectral_array.reshape(-1,len(bands))
-#     else:
-#         unfold_spec = spectral_array
-    
-#         n=unfold_spec.shape[0]
-
-#     interpb=np.zeros(n, dtype=float)
-#     output=np.zeros(n, dtype=float)
-    
-#     for ii in range(n):
-#         #interpolation of the continuum removal base line
-#         interpb[ii] = unfold_spec[n-1]+(unfold_spec[0] - unfold_spec[n-1])*(bands[ii]- bands[n-1])/(bands[0]-bands[n-1])
-
-#         # continuum removal of the reflectance between wl1 and wl(n) 
-#         output[ii]= 1-(unfold_spec[ii]/interpb[ii])
-
-#     return output
-
-# def vec_norm
-# #% by single vector

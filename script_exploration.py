@@ -5,6 +5,12 @@ Created on Wed Sep 30 17:34:12 2020
 @author: ecimoli
 """
 
+# to do at some stage:
+    
+# create an user input section
+
+
+
 ##############################################################################
 # IMPORT STATEMENTS
 
@@ -14,36 +20,39 @@ import matplotlib.pyplot as plt
 import matplotlib
 import sys	
 import pylab
-import spectral.io.envi as envi
 import spectral as spy
 from spectral import imshow, view_cube
 from pathlib import Path
+import pandas as pd
+import spectral.io.envi as envi
 
 #%% import HSS modules 
 
 # select folder to import particular modules
-sys.path.append(r'C:\Users\ecimoli\github\HSS\modules')
-sys.path.append(r'C:\Users\ecimoli\github\HSS\xr_array_based\xr_project')
+sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
+sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\xr_project')
 
 # import HSS modules
 import spectral_indices as spi
 import imp_exp
 import visualization as vis
 import spectral_functions as spf
+import trans_refl_conversion as trc
+import img_functions as imf
 
 #%% import entire ENVI image data
 # define working folders and files
 
-# import hyperspectral image
+# define folder and file of  hyperspectral image
 data_folder = Path(r"E:\Tumbarumba\hyperspec\flight3\Pass1")
 img_file = data_folder / "Tumba3_10789_13248_rad_geo_refl_crop.bsq" # 
 file_hdr = data_folder / "Tumba3_10789_13248_rad_geo_refl_crop.hdr" #
 
-# import multispectral image
+# define folder and file of  multispectral image
 data_folder = Path(r"E:\Tumbarumba\Micasense_RedEdge" ) # multispectral image
 img_file = data_folder / "tumba_rededge_20190919_refl.tif" # 
 
-# import RGB image
+# define folder and file of  RGB image
 data_folder = Path(r"E:\Tumbarumba\P4_Orthos" ) # RGB image
 img_file = data_folder / "190919_Tumba_Flight3_ortho.tif" # 
 
@@ -55,8 +64,9 @@ img_file = data_folder / "190919_Tumba_Flight3_ortho.tif" #
 file_out="C:/Users/emici/Downloads/data_tests/testing.bsq"
 hdr_out="C:/Users/emici/Downloads/data_tests/testing.hdr"
 
-#import CSV dataframe spectra (non-imaging)
-
+# define folder and file of CSV dataframe spectra (non-imaging)
+data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210407_BadgerCreek_Solar_Irradiance")
+spectra_file = data_folder / "badger_solar_irrad.csv" 
 
 #%% import data
 
@@ -68,9 +78,12 @@ img_array, alpha, GeoTransform, Projection, envi_data, hdr_data, bands, driver =
 
 # import image and geodata from GeoTif format
 img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(str(img_file))
-
 # create or import bands vector for GeoTif
 bands = [475, 560, 668, 717, 842] # define bands of multispectral image.
+
+# import CSV dataframe spectra (non-imaging)
+spectra_df = pd.read_csv(spectra_file, sep=',', index_col=0)
+
 
 #%% clear outliers / convert nans
 
@@ -85,29 +98,21 @@ vis.stats_view(img_array,bands)
 
 #%% crop array dimensions
 
-# select wavelength range of interest
-minb=min(bands, key=lambda x:abs(x-400))
-maxb=min(bands, key=lambda x:abs(x-800))
-minbi=bands.index(minb)
-maxbi=bands.index(maxb)
-
-# crop image array subsection with bands
-img_array=envi_data[:, :, minbi:maxbi] # here select pixels to be kept
-
-# crop bands vector
-bands = bands[minbi:maxbi]
+img_array, bands = spf.f_spectra_crop(img_array,bands,envi_data,400,800)
     
+img_array = spf.f_pixel_crop(img_array,envi_data,500,1500)
 #%% spectra pre-processing
 
-smooth = spf.f_savgol(img_array,bands,3,1)
-vis.stats_view(img_array,bands)
+smooth_img_array = spf.f_savgol(img_array,bands,3,1)
+vis.stats_view(smooth_img_array,bands)
 
-continuum_removed = spf.f_continuum_remove(img_array, bands, 0.2,0)
-vis.stats_view(continuum_removed,bands)
+cr_img_array = spf.f_continuum_removal(img_array,bands,0.2,0)
+vis.stats_view(cr_img_array,bands)
 
 #%% Apply trait indices
 
 # apply a specific index from the indices module (no georeferencing)
+
 # NDVI 
 import visualization as vis
 NDVI_proc = spi.f_NDVI(img_array,bands,650,750)

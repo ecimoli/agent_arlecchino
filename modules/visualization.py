@@ -100,12 +100,12 @@ def proc_view(proc_array, min_value, max_value):
     pixels_x = proc_array.shape[1]
     div = round(pixels_y/pixels_x).as_integer_ratio()
     
-    fig, ax = plt.subplots(figsize=(1.5*div[1], 1.5*div[0]))
-    ax.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest')
-    plt.colorbar(z1_plot,cax=ax1)
-    # ax.tight_layout()
-    ax.autoscale(True)
-    ax.clim(min_value, max_value)
+    fig, ax = plt.subplots(figsize=(2*div[1], 2*div[0]))
+    proc_img_fig = ax.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest', vmin=min_value, vmax=max_value)
+    color_bar = fig.colorbar(proc_img_fig, extend = 'both')
+    color_bar.minorticks_on()
+
+    
     
     ######################################################################################
     

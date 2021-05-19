@@ -188,7 +188,7 @@ def f_MSAVI2(spectral_array,bands,w1,w2):
        
     ######################################################################################
 
-def f_TO(unfold_spec,bands,w1,w2,w3,w4):
+def f_TO(spectral_array,bands,w1,w2,w3,w4):
     
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -245,17 +245,19 @@ def f_TO(unfold_spec,bands,w1,w2,w3,w4):
        
     ######################################################################################    
 
-def f_ANMB(bands,reflec,waveMBD):
+def f_ANMB(spectral_array,bands,waveMBD, wrange1, wrange2):
 
     #% This is script computing the ANMB optical index from reflectance
-    #% removed continuum at x-y nm wavelength interval from n spectral bands
-    #% malenovSKY, April 2012
-    # ported to Python June 2019 - Turner
+    #% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
     
-    #% wave = vector of wavelengths [nm] entering the continuum removal
-    #% reflec = vector of reflectance values per each wavelength defined in wave vector
     #% waveMBD = wavelength of the Maximal Bend Depth [nm]
 
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array   
+       
     n=reflec.shape[0]
 
     pixels=reflec.shape[1]
@@ -288,14 +290,18 @@ def f_ANMB(bands,reflec,waveMBD):
         ANMB[p]= AUC/MBD
     
 
-    return ANMB
+        if spectral_array.ndim == 3: 
+           anmb = np.reshape(anmb, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return anmb
+    else: 
+           return anmb
 
 
-    # def f_AUC(bands,reflec,waveMBD):
+    # def f_AUC(spectral_array,bands,waveMBD):
         
-    # def f_LAUC(bands,reflec,waveMBD):
+    # def f_LAUC(spectral_array,bands,waveMBD):
     
-    # def f_ANCB(bands,reflec,waveMBD):
+    # def f_ANCB(spectral_array,bands,waveMBD):
         
     # def tri_PRI
     
