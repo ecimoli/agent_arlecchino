@@ -28,7 +28,8 @@ def img_view(spectral_array,bands,w1,w2=None,w3=None):
         bandAi=bands.index(bandA)
         bandBi=bands.index(bandB)
         bandCi=bands.index(bandC)
-        view = spy.imshow(spectral_array, (bandAi, bandBi, bandCi)) # I need to modify spy.imshow so it shows the wavelengths when plotting th spectra
+        view = spy.imshow(spectral_array, (bandAi, bandBi, bandCi)) # I need to modify spy.imshow so it shows the wavelengths when plotting the spectra
+        plt.tight_layout()
         return view
 
     else:
@@ -93,9 +94,11 @@ def stats_view(spectral_array,bands):
     ax3.grid(linestyle='--')
 
     ######################################################################################
- # plots processed single band image with a colormap
+
 def proc_view(proc_array, min_value, max_value): 
     
+     # plots processed single band image with a colormap
+     
     pixels_y = proc_array.shape[0]
     pixels_x = proc_array.shape[1]
     div = round(pixels_y/pixels_x).as_integer_ratio()

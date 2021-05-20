@@ -25,9 +25,8 @@ def f_pixel_crop(spectral_array, envi_data, y1=None,y2=None,x1=None,x2=None):
 
 # y1 and y2 are the pixels along the y dimension of the image
 # x1 and x2 are the pixels along the y dimension of the image
-# w1 and w2 define the bands range you want to keep (crop the rest)
-        
-    spectral_array=envi_data[y1:y2, x1:x2, :] # here select pixels to be kept
+ 
+    spectral_array=spectral_array[y1:y2, x1:x2, :] # here select pixels to be kept
 
     return spectral_array
 
@@ -36,11 +35,6 @@ def f_pixel_crop(spectral_array, envi_data, y1=None,y2=None,x1=None,x2=None):
 
 
 
-# Flat-Field Correction (FFC)
-
-
-
-# Block adjustment 
 
 
 # def f_geo_crop()

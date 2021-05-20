@@ -25,31 +25,26 @@ import spectral.io.envi as envi
 
 ##############################################################################
 
-def f_spectra_crop(spectral_array,bands,envi_data,wrange1,wrange2):
+def f_spectra_crop(spectral_array,bands,wrange1,wrange2):
     
 # y1 and y2 are the pixels along the y dimension of the image
 # x1 and x2 are the pixels along the y dimension of the image
 # w1 and w2 define the bands range you want to keep (crop the rest)
-    
+    minb=min(bands, key=lambda x:abs(x-wrange1))
+    maxb=min(bands, key=lambda x:abs(x-wrange2))
+    minbi=bands.index(minb)
+    maxbi=bands.index(maxb)
+           
     if spectral_array.ndim == 3:
-       minb=min(bands, key=lambda x:abs(x-wrange1))
-       maxb=min(bands, key=lambda x:abs(x-wrange2))
-       minbi=bands.index(minb)
-       maxbi=bands.index(maxb)
-        
-       # crop image array subsection with bands
-       spec_crop_unfold_spec=envi_data[:, :, minbi:maxbi] # here select pixels to be kept
-        
-       # crop bands vector
-       bands = bands[minbi:maxbi]
        
+       spec_crop_unfold_spec=spectral_array[:, :, minbi:maxbi] # crop image array subsection with bands
+       bands = bands[minbi:maxbi] # crop bands vector
        return spec_crop_unfold_spec, bands
-   
-    # # need to add crops spectra for tables
-    # else:
-       
-    
-    # return spec_crop_unfold_spec, bands
+
+    else:
+       spec_crop_unfold_spec=spectral_array[:, minbi:maxbi] 
+       bands = bands[minbi:maxbi] # crop bands vector
+       return spec_crop_unfold_spec, bands
 
 
 ##############################################################################

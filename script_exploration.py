@@ -9,8 +9,6 @@ Created on Wed Sep 30 17:34:12 2020
     
 # create an user input section
 
-
-
 ##############################################################################
 # IMPORT STATEMENTS
 
@@ -36,7 +34,7 @@ sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\xr_project')
 import spectral_indices as spi
 import imp_exp
 import visualization as vis
-import spectral_functions as spf
+import spectral_functions as specf
 import trans_refl_conversion as trc
 import img_functions as imf
 
@@ -65,8 +63,8 @@ file_out="C:/Users/emici/Downloads/data_tests/testing.bsq"
 hdr_out="C:/Users/emici/Downloads/data_tests/testing.hdr"
 
 # define folder and file of CSV dataframe spectra (non-imaging)
-data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210407_BadgerCreek_Solar_Irradiance")
-spectra_file = data_folder / "badger_solar_irrad.csv" 
+data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Riveaux_HuonPine\20210107\Spectral_Evolution\2021_Jan_07_Riveaux_Creek_IRRAD_samples")
+spectra_file = data_folder / "riveaux_solar_irrad.csv" 
 
 #%% import data
 
@@ -83,6 +81,15 @@ bands = [475, 560, 668, 717, 842] # define bands of multispectral image.
 
 # import CSV dataframe spectra (non-imaging)
 spectra_df = pd.read_csv(spectra_file, sep=',', index_col=0)
+spec_array = spectra_df.to_numpy()
+bands = list(spectra_df.index.values)
+spec_samples = list(spectra_df.columns.values)
+
+# import CSV dataframe of samples to relate to spectra
+samples_df = pd.read_csv(spectra_file, sep=',', index_col=0)
+samples_array = samples_df.to_numpy()
+samples_rows = list(spectra_df.index.values)
+samples_cols = list(spectra_df.columns.values)
 
 
 #%% clear outliers / convert nans
@@ -98,15 +105,15 @@ vis.stats_view(img_array,bands)
 
 #%% crop array dimensions
 
-img_array, bands = spf.f_spectra_crop(img_array,bands,envi_data,400,800)
-    
-img_array = spf.f_pixel_crop(img_array,envi_data,500,1500)
+img_array, bands = specf.f_spectra_crop(img_array,bands,envi_data,400,800)  
+img_array = imf.f_pixel_crop(img_array,envi_data,500,1500)
+
 #%% spectra pre-processing
 
-smooth_img_array = spf.f_savgol(img_array,bands,3,1)
-vis.stats_view(smooth_img_array,bands)
+smooth_img_array = specf.f_savgol(img_array,bands,3,1)
+vis.stats_view(smooth_img_array,bands) 
 
-cr_img_array = spf.f_continuum_removal(img_array,bands,0.2,0)
+cr_img_array = specf.f_continuum_removal(img_array,bands,0.2,0)
 vis.stats_view(cr_img_array,bands)
 
 #%% Apply trait indices
@@ -120,7 +127,7 @@ vis.proc_view(NDVI_proc,-1,1)
 
 # THREE_Band_CHL
 THREEBAND_CHL_proc = spi.f_THREE_BAND(img_array,bands,540,560,760,800,760,800)
-vis.proc_view(THREEBAND_CHL_proc)
+vis.proc_view(THREEBAND_CHL_proc, -1, 1)
  
 # THREE_Band_CAR
 THREEBAND_CAR_proc = spi.f_THREE_BAND(img_array,bands,510,520,690,710,760,800)

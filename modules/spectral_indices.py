@@ -8,6 +8,7 @@ Created on Sat Jun 15 20:36:55 2019
 
 import numpy as np
 import math
+import spectral_functions as specf
 
      ######################################################################################
 def f_NDVI(spectral_array,bands,w1,w2):
@@ -249,40 +250,48 @@ def f_ANMB(spectral_array,bands,waveMBD, wrange1, wrange2):
 
     #% This is script computing the ANMB optical index from reflectance
     #% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    
     #% waveMBD = wavelength of the Maximal Bend Depth [nm]
+    
+    wrange1 = 650
+    wrange2 = 700
+    unfold_spec = img_array.reshape(-1,len(bands))
+    waveMBD = 677
 
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
        unfold_spec = spectral_array.reshape(-1,len(bands))
     else:
        unfold_spec = spectral_array   
-       
-    n=reflec.shape[0]
-
-    pixels=reflec.shape[1]
-
-    interpb=np.zeros([n,pixels],dtype=float)
-    crmb=np.zeros([n,pixels],dtype=float)
-    auc=np.zeros(n,dtype=float)
-    ANMB=np.zeros(pixels,dtype=float)
     
-    for p in range(pixels):
-        for ii in range(n):
-            #%interpolation of the continuum removal base line
-            interpb[ii,p] = reflec[n-1,p]+(reflec[0,p] - reflec[n-1,p])*((bands[ii]- bands[n-1])/(bands[0]-bands[n-1]))
-            #% continuum removal of the reflectance between wl1 and wl(n) 
-            crmb[ii,p]= 1-(reflec[ii,p]/interpb[ii,p]);
-            if crmb[ii,p] < 0 :
-                crmb[ii,p]= 0
-
-    #    MBD=crmb[wave.index(waveMBD)]
-        temp=[abs(x-waveMBD) for x in bands]
-        MBD=crmb[temp.index(min(temp)),p]
+    # crop spectral region where ANMB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec,bands,wrange1,wrange2)  
+    # perform continuum removal over that spectrum area
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands, 0.2, 0)
+       
+    rows=unfold_spec.shape[0]
+    pixels=unfold_spec.shape[1]
+    anmb=np.zeros(rows,dtype=float)
+    anmb[:]=-1
+    
+    vis.stats_view(cr_unfold_spec,bands)
+    
+    crmb=np.zeros([rows,pixels],dtype=float)
+    auc=np.zeros(rows,dtype=float)
+    
+     # Find MBD for every column 
+    MBD=cr_unfold_spec[bands.index(waveMBD)]
+    temp=[abs(x-waveMBD) for x in bands]
+    MBD=crmb[temp.index(min(temp)),p]
+    
+    #% computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    for r in range(rows):
         
-        #% computation of the Area Under Curve (AUC) of the continuum removed (CR) refectance
-        for ii in range(n-1):
-            auc[ii]=(bands[ii+1]- bands[ii])*(crmb[ii,p]+ crmb[ii+1,p])
+    auc[r]=(bands[ii+1]- bands[ii])*(crmb[ii,p]+ crmb[ii+1,p])
+   
+    
+       
+        
+     
 
 
         #% computation of the ANMB
@@ -303,10 +312,11 @@ def f_ANMB(spectral_array,bands,waveMBD, wrange1, wrange2):
     
     # def f_ANCB(spectral_array,bands,waveMBD):
         
-    # def tri_PRI
+    # def f_triPRI
     
     # def PRI
     
+    # def f_ANCB
     
     # WORK IN PROGRESS MATLAB CONVERSION
     
