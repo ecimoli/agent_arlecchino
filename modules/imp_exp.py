@@ -11,6 +11,9 @@ from osgeo.gdalconst import *
 import numpy as np
 import spectral.io.envi as envi
 
+####################################################################################################
+# IMPORT FUNCTIONS
+
 def read_array(file_name, hdr_name=None):
 #  Rad image using GDAL to avoid unusual bands problem by opencv
 #     Converts a GDAL compatable file into a numpy array and associated geodata.
@@ -100,6 +103,10 @@ def read_array(file_name, hdr_name=None):
 #     image_array = band.ReadAsArray(0, 0, cols, rows) # modify for multiple bands
     
 #     return image_array, (geotransform, inDs)
+
+
+####################################################################################################
+# EXPORT FUNCTIONS
 
 # export after processing
 def array2raster(data_array, geodata, file_out, gdal_driver='GTiff'):

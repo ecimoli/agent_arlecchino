@@ -215,7 +215,6 @@ def f_TO(spectral_array,bands,w1,w2,w3,w4):
     temp=[abs(x-w4) for x in bands]
     w4_index=temp.index(min(temp))
 
-
     #calculate number of pixels to process
     rows=unfold_spec[0]
     TO=np.zeros(rows,dtype=float)
@@ -246,17 +245,16 @@ def f_TO(spectral_array,bands,w1,w2,w3,w4):
        
     ######################################################################################    
 
-def f_ANMB(spectral_array,bands,waveMBD, wrange1, wrange2):
+def f_ANMB(spectral_array,bands,wrange1,wrange2):
 
     #% This is script computing the ANMB optical index from reflectance
     #% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
     #% waveMBD = wavelength of the Maximal Bend Depth [nm]
     
-    wrange1 = 650
-    wrange2 = 700
-    unfold_spec = img_array.reshape(-1,len(bands))
-    waveMBD = 677
-
+    # spectral_array=img_array
+    # wrange1=650
+    # wrange2=700
+    
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
        unfold_spec = spectral_array.reshape(-1,len(bands))
@@ -265,159 +263,87 @@ def f_ANMB(spectral_array,bands,waveMBD, wrange1, wrange2):
     
     # crop spectral region where ANMB will be applied
     crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec,bands,wrange1,wrange2)  
-    # perform continuum removal over that spectrum area
-    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands, 0.2, 0)
-       
-    rows=unfold_spec.shape[0]
-    pixels=unfold_spec.shape[1]
-    anmb=np.zeros(rows,dtype=float)
-    anmb[:]=-1
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec,bands) 
     
-    vis.stats_view(cr_unfold_spec,bands)
+    # vis.stats_view(cr_unfold_spec,bands)
     
-    crmb=np.zeros([rows,pixels],dtype=float)
-    auc=np.zeros(rows,dtype=float)
+    # find maximun band depth for every spectrum (column) 
+    mbd = np.amax(cr_unfold_spec,axis=1)
     
-     # Find MBD for every column 
-    MBD=cr_unfold_spec[bands.index(waveMBD)]
-    temp=[abs(x-waveMBD) for x in bands]
-    MBD=crmb[temp.index(min(temp)),p]
+    # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    auc = np.trapz(cr_unfold_spec,bands,axis=1)
     
-    #% computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-    for r in range(rows):
-        
-    auc[r]=(bands[ii+1]- bands[ii])*(crmb[ii,p]+ crmb[ii+1,p])
-   
+    # computation of the ANMB    
+    anmb = auc/mbd
     
-       
-        
-     
-
-
-        #% computation of the ANMB
-        AUC = np.sum(auc)
-        ANMB[p]= AUC/MBD
-    
-
-        if spectral_array.ndim == 3: 
+    if spectral_array.ndim == 3: 
            anmb = np.reshape(anmb, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
            return anmb
     else: 
            return anmb
+       
+     # vis.proc_view(anmb,22,37)
+    ######################################################################################  
 
+  
+def f_AUC(spectral_array,bands,wrange1,wrange2):
 
-    # def f_AUC(spectral_array,bands,waveMBD):
+    #% This is script computing the ANMB optical index from reflectance
+    #% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    #% waveMBD = wavelength of the Maximal Bend Depth [nm]
+    
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array   
+    
+    # crop spectral region where ANMB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec,bands,wrange1,wrange2)  
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands) 
+    
+    #% computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    auc = np.trapz(cr_unfold_spec, axis=1)
+    
+    if spectral_array.ndim == 3: 
+           auc = np.reshape(auc, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return auc
+    else: 
+           return auc
+       
+    ######################################################################################  
         
-    # def f_LAUC(spectral_array,bands,waveMBD):
+def f_LAUC(spectral_array,bands,wrange1,wrange2):
+
+    #% This is script computing the ANMB optical index from reflectance
+    #% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    #% waveMBD = wavelength of the Maximal Bend Depth [nm]
     
-    # def f_ANCB(spectral_array,bands,waveMBD):
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array   
+    
+    # crop spectral region where ANMB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec,bands,wrange1,wrange2)  
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec,bands) 
+    
+    #% computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    auc = np.trapz(cr_unfold_spec, axis=1)
+    lauc = np.log(auc)
+    
+    if spectral_array.ndim == 3: 
+           lauc = np.reshape(lauc, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return lauc
+    else: 
+           return lauc
+
+    # def f_ANCB(spectral_array,bands,const_band):
         
-    # def f_triPRI
+    # def f_triPRI(spectral_array,bands,const_band):
     
-    # def PRI
-    
-    # def f_ANCB
-    
-    # WORK IN PROGRESS MATLAB CONVERSION
-    
-# test_anmb_result = f_ANMB(img_array, bands, 670)     
-        
-# def f_ANMB(spectral_array,bands,w1):
-
-# # This is script computing the ANMB optical index from
-# # transmittance/reflectance
-# # removed continuum at x-y nm wavelength interval from n spectral bands for
-# # all spectrums in an HI image.
-
-#     # bands = vector of wavelengths [nm] entering of the input spectra
-#     # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
-#     # wl = waveMBD wavelength choosen fro maximun band depth (MBD)
-
-#     if spectral_array.ndim == 3:
-#         # unfold data cube 3D to 2D
-#         unfold_spec = spectral_array.reshape(-1,len(bands))
-#     else:
-#         unfold_spec = spectral_array
-    
-#         # find array index of selected target bands
-#         temp=[abs(x-w1) for x in bands]
-#         w1_index=temp.index(min(temp))
-    
-#         # calculate number of pixels to process
-#         rows=unfold_spec.shape[0]
-#         anmb=np.zeros(rows,dtype=float)
-#         anmb[:]=-1
-        
-#     return anmb
-
-# [N,bin1] = histc(r1,WVrange);
-# [N,bin2] = histc(r2,WVrange);
-
-# WVrange = WVrange(bin1:bin2,:);
-# unfolded_HI = unfolded_HI(:,bin1:bin2);
-
-# n=length(WVrange);
-# m=length(unfolded_HI(:,1));
-
-# %Create empty arrays
-# interpb = nan(m,n);
-# crmb = nan(m,n);
-# auc = nan(m,1);
-# CRBD_wave = zeros(m,1);
-# MBD = zeros(m,1);
-# WLMBD = zeros(m,1);
-# ones_ref = ones(m,n);
-
-# WVrange = WVrange';
-
-# for ii=1:m
-#     if nnz(isnan(unfolded_HI(ii,:))) > 0 && nnz(isnan(unfolded_HI(ii,:))) < 30;
-#     unfolded_HI(ii,isnan(unfolded_HI(ii,:))) = 0.00001;
-#     else
-#     % do nothing
-#     end
-# end
-
-# for ii=1:m
-#     if isnan(unfolded_HI(ii,1))
-#         % do nothing
-#     else
-#     interpb(ii,:) = continuum_removed(unfolded_HI(ii,:),'Sampling',WVrange,'Plots','no');
-#     end
-# end
-
-# %Calculate area under curve    
-
-# % invert area
-# crmb = ones_ref-interpb;
-
-# for ii=1:m
-#     auc(ii,1) = trapz(WVrange,crmb(ii,:));
-# end
-
-# % Find position(WLBD)and value(MBD)of maximun band depth of every continuum removed curve
-
-# WVrange = WVrange';
-
-# for ii=1:m
-#     [N,I] = max(crmb(ii,:));
-#     WLMBD(ii,1) = WVrange(I,1);
-#     MBD(ii,1) = crmb(ii, I);
-# end
- 
-
-# %Calculate ANMB
-# % MBD(MBD < 0.001) = NaN;
-# AUC = auc;
-# ANMB = AUC./MBD;
-# CR_SPECTRA=crmb;
-# result = reshape(ANMB, numel(HI(:,1,1)), numel(HI(1,:,1)));
-
-# %Plotting
-# % figure; plot(WVrange,crmb'); hold on; stem(WLBD,MBD);
-
-# % figure; imagesc(result); title('ANMB HI');
-
-# return result, CR_SPECTRA, MBD, WLMBD
-    
-    
+    # def PRI(spectral_array,bands,const_band): 

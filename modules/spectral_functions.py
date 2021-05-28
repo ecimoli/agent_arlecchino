@@ -72,7 +72,7 @@ def f_savgol(spectral_array,bands,win_len,polynumb):
  
 ##############################################################################
 
-def f_continuum_removal(spectral_array,bands,add=None,negative=None):
+def f_continuum_removal(spectral_array,bands):
     
     # This function has a dependencies on pysptools which uses a special type of object that includes spectrums and bands as lists, 
     # thus requires conversion into array.
@@ -82,16 +82,6 @@ def f_continuum_removal(spectral_array,bands,add=None,negative=None):
        unfold_spec = spectral_array.reshape(-1,len(bands))
     else:
        unfold_spec = spectral_array
-       
-# handling of negative values by addition of intensity to the spectrum or coversion to zero of negative values, can be selected in input
-# need to improve this shit to add values only on negative?
-
-    if add is not None:  
-        unfold_spec = unfold_spec + add
-    if negative is not None:
-        unfold_spec[unfold_spec < 0] = 0
-    else:
-        None
 
 # create empty data structures
     rows=unfold_spec.shape[0]
@@ -101,6 +91,9 @@ def f_continuum_removal(spectral_array,bands,add=None,negative=None):
     for r in range(rows):
         iter_spec = spectro.SpectrumConvexHullQuotient(unfold_spec[r,:].tolist(), bands)
         cont_remov[r,:] = np.array(iter_spec.crs)
+     
+    # invert curve
+    cont_remov = 1 - cont_remov
         
     if spectral_array.ndim == 3: 
                cont_remov = np.reshape(cont_remov, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1]), len(bands)))

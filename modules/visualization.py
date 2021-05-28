@@ -52,9 +52,9 @@ def stats_view(spectral_array,bands):
        unfold_spec = spectral_array
     
     # calculate basic stats
-    mean_spec=unfold_spec.mean(axis=0)
-    min_spec=unfold_spec.min(axis=0)
-    max_spec=unfold_spec.max(axis=0)
+    mean_spec = unfold_spec.mean(axis=0)
+    min_spec = unfold_spec.min(axis=0)
+    max_spec = unfold_spec.max(axis=0)
     std_spec = unfold_spec.std(0)
     
     # create figure object

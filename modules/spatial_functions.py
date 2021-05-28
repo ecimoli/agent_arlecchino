@@ -21,7 +21,7 @@ import pandas as pd
 import spectral.io.envi as envi
 ##############################################################################
 
-def f_pixel_crop(spectral_array, envi_data, y1=None,y2=None,x1=None,x2=None):
+def f_pixel_crop(spectral_array,y1=None,y2=None,x1=None,x2=None):
 
 # y1 and y2 are the pixels along the y dimension of the image
 # x1 and x2 are the pixels along the y dimension of the image
@@ -29,12 +29,5 @@ def f_pixel_crop(spectral_array, envi_data, y1=None,y2=None,x1=None,x2=None):
     spectral_array=spectral_array[y1:y2, x1:x2, :] # here select pixels to be kept
 
     return spectral_array
-
-
-
-
-
-
-
 
 # def f_geo_crop()
