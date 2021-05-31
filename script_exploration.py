@@ -111,9 +111,9 @@ samples_cols = list(spectra_df.columns.values)
 
 #%% normalization
 
-img_array = trc.f_trans_ratio(img_array,img_bands,spec_array)
+img_array = trc.f_rad_ratio(img_array,img_bands,spec_array)
 
-img_array_test = trc.f_refl_ratio(img_array,img_bands,spec_array)
+img_array_test = trc.f_cosine_ratio(img_array,img_bands,spec_array)
     
 #%% clear outliers / convert nans /negative noise
 img_array[img_array > 1] = 1
@@ -179,7 +179,7 @@ envi.save_image(hdr_out, img_array, dtype=np.float32, ext='bsq',interleave='bsq'
 
 # output modified single band georeferenced image data in geoTIF or other GDAL formats
 
-imp_exp.array2raster(img_array, geodata, file_out, gdal_driver='GTiff')
+imp_exp.array2raster(img_array, GeoTransform, file_out, gdal_driver='GTiff')
 
 # output a hyperspectral or multispectral image with georeferencing
 

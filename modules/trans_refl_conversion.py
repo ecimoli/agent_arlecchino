@@ -23,7 +23,7 @@ import math
 
 # Reflectance coversion vector(s)
 
-def f_refl_ratio(spectral_array,bands,cosine_irrad):
+def f_cosine_ratio(spectral_array,bands,cosine_irrad):
 # In remote sensing data, the reflectance factor (𝑅) of interest is usually the ratio between at
 # target radiance (𝐿at) and above-canopy irradiance (𝐸ac):
 # 𝑅 = 𝜋𝐿at/𝐸ac
@@ -62,7 +62,7 @@ def f_refl_ratio(spectral_array,bands,cosine_irrad):
 
 # Transmittance conversion vector(s)
 
-def f_trans_ratio(spectral_array,bands,ls_array,sensor1_specs = 'None',sensor2_specs = 'None'):
+def f_rad_ratio(spectral_array,bands,ls_array,sensor1_specs = 'None',sensor2_specs = 'None'):
 
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
