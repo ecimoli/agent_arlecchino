@@ -21,14 +21,14 @@ from pathlib import Path
 ### USER INPUT
 ##############################################################################
 
-file_format = 0 # 0 for refl or 1 for rad_irrad. Select if the spectral evolution files format is reflectance (0) (three columns) or radiance/irradiance (1) (one column)
-file_n_start = 122# character in the file name where naming starts
+file_format = 1 # 0 for refl or 1 for rad_irrad. Select if the spectral evolution files format is reflectance (0) (three columns) or radiance/irradiance (1) (one column)
+file_n_start = 100# character in the file name where naming starts
 file_n_end = -4 # character in the file name where naming starts
-meta_lines = 33 # number of metadata lines associated with the file
+meta_lines = 27 # number of metadata lines associated with the file
 
 # set the path of your files folder 
 
-data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210408_BadgerCreek_leaf_spectra_SED" )
+data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD_last_FX17" )
 
 if file_format == 0:
 # set name and output folder of your exported .csv dataframes
@@ -41,8 +41,8 @@ if file_format == 0:
 
 elif file_format == 1:
 # for rad/irrad files
-    outfile_csv = data_folder / "badger_solar_irrad_all_meta.csv" # select your output file
-    spectra_outfile_csv = data_folder / "badger_solar_irrad.csv" # select your output file
+    outfile_csv = data_folder / "last_swansea_day2_solar_irrad_all_meta.csv" # select your output file
+    spectra_outfile_csv = data_folder / "last_swansea_day2_solar_irrad.csv" # select your output file
     
 #%% creates necessary variables
 all_files = glob.glob(str(data_folder)  + "/*.sed")

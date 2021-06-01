@@ -36,11 +36,11 @@ t0 = time.perf_counter()
 ### USER INPUT
 ##############################################################################
 # Input files
-convert_file = Path(r"R:\SET\Spatial Science\UAV\_data\Riveaux_HuonPine\20210107\Spectral_Evolution\2021_Jan_07_Riveaux_Creek_IRRAD_samples\riveaux_solar_irrad.csv")
-ref_sensor_file = Path(r"E:\Auxiliary\Specim_FX10_sensor_FWHM_bin_2_1.csv")
+convert_file = Path(r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD_last_FX17\last_swansea_day2_solar_irrad.csv")
+ref_sensor_file = Path(r"E:\Auxiliary\Specim_FX17_sensor_FWHM_bin_1_1.csv")
 
 # Output file name with Labsphere radiance at sensor spectral resolution
-sensor_converted_file = Path(r"R:\SET\Spatial Science\UAV\_data\Riveaux_HuonPine\20210107\Spectral_Evolution\2021_Jan_07_Riveaux_Creek_IRRAD_samples\Specim_FX10_sensor_riveaux_solar_irrad.csv")
+sensor_converted_file = Path(r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD\last_Specim_FX17_sensor_swansea_day2_solar_irrad.csv")
 
 wvl_col = 0 # column ID for wavelengths
 
@@ -86,7 +86,7 @@ cols=insensor.shape[0]
 rows=convert_rad.shape[1]
 convert_resrad=np.zeros((cols,rows),dtype=float)
 
-for i in range(cols):
+for i in range(rows):
     # This is where the resampling 'magic' aka convolution happens
     convert_resrad[:,i] = np.dot(M, list(convert_rad.iloc[:,i]))
 

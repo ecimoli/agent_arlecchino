@@ -6,12 +6,19 @@ Created on Sat Jun 15 20:36:55 2019
 
 """
 
+##############################################################################
+# IMPORT STATEMENTS
+
 import numpy as np
 import math
 import spectral_functions as specf
 
-     ######################################################################################
-def f_NDVI(spectral_array,bands,w1,w2):
+######################################################################################
+# SPECTRAL INDICES FUNCTION
+     
+def f_NDI(spectral_array,bands,w1,w2):
+    
+# Also known as NDVI
 
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -33,25 +40,32 @@ def f_NDVI(spectral_array,bands,w1,w2):
 
     #calculate number of pixels to process
     rows=unfold_spec.shape[0]
-    ndvi=np.zeros(rows,dtype=float)
-    ndvi[:]=-1
+    ndi=np.zeros(rows,dtype=float)
+    ndi[:]=-1
     
     # perform index computation formula for each row (pixel)
     for r in range(rows):
         w1=unfold_spec[r, w1_index]
         w2=unfold_spec[r, w2_index]
         if w1 != 0 and w2 != 0 :
-            ndvi[r]=(w2-w1)/(w2+w1)
+            ndi[r]=(w2-w1)/(w2+w1)
             
     if spectral_array.ndim == 3: 
-       ndvi = np.reshape(ndvi, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
-       return ndvi
+       ndi = np.reshape(ndi, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return ndi
     else: 
-       return ndvi
+       return ndi
    
-    ######################################################################################
+######################################################################################
    
 def f_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
+    
+#  from Gitelson et al 2006
+#  Multiplying the difference ( Rl1^-1 – Rl2^-1) by Rl3, we have the model that may isolate absorption of the pigment of interest
+#  To find the optimal spectral bands l1, l2, and l3 in the
+#  model, we used a stepwise technique based on linear
+#  regression of the model vs. content of the pigment of
+#  interest.    
     
      if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -100,7 +114,7 @@ def f_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
      else: 
        return triband
    
-    ######################################################################################
+######################################################################################
     
     # MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical 
     # characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013). 
@@ -148,7 +162,7 @@ def f_MTVI2(spectral_array,bands,w1,w2,w3):
       else: 
            return mtvi2      
        
-     ######################################################################################
+######################################################################################
 
 def f_MSAVI2(spectral_array,bands,w1,w2):
     
@@ -187,7 +201,7 @@ def f_MSAVI2(spectral_array,bands,w1,w2):
     else: 
            return msavi2     
        
-    ######################################################################################
+######################################################################################
 
 def f_TO(spectral_array,bands,w1,w2,w3,w4):
     
@@ -243,7 +257,7 @@ def f_TO(spectral_array,bands,w1,w2,w3,w4):
     else: 
            return TO
        
-    ######################################################################################    
+######################################################################################    
 
 def f_ANMB(spectral_array,bands,wrange1,wrange2):
 
@@ -251,9 +265,6 @@ def f_ANMB(spectral_array,bands,wrange1,wrange2):
     #% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
     #% waveMBD = wavelength of the Maximal Bend Depth [nm]
     
-    # spectral_array=img_array
-    # wrange1=650
-    # wrange2=700
     
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -266,7 +277,6 @@ def f_ANMB(spectral_array,bands,wrange1,wrange2):
     # apply continuum removal
     cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec,bands) 
     
-    # vis.stats_view(cr_unfold_spec,bands)
     
     # find maximun band depth for every spectrum (column) 
     mbd = np.amax(cr_unfold_spec,axis=1)
@@ -283,10 +293,8 @@ def f_ANMB(spectral_array,bands,wrange1,wrange2):
     else: 
            return anmb
        
-     # vis.proc_view(anmb,22,37)
-    ######################################################################################  
+######################################################################################  
 
-  
 def f_AUC(spectral_array,bands,wrange1,wrange2):
 
     #% This is script computing the ANMB optical index from reflectance
@@ -313,7 +321,7 @@ def f_AUC(spectral_array,bands,wrange1,wrange2):
     else: 
            return auc
        
-    ######################################################################################  
+######################################################################################  
         
 def f_LAUC(spectral_array,bands,wrange1,wrange2):
 
@@ -341,9 +349,87 @@ def f_LAUC(spectral_array,bands,wrange1,wrange2):
            return lauc
     else: 
            return lauc
+       
+######################################################################################  
+      
+def f_ANCB(spectral_array,bands,wrange1,wrange2,constant_w):
+        
+        #% This is script computing the ANCB optical index from reflectance
+#% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+#% waveMBD = wavelength of the Maximal Bend Depth [nm]
 
-    # def f_ANCB(spectral_array,bands,const_band):
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array   
+    
+    # crop spectral region where ANCB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec,bands,wrange1,wrange2)  
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec,bands) 
+    
+    # find constant band depth for every spectrum (column) 
+    temp=[abs(x-constant_w) for x in bands]
+    w1_index=temp.index(min(temp))
+    
+    R670=cr_unfold_spec[w2_index,r]
+    cbd = np.amax(cr_unfold_spec,axis=1)
+    
+    # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    auc = np.trapz(cr_unfold_spec,bands,axis=1)
+    
+    # computation of the ANMB    
+    anmb = auc/cbd
+    
+    if spectral_array.ndim == 3: 
+           ancb = np.reshape(anmb, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return ancb
+    else: 
+           return anmb
+        
+    ######################################################################################          
         
     # def f_triPRI(spectral_array,bands,const_band):
+ 
+    ######################################################################################  
     
-    # def PRI(spectral_array,bands,const_band): 
+    # def f_PRI(spectral_array,bands,const_band):
+        
+    ######################################################################################  
+        
+    # def f_PSRI(spectral_array,bands,const_band):    
+# Plant Senescence Reflectance Index PSRI (q678  r498)/r748 Merzlyak et al. (1999)
+
+    ######################################################################################  
+
+    # def f_PSSR(spectral_array,bands,const_band):
+# Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
+
+    ######################################################################################  
+
+    # def f_CCI(spectral_array,bands,const_band):
+# Chlorophyll Carotenoid Index CCI (r531  r645)/(r531 + r645) Gamon et al. (2016)
+
+    ######################################################################################  
+
+    # def f_CRI1(spectral_array,bands,const_band):
+# Carotenoid Reflectance Index 1 CRI1 (1/r508)  (1/r548) Gitelson et al. (2002)
+
+    ######################################################################################  
+
+    # def f_CRI2(spectral_array,bands,const_band):
+# Carotenoid Reflectance Index 2 CRI2 (1/r508)  (1/r698) Gitelson et al. (2002)
+
+    ######################################################################################  
+
+    # def f_ARI1(spectral_array,bands,const_band):
+# Anthocyanin Reflectance Index 1 ARI1 (1/r550)  (1/r700) Gitelson et al. (2001)
+
+   ######################################################################################  
+
+    # def f_ARI2(spectral_array,bands,const_band):
+# Anthocyanin Reflectance Index 2 ARI2 r800 9 [(1/r550)  (1/r700)] Gitelson et al. (2001)
+
+
+  ######################################################################################   

@@ -131,7 +131,7 @@ img_array = spatf.f_pixel_crop(img_array,500,1500)
 
 img_array = specf.f_savgol(img_array,img_bands,9,3)
 vis.stats_view(img_array,img_bands) 
-
+ 
 img_array = specf.f_continuum_removal(img_array,img_bands)
 vis.stats_view(img_array_test,img_bands)
 
@@ -140,8 +140,8 @@ vis.stats_view(img_array_test,img_bands)
 # apply a specific index from the indices module (no georeferencing)
 
 # NDVI 
-NDVI_proc = spi.f_NDVI(img_array,img_bands,650,750)
-vis.proc_view(NDVI_proc,-1,1)
+NDI_proc = spi.f_NDI(img_array,img_bands,680,750) 
+vis.proc_view(NDI_proc,-1,1)
 
 # THREE_Band_CHL
 THREEBAND_CHL_proc = spi.f_THREE_BAND(img_array,img_bands,540,560,760,800,760,800)

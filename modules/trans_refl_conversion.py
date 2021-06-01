@@ -23,7 +23,7 @@ import math
 
 # Reflectance coversion vector(s)
 
-def f_cosine_ratio(spectral_array,bands,cosine_irrad):
+def f_rad_irrad_ratio(spectral_array,bands,cosine_irrad):
 # In remote sensing data, the reflectance factor (𝑅) of interest is usually the ratio between at
 # target radiance (𝐿at) and above-canopy irradiance (𝐸ac):
 # 𝑅 = 𝜋𝐿at/𝐸ac
@@ -56,13 +56,11 @@ def f_cosine_ratio(spectral_array,bands,cosine_irrad):
 # 𝑅 = 1/τ*2 (𝜋𝐿as/𝐸as − 𝑅atm) where Las is at sensor radiance, Eas it at sensor downwelling irradiance, and Ratm its 
 # atmosphere apparent reflectance
 
-       
-
 ##############################################################################
 
 # Transmittance conversion vector(s)
 
-def f_rad_ratio(spectral_array,bands,ls_array,sensor1_specs = 'None',sensor2_specs = 'None'):
+def f_rad_ratio(spectral_array,bands,rad_array):
 
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -70,24 +68,11 @@ def f_rad_ratio(spectral_array,bands,ls_array,sensor1_specs = 'None',sensor2_spe
     else:
        unfold_spec = spectral_array  
 
-# # Perform unit conversion if required
-# if UNITCONV != 1:
-#     labsphere_rad[:,1] = labsphere_rad[:,1] * UNITCONV
-#     print("Unit conversion factor = %.1f" % UNITCONV)
-
-# # Read sensor wavelengths and FWHM
-# insensor = np.genfromtxt(sensor_file,dtype=np.float32, delimiter=',', skip_header=1)
-# centres2 = insensor[:,0]
-# fwhm2 = insensor[:,1]
-# min_sensorwvl = min(centres2)
-# max_sensorwvl = max(centres2)
-# print("Minimum sensor wavelength = %.1f; maximum wavelength = %.1f" % (min_sensorwvl, max_sensorwvl))
-
 # spectra_df.plot()
 # ls_array = spec_array   
 # ls_array, bands = specf.f_spectra_crop(spec_array,bands,400,800) 
 
-    norm_spec = np.divide(unfold_spec.T,ls_array).T
+       norm_spec = np.divide(unfold_spec.T,rad_array).T
     
     if spectral_array.ndim == 3: 
            norm_spec = np.reshape(norm_spec, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1]), len(bands)))
