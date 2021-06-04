@@ -34,7 +34,7 @@ conda create --name newenv1 rasterio
 
 
 
-# Important installs for x-array approach
+# Important installs for x-array approach 
 !pip install xarray
 !pip install GDAL
 !pip install "holoviews[recommended]"

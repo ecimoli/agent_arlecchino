@@ -47,10 +47,9 @@ img_file = data_folder / "Tumba3_10789_13248_rad_geo_refl_crop.bsq" #
 file_hdr = data_folder / "Tumba3_10789_13248_rad_geo_refl_crop.hdr" #
 
 # define folder and file of  hyperspectral image
-data_folder = Path(r"E:\Riveaux")
-img_file = data_folder / "FX10e_test_2021-01-07_04-44-59_radiance_pass_0.bil" # 
-file_hdr = data_folder / "FX10e_test_2021-01-07_04-44-59_radiance_pass_0.hdr" #
-
+data_folder = Path(r"E:\Badger\Specim_FX10\Flight_1")
+img_file = data_folder / "FX10e_Flight1_FX10_2021-04-07_03-30-26_rad_pass_1.bil" # 
+file_hdr = data_folder / "FX10e_Flight1_FX10_2021-04-07_03-30-26_rad_pass_1.hdr" #
 
 # define folder and file of  multispectral image
 data_folder = Path(r"E:\Tumbarumba\Micasense_RedEdge" ) # multispectral image
@@ -113,7 +112,7 @@ samples_cols = list(spectra_df.columns.values)
 
 img_array = trc.f_rad_ratio(img_array,img_bands,spec_array)
 
-img_array_test = trc.f_cosine_ratio(img_array,img_bands,spec_array)
+img_array_test = trc.f_rad_irrad_ratio(img_array,img_bands,spec_array)
     
 #%% clear outliers / convert nans /negative noise
 img_array[img_array > 1] = 1
@@ -144,24 +143,24 @@ NDI_proc = spi.f_NDI(img_array,img_bands,680,750)
 vis.proc_view(NDI_proc,-1,1)
 
 # THREE_Band_CHL
-THREEBAND_CHL_proc = spi.f_THREE_BAND(img_array,img_bands,540,560,760,800,760,800)
-vis.proc_view(THREEBAND_CHL_proc, -1, 1)
+GIT_THREEBAND_CHL_proc = spi.f_GIT_THREE_BAND(img_array,img_bands,540,560,760,800,760,800)
+vis.proc_view(GIT_THREEBAND_CHL_proc, -1, 1)
  
 # THREE_Band_CAR
-THREEBAND_CAR_proc = spi.f_THREE_BAND(img_array,img_bands,510,520,690,710,760,800)
-vis.proc_view(THREEBAND_CAR_proc)
+GIT_THREEBAND_CAR_proc = spi.f_GIT_THREE_BAND(img_array,img_bands,510,520,690,710,760,800)
+vis.proc_view(GIT_THREEBAND_CAR_proc)
  
 # THREE_Band_ANT
-THREEBAND_ANT_proc = spi.f_THREE_BAND(img_array,img_bands,530,570,690,710,760,800)
-vis.proc_view(THREEBAND_ANT_proc)
+GIT_THREEBAND_ANT_proc = spi.f_GIT_THREE_BAND(img_array,img_bands,530,570,690,710,760,800)
+vis.proc_view(GIT_THREEBAND_ANT_proc)
  
 # MTVI2 (or MCARI2)
 MTVI2_proc = spi.f_MTVI2(img_array,img_bands,550,670,800)
-vis.proc_view(THREEBAND_ANT_proc)
+vis.proc_view(GIT_THREEBAND_ANT_proc)
 
 # TO   
 TO_proc = spi.f_TO(img_array,img_bands,550,670,700,800)
-vis.proc_view(THREEBAND_ANT_proc)
+vis.proc_view(GIT_THREEBAND_ANT_proc)
 
 #LAUC
 LAUC_proc = spi.f_LAUC(img_array,img_bands,650,700)
@@ -171,6 +170,9 @@ vis.proc_view(LAUC_proc,-2,2)
 ANMB_proc = spi.f_ANMB(img_array,img_bands,650,700)
 vis.proc_view(ANMB_proc,20,32)
 
+# ANCB
+ANCB_proc = spi.f_ANCB(img_array,img_bands,650,700,675)
+vis.proc_view(ANCB_proc,20,45)
 #%% Ouput files
 
 # output in ENVI format without georeferencing
