@@ -23,6 +23,7 @@ import time
 import numpy as np
 import sys	
 import pandas as pd
+import spectral_functions as specf
 
 #%% import HSS modules 
 sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
@@ -36,11 +37,11 @@ t0 = time.perf_counter()
 ### USER INPUT
 ##############################################################################
 # Input files
-convert_file = Path(r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD_last_FX17\last_swansea_day2_solar_irrad.csv")
-ref_sensor_file = Path(r"E:\Auxiliary\Specim_FX17_sensor_FWHM_bin_1_1.csv")
+convert_file = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210407_BadgerCreek_Solar_Irradiance\binned_badger_solar_irrad.csv")
+ref_sensor_file = Path(r"E:\Auxiliary\Specim_FX10_sensor_FWHM_bin_2_1.csv")
 
 # Output file name with Labsphere radiance at sensor spectral resolution
-sensor_converted_file = Path(r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD\last_Specim_FX17_sensor_swansea_day2_solar_irrad.csv")
+sensor_converted_file = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210407_BadgerCreek_Solar_Irradiance\binned3_FX10_badger_solar_irrad.csv")
 
 wvl_col = 0 # column ID for wavelengths
 

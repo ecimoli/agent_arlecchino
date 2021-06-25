@@ -10,15 +10,23 @@ from osgeo import gdal, gdalconst
 from osgeo.gdalconst import * 
 import numpy as np
 import spectral.io.envi as envi
+import gdal
+import numpy as np
 
-####################################################################################################
+
+#%% ##########################################################################
+
 # IMPORT FUNCTIONS
 
+#%% ##########################################################################
+
 def read_array(file_name, hdr_name=None):
-#  Rad image using GDAL to avoid unusual bands problem by opencv
+    
+#     Rad image using GDAL to avoid unusual bands problem by opencv
 #     Converts a GDAL compatable file into a numpy array and associated geodata.
 #     The rray is provided so you can run with your processing - the geodata consists of the geotransform and gdal dataset object
 #     If you're using an ENVI binary as input, this willr equire an associated .hdr file otherwise this will fail.
+
     InputFile = gdal.Open(file_name)
     cols = InputFile.RasterXSize
     rows = InputFile.RasterYSize
@@ -65,6 +73,7 @@ def read_array(file_name, hdr_name=None):
     else:
        return image, alpha, GeoTransform, Projection, driver
 
+#%% ##########################################################################
 
 # # import single band image data with geocordinates
 # def read_GTiff(file_name, gdal_driver='GTiff'):
@@ -105,9 +114,11 @@ def read_array(file_name, hdr_name=None):
 #     return image_array, (geotransform, inDs)
 
 
-####################################################################################################
+#%% ##########################################################################
+
 # EXPORT FUNCTIONS
 
+#%% ##########################################################################
 # export after processing
 def array2raster(data_array, geodata, file_out, gdal_driver='GTiff'):
     '''
@@ -157,6 +168,7 @@ def array2raster(data_array, geodata, file_out, gdal_driver='GTiff'):
         outBand.WriteArray(data_array)
             
         print("Output saved: %s" %file_out)
+#%% ##########################################################################
 
 def array2array(img_array, GeoTransform, Projection, file_out, driver):
             bands = img_array.shape[2]    
@@ -165,7 +177,7 @@ def array2array(img_array, GeoTransform, Projection, file_out, driver):
             for i in range(bands):
                     OutImage.GetRasterBand(i+1).WriteArray(img_array[:,:,i])
                     # if ndv is not None:
-                    #     #OutImage.GetRasterBand(i+1).SetNoDataValue(ndv)
+                    #     OutImage.GetRasterBand(i+1).SetNoDataValue(ndv)
                     #     OutImage.GetRasterBand(i+1).SetNoDataValue(-10000)
                         
             OutImage.SetGeoTransform(GeoTransform)
@@ -180,3 +192,5 @@ def array2array(img_array, GeoTransform, Projection, file_out, driver):
             #                 Dst=OutFile))
             
             print("Output saved: %s" %file_out)
+            
+#%% ##########################################################################

@@ -55,10 +55,11 @@ def f_NDI(spectral_array,bands,w1,w2):
     else: 
        return ndi
 
-
 #%% ##########################################################################
     
 def f_NDVI(spectral_array,bands,w1,w2):
+    
+    # same as NDI, but created a new function that specifcy its use for the specific NIR and RED bands
 
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -157,7 +158,9 @@ def f_GIT_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
     
     # MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical 
     # characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013). 
-
+    # This index is similar to MCARI but is considered a better predictor of green leaf area index (LAI). 
+    # It incorporates a soil adjustment factor while preserving sensitivity to LAI and resistance to chlorophyll influence.
+    
 def f_MTVI2(spectral_array,bands,w1,w2,w3):
     
       if spectral_array.ndim == 3:
@@ -202,6 +205,15 @@ def f_MTVI2(spectral_array,bands,w1,w2,w3):
            return mtvi2      
        
 #%% ##########################################################################
+
+# The modified soil-adjusted vegetation index (MSAVI) and its later revision, MSAVI2, 
+# are soil adjusted vegetation indices that seek to address some of the limitation of NDVI when applied to areas 
+# with a high degree of exposed soil surface. The problem with the original soil-adjusted vegetation index (SAVI) 
+# is that it required specifying the soil-brightness correction factor (L) through trial-and-error based on the amount 
+# of vegetation in the study area. Not only did this lead to the majority of people just using the default L value of 0.5, 
+# but it also created a circular logic problem of needing to know what the vegetation amount/cover was before you could apply 
+# SAVI which was supposed to give you information on how much vegetation there was. Qi et al. (1994a) developed the MSAVI, and 
+# later the MSAVI2 (Qi et al. 1994b) to more reliably and simply calculate a soil brightness correction factor.
 
 def f_MSAVI2(spectral_array,bands,w1,w2):
     
@@ -336,9 +348,9 @@ def f_ANMB(spectral_array,bands,wrange1,wrange2):
 
 def f_AUC(spectral_array,bands,wrange1,wrange2):
 
-    #% This is script computing the ANMB optical index from reflectance
-    #% removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    #% waveMBD = wavelength of the Maximal Bend Depth [nm]
+#    Area Under the Curve (AUC): is a continuum removal technique
+#    applied to a spectral region to enhance the specific absorption features
+#    of biochemical constituents by normalising
     
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -428,18 +440,22 @@ def f_ANCB(spectral_array,bands,wrange1,wrange2,CBD):
         
 #%% ##########################################################################       
         
-def f_triPRI(spectral_array,bands,w1,w2):
+def f_triPRI(spectral_array,bands,w1,w2,w3):
              
-# The Photochemical Reflectance Index (PRI; Gamon et al. (1992)),
-# calculated using green wavebands between 500 nm and 600 nm, has
-# been empirically linked across species, spatial and temporal scales to a
-# number of ecophysiological variables such as NPQ and light use efficiency
-# From gamon 1992
-#           To minimize the effects on the "xanthophyll
-# signal" of overlapping spectral features due to
-# sun angle variation, we derived a physiological
-# reflectance index (PRI) from R531 and reflectance
-# at a reference wavelength. where R531 is reflectance at 531 nm
+# The tri-PRI and AUC formulations were chosen for multiple
+# reasons. First, they comprise bands that are well placed to quantify the
+# xanthophyll absorption region (500 nm – 560 nm; Fig. 1), also identified
+# as statistically important by the full extent of the PLSR VIP local
+# maxima centred on 520 nm (Fig. 3), and thus maintain a physiological
+# basis like PRI. Second, the functional forms lend themselves to enhanced
+# detection of the xanthophyll absorption region over two band
+# approaches whilst minimising confounding pigment effects including
+# saturation of Chl and Car in the blue region (Datt, 1998; Gitelson et al.,
+# 2003; Sims and Gamon, 2002). Third, the maximal value of the ratio of
+# specific absorption coefficients of Car to Chl is located at 520 nm
+# (Fig. 1), coinciding with minimal Chl absorption among the visible
+# bands. Lastly, the ‘tri-PRI’ bands are spaced further enough apart
+# to be measured by narrow-band (≈10 nm) multi-spectral devices.
 
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
@@ -457,6 +473,8 @@ def f_triPRI(spectral_array,bands,w1,w2):
     w1_index=temp.index(min(temp))
     temp=[abs(x-w2) for x in bands]
     w2_index=temp.index(min(temp))
+    temp=[abs(x-w3) for x in bands]
+    w3_index=temp.index(min(temp))
 
     #calculate number of pixels to process
     rows=unfold_spec.shape[0]
@@ -465,10 +483,11 @@ def f_triPRI(spectral_array,bands,w1,w2):
     
     # perform index computation formula for each row (pixel)
     for r in range(rows):
-        w1=unfold_spec[r, w1_index]
-        w2=unfold_spec[r, w2_index]
-        if w1 != 0 and w2 != 0 :
-            triPRI[r]=(w2-w1)/(w2+w1)
+        w1_refl=unfold_spec[r, w1_index]
+        w2_refl=unfold_spec[r, w2_index]
+        w3_refl=unfold_spec[r, w3_index]
+        if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
+            triPRI[r]=0.5*((w2-w1)*(w3_refl-w1_refl) - (w3-w1)*(w2_refl-w1_refl))
             
     if spectral_array.ndim == 3: 
        triPRI = np.reshape(triPRI, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
@@ -527,51 +546,386 @@ def f_PRI(spectral_array,bands,w1,w2):
         
 #%% ##########################################################################
         
-    # def f_PSRI(spectral_array,bands,const_band):    
-# Plant Senescence Reflectance Index PSRI (q678  r498)/r748 Merzlyak et al. (1999)
+
+def f_PSRI(spectral_array,bands,w1,w2,w3):    
+# Plant Senescence Reflectance Index PSRI (q678  r498)/r748 Merzlyak et al. (1999) It is based on the chlorophyll/carotenoid ratio which 
+# undergoes major changes as a consequence of differential breakdown rates of these pigments during early senescence, 
+ # offering advantages over the NDVI (Sanger, 1971; Fischer and Feller, 1994; Merzlyak et al., 1999).
+
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength at 531 nm
+    # w2 = reference wavelength
+
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+    temp=[abs(x-w3) for x in bands]
+    w3_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    PSRI=np.zeros(rows,dtype=float)
+    PSRI[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1=unfold_spec[r, w1_index]
+        w2=unfold_spec[r, w2_index]
+        w3=unfold_spec[r, w3_index]
+        if w1 != 0 and w2 != 0 and w3 != 0:
+            PSRI[r]=(w2-w1)/w3
+            
+    if spectral_array.ndim == 3: 
+       PSRI = np.reshape(PSRI, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return PSRI
+    else: 
+       return PSRI     
 
 #%% ##########################################################################  
 
-    # def f_PSSR(spectral_array,bands,const_band):
-# Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
-
-#%% ##########################################################################  
-
-    # def f_CCI(spectral_array,bands,const_band):
+def f_CCI(spectral_array,bands,w1,w2):
 # Chlorophyll Carotenoid Index CCI (r531  r645)/(r531 + r645) Gamon et al. (2016)
+# correspondence between seasonally changing foliar
+# pigment levels, expressed as chlorophyll/carotenoid ratios, and evergreen photosynthetic activity, 
+# leading to a “chlorophyll/carotenoid index” (CCI) that tracks evergreen photosynthesis at multiple spatial scales. 
+
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength to use for variable in index formula
+    # w2 = wavelength to use for variable in index formula
+
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    ndi=np.zeros(rows,dtype=float)
+    ndi[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1=unfold_spec[r, w1_index]
+        w2=unfold_spec[r, w2_index]
+        if w1 != 0 and w2 != 0 :
+            ndi[r]=(w2-w1)/(w2+w1)
+            
+    if spectral_array.ndim == 3: 
+       ndi = np.reshape(ndi, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return ndi
+    else: 
+       return ndi
 
 #%% ##########################################################################
 
-    # def f_CRI1(spectral_array,bands,const_band):
+def f_CRI(spectral_array,bands,w1,w2):
 # Carotenoid Reflectance Index 1 CRI1 (1/r508)  (1/r548) Gitelson et al. (2002)
-
-#%% ##########################################################################
-
-    # def f_CRI2(spectral_array,bands,const_band):
 # Carotenoid Reflectance Index 2 CRI2 (1/r508)  (1/r698) Gitelson et al. (2002)
 
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength at 531 nm
+    # w2 = reference wavelength
+
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    CRI=np.zeros(rows,dtype=float)
+    CRI[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1=unfold_spec[r, w1_index]
+        w2=unfold_spec[r, w2_index]
+        if w1 != 0 and w2 != 0 :
+            CRI[r]= 1/w1 - 1/w2
+            
+    if spectral_array.ndim == 3: 
+       CRI = np.reshape(CRI, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return CRI
+    else: 
+       return CRI   
+
 #%% ########################################################################## 
 
-    # def f_ARI1(spectral_array,bands,const_band):
+def f_ARI1(spectral_array,bands,w1,w2=None):
+
+# optimal formulation depending on concentration of Anthocyanins
+# For Anth from 0.3 to 100 nmol/cm2, we suggest using ARI in the form of either
 # Anthocyanin Reflectance Index 1 ARI1 (1/r550)  (1/r700) Gitelson et al. (2001)
+# Else for anth For Anth > 25 nmol/cm2, when ARI > 0.1  
+# Anthocyanin Reflectance Index 1 ARI1  (R550)-1
+    
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength at 531 nm
+    # w2 = reference wavelength
 
+    if w2 is None:
+        # find array index of selected target bands
+        temp=[abs(x-w1) for x in bands]
+        w1_index=temp.index(min(temp))
+ 
+        #calculate number of pixels to process
+        rows=unfold_spec.shape[0]
+        ARI1=np.zeros(rows,dtype=float)
+        ARI1[:]=-1
+
+        # perform index computation formula for each row (pixel)
+        for r in range(rows):
+            w1=unfold_spec[r, w1_index]
+            if w1 != 0 and w2 != 0 :
+                ARI1[r]= 1/w1
+                
+    else:       
+    # find array index of selected target bands
+        temp=[abs(x-w1) for x in bands]
+        w1_index=temp.index(min(temp))
+        temp=[abs(x-w2) for x in bands]
+        w2_index=temp.index(min(temp))
+        
+        #calculate number of pixels to process
+        rows=unfold_spec.shape[0]
+        ARI1=np.zeros(rows,dtype=float)
+        ARI1[:]=-1
+
+        # perform index computation formula for each row (pixel)
+        for r in range(rows):
+            w1=unfold_spec[r, w1_index]
+            w2=unfold_spec[r, w2_index]
+            if w1 != 0 and w2 != 0 :
+                ARI1[r]= 1/w1 - 1/w2     
+            
+    if spectral_array.ndim == 3: 
+       ARI1 = np.reshape(ARI1, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return ARI1
+    else: 
+       return ARI1   
+   
+    
 #%% ########################################################################## 
 
-    # def f_ARI2(spectral_array,bands,const_band):
-# Anthocyanin Reflectance Index 2 ARI2 r800 9 [(1/r550)  (1/r700)] Gitelson et al. (2001)
+def f_ARI2(spectral_array,bands,w1,w2,w3):
 
+# optimal formulation depending on concentration of Anthocyanins. Slightly different from ARI1
+# For Anth from 0.3 to 100 nmol/cm2
+# Anthocyanin Reflectance Index 2 ARI2 r800 * [(1/r550)  (1/r700)] Gitelson et al. (2001)
+    
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength at 531 nm
+    # w2 = reference wavelength
+
+   
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+    temp=[abs(x-w3) for x in bands]
+    w3_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    ARI2=np.zeros(rows,dtype=float)
+    ARI2[:]=-1
+
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1=unfold_spec[r, w1_index]
+        w2=unfold_spec[r, w2_index]
+        if w1 != 0 and w2 != 0 and w3 != 0:
+            ARI2[r]= w3* (1/w1 - 1/w2)
+            
+    if spectral_array.ndim == 3: 
+       ARI2 = np.reshape(ARI2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return ARI2
+    else: 
+       return ARI2   
 
 #%% ##########################################################################
   
-      # def f_TVI(spectral_array,bands,const_band):
+def f_TVI(spectral_array,bands,w1,w2,w3):
+    
 # Triangular Vegetation Index 
 
+# same as triPRI if specific bands are used
+
+# The general idea behind this index is to describe the radiative energy absorbed by the pigments as a function of the 
+# relative difference between red and NIR reflectance in conjunction with the magnitude of reflectance 
+# in the green region, where the light absorption by chlorophylls is relatively insignificant (Hall & Rao, 1987). 
+# The index is calculated as the area of the triangle defined by the green peak, the chlorophyll absorption minimum, and 
+# the NIR shoulder in spectral space. It is based on the fact that both chlorophyll absorption causing a decrease of red reflectance 
+# and leaf tissue abundance causing increased NIR reflectance will increase the total area of the triangle. The TVI index is thus defined 
+# as the area spanned by the triangle ABC with the coordinates given in spectral space (Eq. (14)):
+
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+       
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength at 531 nm
+    # w2 = reference wavelength
+
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+    temp=[abs(x-w3) for x in bands]
+    w3_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    TVI=np.zeros(rows,dtype=float)
+    TVI[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1_refl=unfold_spec[r, w1_index]
+        w2_refl=unfold_spec[r, w2_index]
+        w3_refl=unfold_spec[r, w3_index]
+        if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
+            TVI[r]=0.5*((w2-w1)*(w3_refl-w1_refl) - (w3-w1)*(w2_refl-w1_refl))
+            
+    if spectral_array.ndim == 3: 
+       TVI = np.reshape(TVI, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return TVI
+    else: 
+       return TVI     
+    
 #%% ##########################################################################
   
-        # def f_TTVI(spectral_array,bands,const_band):
-# Triangular Vegetation Index 
+def f_TTVI(spectral_array,bands,w1,w2,w3):
+# Transformed Triangular Vegetation Index 
+# new index for LAI retrieval-transformed triangular vegetation index (TTVI), 
+# which replaces NIR and red bands of triangular vegetation index (TVI) into NIR and red-edge bands.
+
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+       
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength at 531 nm
+    # w2 = reference wavelength
+
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+    temp=[abs(x-w3) for x in bands]
+    w3_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    TTVI=np.zeros(rows,dtype=float)
+    TTVI[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1_refl=unfold_spec[r, w1_index]
+        w2_refl=unfold_spec[r, w2_index]
+        w3_refl=unfold_spec[r, w3_index]
+        if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
+            TTVI[r]=0.5*((w2-w1)*(w3_refl-w1_refl) - (w3-w1)*(w2_refl-w1_refl))
+            
+    if spectral_array.ndim == 3: 
+       TTVI = np.reshape(TTVI, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return TTVI
+    else: 
+       return TTVI  
 
 #%% ##########################################################################
+    
+def f_PSSR(spectral_array,bands,w1,w2):
+    
+# Pigment Specific Simple Ratio
+# PSSR PSSRc=R800/R500 Blackburn (1998)
+# Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
 
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength to use for variable in index formula
+    # w2 = wavelength to use for variable in index formula
 
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    pssr=np.zeros(rows,dtype=float)
+    pssr[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1=unfold_spec[r, w1_index]
+        w2=unfold_spec[r, w2_index]
+        if w1 != 0 and w2 != 0 :
+            pssr[r]=w2/w1
+            
+    if spectral_array.ndim == 3: 
+       pssr = np.reshape(pssr, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return pssr
+    else: 
+       return pssr
+
+#%% ##########################################################################
 

@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+ # -*- coding: utf-8 -*-
 """
 Created on Tue May 11 12:22:54 2021
 
@@ -22,6 +22,8 @@ import pandas as pd
 from numpy import genfromtxt
 from pathlib import Path
 import spectral.io.envi as envi
+from scipy.stats import binned_statistic
+import math
 
 #%% ##########################################################################
 
@@ -72,10 +74,6 @@ def f_rad_ratio(spectral_array,bands,rad_array):
     else:
        unfold_spec = spectral_array  
 
-# spectra_df.plot()
-# ls_array = spec_array   
-# ls_array, bands = specf.f_spectra_crop(spec_array,bands,400,800) 
-
        norm_spec = np.divide(unfold_spec.T,rad_array).T
     
     if spectral_array.ndim == 3: 
@@ -88,11 +86,15 @@ def f_rad_ratio(spectral_array,bands,rad_array):
 
 # Empirical line
 
+#%% ##########################################################################
 
 # Flat-Field Correction (FFC)
 
+#%% ##########################################################################
 
 # Block adjustment 
+
+#%% ##########################################################################
 
 def f_spectra_crop(spectral_array,bands,wrange1,wrange2):
     
@@ -169,10 +171,43 @@ def f_continuum_removal(spectral_array,bands):
                return cont_remov
     else: 
                return cont_remov
-
+           
 #%% ##########################################################################
 
+# spectral binning
+
+def f_spectral_bin(spectral_array,bands,bin_size):
+    
+    # This function has a dependencies on pysptools which uses a special type of object that includes spectrums and bands as lists, 
+    # thus requires conversion into array.
+    
+    if spectral_array.ndim == 3:
+       # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+
+# create empty data structures
+    rows=unfold_spec.shape[0]
+    bands_len=unfold_spec.shape[1]
+    new_bands_len=int(bands_len/bin_size)
+    spec_bin=np.zeros([rows,new_bands_len],dtype=float)            
+        
+    for r in range(rows):
+        iter_spec = unfold_spec[r,:][:(unfold_spec[r,:].size // bin_size) * bin_size].reshape(-1, bin_size).mean(axis=1)
+        spec_bin[r,:] = np.array(iter_spec)
+     
+    bands = np.array(bands)[:(np.array(bands).size // bin_size) * bin_size].reshape(-1, bin_size).mean(axis=1)
+        
+    if spectral_array.ndim == 3: 
+               spec_bin = np.reshape(spec_bin, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1]), len(bands)))
+               return spec_bin, bands
+    else: 
+               return spec_bin, bands
+   
+#%% ##########################################################################
 # derivatives 
+
 
 #%% ##########################################################################
 

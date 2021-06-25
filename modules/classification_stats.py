@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct  5 14:44:08 2020
+Created on Wed Oct 14 14:30:23 2020
 
 @author: ecimoli
 """
-from spectral import kmeans
-import matplotlib.pyplot as plt
-from spectral import principal_components
+
 
 #%%
 # K-means clustering
@@ -20,8 +18,10 @@ view = imshow(m, (30, 20, 10), classes=gt)
 for i in range(c.shape[0]):
      plt.plot(c[i])
    
-   
-#%% PCA
+
+#%% ##########################################################################
+
+# PCA
 
 # Save the first 10 principal components of an image
 
@@ -55,3 +55,13 @@ pcdata = pc.reduce(num=10).transform(data)
 envi.save_image('pcimage.hdr', pcdata, dtype=np.float32)
 
 
+#%% ##########################################################################
+
+# Spectral Angular Mapper (SAM)
+
+#%% ##########################################################################
+
+# Gaussian Maximum Likelihood Classification
+
+
+#%% ##########################################################################
