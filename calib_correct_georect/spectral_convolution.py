@@ -36,6 +36,7 @@ t0 = time.perf_counter()
 ##############################################################################
 ### USER INPUT
 ##############################################################################
+
 # Input files
 convert_file = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210407_BadgerCreek_Solar_Irradiance\binned_badger_solar_irrad.csv")
 ref_sensor_file = Path(r"E:\Auxiliary\Specim_FX10_sensor_FWHM_bin_2_1.csv")

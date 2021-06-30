@@ -86,7 +86,6 @@ spec_array, spec_bands = specf.f_spectral_bin(spec_array.T,spec_bands,3)
 binned_df = pd.DataFrame(spec_array.T, index = spec_bands, columns = spec_samples)
 binned_df.index.name = 'Wavelength (nm)'
 
-
 outfile_csv = data_folder / "binned3_badger_solar_irrad.csv" # select your output file
 binned_df.to_csv(outfile_csv)
 

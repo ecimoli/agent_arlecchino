@@ -22,6 +22,8 @@ import numpy as np
 
 def read_array(file_name, hdr_name=None):
     
+    # TO ADD MULTICORE FUNCTIONALITY
+    
 #     Rad image using GDAL to avoid unusual bands problem by opencv
 #     Converts a GDAL compatable file into a numpy array and associated geodata.
 #     The rray is provided so you can run with your processing - the geodata consists of the geotransform and gdal dataset object
@@ -73,46 +75,6 @@ def read_array(file_name, hdr_name=None):
     else:
        return image, alpha, GeoTransform, Projection, driver
 
-#%% ##########################################################################
-
-# # import single band image data with geocordinates
-# def read_GTiff(file_name, gdal_driver='GTiff'):
-#     '''
-#     Converts a GDAL compatable file into a numpy array and associated geodata.
-#     The rray is provided so you can run with your processing - the geodata consists of the geotransform and gdal dataset object
-#     If you're using an ENVI binary as input, this willr equire an associated .hdr file otherwise this will fail.
-#     This needs modifying if you're dealing with multiple bands.
-    
-#     VARIABLES
-#     file_name : file name and path of your file
-    
-#     RETURNS
-#     image array
-#     (geotransform, inDs)
-#     '''
-#     driver = gdal.GetDriverByName(gdal_driver) ## http://www.gdal.org/formats_list.html
-#     driver.Register()
-
-#     inDs = gdal.Open(file_name, GA_ReadOnly)
-
-#     if inDs is None:
-#         print("Couldn't open this file: %s" %(file_name))
-#         print('/nPerhaps you need an ENVI .hdr file? A quick way to do this is to just open the binary up in ENVI and one will be created for you.')
-#         sys.exit("Try again!")
-#     else:
-#         print("%s opened successfully" %file_name)
-        
-#     # Extract some info form the inDs         
-#     geotransform = inDs.GetGeoTransform()
-        
-#     # Get the data as a numpy array
-#     band = inDs.GetRasterBand(1)
-#     cols = inDs.RasterXSize
-#     rows = inDs.RasterYSize
-#     image_array = band.ReadAsArray(0, 0, cols, rows) # modify for multiple bands
-    
-#     return image_array, (geotransform, inDs)
-
 
 #%% ##########################################################################
 
@@ -120,7 +82,7 @@ def read_array(file_name, hdr_name=None):
 
 #%% ##########################################################################
 # export after processing
-def array2raster(data_array, geodata, file_out, gdal_driver='GTiff'):
+def array2geotiff(data_array, geodata, file_out, gdal_driver='GTiff'):
     '''
     Converts a numpy array to a specific geospatial output
     If you provide the geodata of the original input dataset, then the output array will match this exactly.
@@ -170,7 +132,19 @@ def array2raster(data_array, geodata, file_out, gdal_driver='GTiff'):
         print("Output saved: %s" %file_out)
 #%% ##########################################################################
 
-def array2array(img_array, GeoTransform, Projection, file_out, driver):
+def array2envi(img_array, hdr_out, dtype, ext ,interleave):
+    
+    # TO ADD WAVELENGTHS INTO HDR FILE AND IMPROVE HDR FILE
+
+    envi.save_image(hdr_out, img_array, dtype, ext,interleave)
+      
+
+#%% ##########################################################################
+
+def array2geoenvi(img_array, GeoTransform, Projection, file_out, driver):
+    
+    # TO ADD WAVELENGTHS INTO HDR FILE
+    
             bands = img_array.shape[2]    
             OutImage = driver.Create(file_out, 
                                      img_array.shape[1], img_array.shape[0], bands, gdal.GDT_Float32)

@@ -211,13 +211,13 @@ PSRI_proc = spi.f_PSRI(img_array,img_bands,500,678,750)
 
 # output in ENVI format without georeferencing
 
-envi.save_image(hdr_out, img_array, dtype=np.float32, ext='bsq',interleave='bsq')
+imp_exp.array2envi(hdr_out, img_array, dtype=np.float32, ext='bsq',interleave='bsq')
 
 # output modified single band georeferenced image data in geoTIF or other GDAL formats
 
-imp_exp.array2raster(NDI_proc, GeoTransform, file_out, gdal_driver='GTiff')
+imp_exp.array2geotiff(NDI_proc, GeoTransform, file_out, gdal_driver='GTiff')
 
 # output a hyperspectral or multispectral image with georeferencing
 
-imp_exp.array2array(img_array, GeoTransform, Projection, file_out, driver)
+imp_exp.array2geoenvi(img_array, GeoTransform, Projection, file_out, driver)
 

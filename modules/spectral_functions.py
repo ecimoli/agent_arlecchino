@@ -129,10 +129,11 @@ def f_savgol(spectral_array,bands,win_len,polynumb):
     else:
        unfold_spec = spectral_array
  
-    if unfold_spec.shape[0] > 1:
-        savgol_unfold_spec = savgol_filter(unfold_spec,win_len,polynumb,axis=1)
-    else: 
+    if unfold_spec.shape[0] == 1:
         savgol_unfold_spec = savgol_filter(unfold_spec,win_len,polynumb)
+        
+    else: 
+        savgol_unfold_spec = savgol_filter(unfold_spec,win_len,polynumb,axis=1)
       
     if spectral_array.ndim == 3: 
         savgol_unfold_spec = np.reshape(savgol_unfold_spec, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1]), len(bands)))
