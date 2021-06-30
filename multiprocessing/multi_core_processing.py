@@ -50,7 +50,7 @@ spectra_file = data_folder / "F1_binned3_FX10_badger_solar_irrad.csv"
 
 # define output folders
 file_out=r"E:\Badger\Specim_FX10\Flight_1\refl_test_binned3_shift.bsq"
-hdr_out=r"E:\Badger\Specim_FX10\Flight_1\refl_test_multiproc.hdr"
+hdr_out=r"E:\Badger\Specim_FX10\Flight_1\refl_test_multiproc_refl.hdr"
 
 # #######################################################################
 # # RIVEAUX
@@ -92,21 +92,21 @@ hdr_out=r"E:\Badger\Specim_FX10\Flight_1\refl_test_multiproc.hdr"
 
 #######################################################################
 
-REFL=False
-SAVGOL=True
+REFL=True
+SAVGOL=False
 RADCAL=False #to be updated with HSS
-NCORES=4
+NCORES=8
 
 #######################################################################
 # IMPORT AND DEFINE 
 # import hyperspectral image
 # img_array, alpha, GeoTransform, Projection, envi_data, hdr_data, img_bands, driver = imp_exp.read_array(str(img_file), str(file_hdr))
 
-# # import CSV dataframe spectra (non-imaging)
-# spectra_df = pd.read_csv(spectra_file, sep=',', index_col=0)
-# spec_array = spectra_df.to_numpy()
-# spec_bands = list(spectra_df.index.values)
-# spec_samples = list(spectra_df.columns.values)
+# import CSV dataframe spectra (non-imaging)
+spectra_df = pd.read_csv(spectra_file, sep=',', index_col=0)
+spec_array = spectra_df.to_numpy()
+spec_bands = list(spectra_df.index.values)
+spec_samples = list(spectra_df.columns.values)
 
 # num_bands=int(hdr_data['bands'])
 # num_pixels=int(hdr_data['samples'])
@@ -131,20 +131,20 @@ def init_worker(X, X_shape):
             var_dict['X'] = X
             var_dict['X_shape'] = X_shape
             
-# def worker_func_refl(i,spec_array):
-#     # Simply computes the sum of the i-th row of the input matrix X
-#     X_np = np.frombuffer(var_dict['X'],dtype=np.float32).reshape(var_dict['X_shape'])
-#     print(i)
-# #    time.sleep(1) # Some heavy computations
-# #    print(i)
-#     work_arr=X_np
-#     for pixel in range(X_np.shape[1]) :
-#         work_arr[i,pixel,:] = specf.f_rad_irrad_ratio(X_np[i,pixel,:].reshape(num_bands,1).T,spec_array)
-# #        work_arr[i,pixel,:] = i
-# #    return np.asscalar(np.sum(X_np[i,:]))
-#     X_np=work_arr
+def worker_func_refl(i):
+    # Simply computes the sum of the i-th row of the input matrix X
+    X_np = np.frombuffer(var_dict['X'],dtype=np.float32).reshape(var_dict['X_shape'])
+    print(i)
+#    time.sleep(1) # Some heavy computations
+#    print(i)
+    work_arr=X_np
+    for pixel in range(X_np.shape[1]) :
+        work_arr[i,pixel,:] = specf.f_rad_irrad_ratio(X_np[i,pixel,:].reshape(num_bands,1).T,img_bands,spec_array)
+#        work_arr[i,pixel,:] = i
+#    return np.asscalar(np.sum(X_np[i,:]))
+    X_np=work_arr
 
-#     return X_np[i,:,:]
+    return X_np[i,:,:]
     
 def worker_func_savgol(i):
     # Simply computes the sum of the i-th row of the input matrix X
