@@ -123,7 +123,7 @@ var_dict = {}
 
 
 #######################################################################
-# DEFINE WORKER FUNCTIONS
+# DEFINED WORKER FUNCTIONS FOR EVERY FUNCTION IN HSS
         
 def init_worker(X, X_shape):
             # Using a dictionary is not strictly necessary. You can also
