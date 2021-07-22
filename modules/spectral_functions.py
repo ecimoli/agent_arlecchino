@@ -56,6 +56,34 @@ def f_rad_irrad_ratio(spectral_array,bands,cosine_irrad):
     else: 
            return norm_spec
        
+        # Reflectance coversion vector(s)
+
+#%% ##########################################################################
+def f_refl_heavy(spectral_array,bands,cosine_irrad):
+# In remote sensing data, the reflectance factor (𝑅) of interest is usually the ratio between at
+# target radiance (𝐿at) and above-canopy irradiance (𝐸ac):
+# 𝑅 = 𝜋𝐿at/𝐸ac
+# With a clear atmosphere and low flying altitude, it is a common practice to assume that the
+# drone-based at-sensor radiance (Las) is equivalent to the at-target radiance (𝐿at). This can be a harmless
+# assumption at low altitudes especially in cases where on-ground reflectance reference panels are used
+# to determine the irradiance, as this introduces similar atmospheric biases to both irradiance and
+# radiance measurements. However, such cancelation does not occur if the irradiance is measured by
+# an onboard sensor, and thus the importance of atmospheric effects is greater in such applications.
+
+   unfold_spec = spectral_array.reshape(-1,len(bands))
+   
+   # create empty data structures
+   rows=unfold_spec.shape[0]
+   bands_len=unfold_spec.shape[1]
+   norm_spec = np.zeros([rows,bands_len],dtype=np.float)
+    
+   for r in range(rows):
+       norm_spec[r,:]  = math.pi*(unfold_spec[r,:]/cosine_irrad)
+    
+   norm_spec = np.reshape(norm_spec, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1]), len(bands)))
+   
+   return norm_spec
+
 #%% ##########################################################################
 
 # More accuerate method based on  Suomalainen et al 2021 its above canopy reflectance factors from drone based observations:

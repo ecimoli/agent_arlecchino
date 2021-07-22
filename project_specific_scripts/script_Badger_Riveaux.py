@@ -50,8 +50,8 @@ file_out=r"E:\Riveaux/testing.bsq"
 hdr_out=r"E:\Riveaux/testing.hdr"
 
 # define folder and file of CSV dataframe of spectra (non-imaging)
-data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Riveaux_HuonPine\20210107\Spectral_Evolution\2021_Jan_07_Riveaux_Creek_IRRAD_samples")
-spectra_file = data_folder / "Specim_FX10_sensor_riveaux_solar_irrad.csv" 
+data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD")
+spectra_file = data_folder / "F1_Specim_FX17_sensor_swansea_day2_solar_irrad.csv" 
 
 # define folder and file of CSV dataframe samples related to spectra
 data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Badger_Creek\20210407\Spectral_Evolution\20210407_BadgerCreek_Solar_Irradiance")

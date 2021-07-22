@@ -17,7 +17,8 @@ Created on Tue Oct  6 12:17:11 2020
 !pip install spectral
 !pip install pysptools
 !pip install python-time
-
+!pip install georaster
+!pip install GDAL
 
 # Conda installs for HSS
 
