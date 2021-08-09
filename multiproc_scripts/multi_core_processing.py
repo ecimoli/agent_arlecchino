@@ -20,7 +20,7 @@ import pandas as pd
 import spectral.io.envi as envi
 import scipy.io
 import os
-# import rasterio
+import rasterio
 
 from time import time
 from multiprocessing import Pool, RawArray, cpu_count
@@ -28,7 +28,7 @@ from multiprocessing import Pool, RawArray, cpu_count
 
 
 # select folder to import particular modules
-sys.path.append(r'E:\Users\Emiliano\HSS\modules')
+sys.path.append(r'C:\Users\ecimoli\GitLab\HSS\modules')
 
 # import HSS modules
 import spectral_indices as spi
@@ -38,19 +38,19 @@ import spectral_functions as specf
 import spatial_functions as spatf
 
 #######################################################################
-# BADGER
+
 # define folder and file of  hyperspectral image
-data_folder = Path(r"E:\Users\Emiliano\Swansea")
-img_file = data_folder / "Swansea_Day2_Swansea_Day2_flight1_2021-02-17_23-48-15_rad_geo_pass_0.dat" # 
-file_hdr = data_folder / "Swansea_Day2_Swansea_Day2_flight1_2021-02-17_23-48-15_rad_geo_pass_0.hdr" #
+data_folder = Path(r"F:\Swansea\FX17_Flight2")
+img_file = data_folder / "FX17_Swansea_Day2_flight3_2021-02-18_04-27-57_rad_geo_full.dat" # 
+file_hdr = data_folder / "FX17_Swansea_Day2_flight3_2021-02-18_04-27-57_rad_geo_full.hdr" #
 
 # define folder and file of CSV dataframe of spectra (non-imaging)
-data_folder = Path(r"Z:\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD")
-spectra_file = data_folder / "F1_Specim_FX17_sensor_swansea_day2_solar_irrad.csv" 
+data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Swansea_Brodribb\20210218\spectra\solar_IRRAD_last_FX17")
+spectra_file = data_folder / "last_Specim_FX17_sensor_swansea_day2_solar_irrad.csv" 
 
 # define output folders
-file_out=r"E:\Users\Emiliano\Swansea\Swansea_Day2_Swansea_Day2_flight1_2021-02-17_23-48-15_rad_geo_pass_refl_0.bsq"
-hdr_out=r"E:\Users\Emiliano\Swansea\Swansea_Day2_Swansea_Day2_flight1_2021-02-17_23-48-15_rad_geo_pass_refl_0.hdr"
+file_out=r"F:\Swansea\FX17_Flight2\FX17_Swansea_Day2_flight3_2021-02-18_04-27-57_rad_geo_full_refl.bsq"
+hdr_out=r"F:\Swansea\FX17_Flight2\FX17_Swansea_Day2_flight3_2021-02-18_04-27-57_rad_geo_full_refl.hdr"
 
 # #######################################################################
 # # RIVEAUX

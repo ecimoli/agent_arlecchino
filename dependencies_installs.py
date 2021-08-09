@@ -19,6 +19,8 @@ Created on Tue Oct  6 12:17:11 2020
 !pip install python-time
 !pip install georaster
 !pip install GDAL
+!pip install osgeo
+!pip install pyproj
 
 # Conda installs for HSS
 
