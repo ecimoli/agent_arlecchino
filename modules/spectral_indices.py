@@ -190,19 +190,19 @@ def f_MTVI2(spectral_array,bands,w1,w2,w3):
     
         # calculate index across the row
       for r in range(rows):
-       R550=unfold_spec[w1_index,r]
-       R670=unfold_spec[w2_index,r]
-       R800=unfold_spec[w3_index,r]
+       R550=unfold_spec[r,w1_index]
+       R670=unfold_spec[r,w2_index]
+       R800=unfold_spec[r,w3_index]
         
        nominator = 1.5*(1.2*(R800-R550)-2.5*(R670-R550))
        denominator = np.sqrt(((2*R800+1)**2)-(6*R800-5*np.sqrt(R670))-0.5)
-       mtvi2[r] = nominator/denominator
+       MTVI2[r] = nominator/denominator
             
       if spectral_array.ndim == 3: 
-           mtvi2 = np.reshape(mtvi2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
-           return mtvi2
+           MTVI2 = np.reshape(mtvi2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return MTVI2
       else: 
-           return mtvi2      
+           return MTVI2      
        
 #%% ##########################################################################
 
@@ -237,20 +237,20 @@ def f_MSAVI2(spectral_array,bands,w1,w2):
 
     #calculate number of pixels to process
     rows=unfold_spec.shape[0]
-    msavi2=np.zeros(rows,dtype=float)
-    msavi2[:]=-1
-
+    MSAVI2=np.zeros(rows,dtype=float)
+    MSAVI2[:]=-1
+    
     # calculate index across the row
     for r in range(rows):
-        RED=unfold_spec[w1_index,r]
-        NIR=unfold_spec[w2_index,r]
-        msavi2[r]=0.5*(2*NIR+1-np.sqrt((2*NIR+1)**2-8*(NIR-RED)))
+        RED=unfold_spec[r,w1_index]
+        NIR=unfold_spec[r,w2_index]
+        MSAVI2[r]=0.5*(2*NIR+1-np.sqrt((2*NIR+1)**2-8*(NIR-RED)))
         
     if spectral_array.ndim == 3: 
-           msavi2 = np.reshape(msavi2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
-           return msavi2
+           MSAVI2 = np.reshape(MSAVI2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           return MSAVI2
     else: 
-           return msavi2     
+           return MSAVI2     
        
 #%% ##########################################################################
 
@@ -929,3 +929,98 @@ def f_PSSR(spectral_array,bands,w1,w2):
 
 #%% ##########################################################################
 
+def f_SIPI(spectral_array,bands,w1,w2,w3):
+# Structure Insensitive Pigment Index (SIPI)
+# This index is a reflectance measurement designed to maximize the sensitivity of the index to the ratio of
+# bulk carotenoids (for example, alpha-carotene and beta-carotene) to chlorophyll while decreasing sensitivity
+# to variation in canopy structure (for example, leaf area index). Increases in SIPI are thought to indicate increased 
+# canopy stress (carotenoid pigment). Applications include vegetation health monitoring, plant physiological stress 
+# detection, and crop production and yield analysis.  Penuelas, J., F. Baret, and I. Filella. "Semi-Empirical Indices to Assess Carotenoids/Chlorophyll-a Ratio from Leaf Spectral Reflectance. " Photosynthetica 31 (1995): 221-230.
+
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+       
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength at 531 nm
+    # w2 = reference wavelength
+
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+    temp=[abs(x-w3) for x in bands]
+    w3_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    SIPI=np.zeros(rows,dtype=float)
+    SIPI[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1_refl=unfold_spec[r, w1_index]
+        w2_refl=unfold_spec[r, w2_index]
+        w3_refl=unfold_spec[r, w3_index]
+        if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
+            SIPI[r]=(w3_refl-w1_refl)/(w3_refl-w2_refl)
+            
+    if spectral_array.ndim == 3: 
+       SIPI = np.reshape(SIPI, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return SIPI
+    else: 
+       return SIPI  
+   
+    #%% ##########################################################################
+    
+def f_RGRI(spectral_array,bands,w1,w2):
+    
+# Red Green Ratio Index (RGRI)
+# 699 and 599 (divide red by green basically)
+# This index is a reflectance measurement that indicates the relative expression of leaf redness caused by anthocyanin to 
+# that of chlorophyll. The Red Green Ratio has been used to estimate the course of foliage development in canopies. 
+# It is an indicator of leaf production and stress, and it may also indicate flowering in some canopies. 
+# The value of this index ranges from 0.1 to more than 8. The common range for green vegetation is 0.7 to 3. 
+# Applications include plant growth cycle (phenology) studies, canopy stress detection, and crop yield prediction. 
+# Results are reported as the mean of all bands in the red range divided by the mean of all bands in the green range.
+# Gamon, J., and J. Surfus. "Assessing Leaf Pigment Content and Activity With a Reflectometer." New Phytologist 143 (1999): 105-117.
+
+    if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+       unfold_spec = spectral_array.reshape(-1,len(bands))
+    else:
+       unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength to use for variable in index formula
+    # w2 = wavelength to use for variable in index formula
+
+    # find array index of selected target bands
+    temp=[abs(x-w1) for x in bands]
+    w1_index=temp.index(min(temp))
+    temp=[abs(x-w2) for x in bands]
+    w2_index=temp.index(min(temp))
+
+    #calculate number of pixels to process
+    rows=unfold_spec.shape[0]
+    RGRI=np.zeros(rows,dtype=float)
+    RGRI[:]=-1
+    
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1=unfold_spec[r, w1_index]
+        w2=unfold_spec[r, w2_index]
+        if w1 != 0 and w2 != 0 :
+            RGRI[r]=w2/w1
+            
+    if spectral_array.ndim == 3: 
+       RGRI = np.reshape(RGRI, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+       return RGRI
+    else: 
+       return RGRI
