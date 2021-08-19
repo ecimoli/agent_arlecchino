@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="f6fdce0a-4652-4598-80fa-802946e28130" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/WHL_files/GDAL-3.1.3-cp37-cp37m-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/GDAL-3.1.3-cp38-cp38-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dependencies_installs.py" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies_installs.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_2.py" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectId" id="1wvt3tT0fe8qWb2KxeggfLfFXJo" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">
+    <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
+    <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
+    <property name="WebServerToolWindowFactoryState" value="false" />
+    <property name="last_opened_file_path" value="$USER_HOME$/Anaconda3/envs/HSS_env" />
+    <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable" />
+  </component>
+  <component name="RunManager">
+    <configuration default="true" type="PythonConfigurationType" factoryName="Python">
+      <module name="HSS" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="true" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="f6fdce0a-4652-4598-80fa-802946e28130" name="Changes" comment="" />
+      <created>1629350698368</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1629350698368</updated>
+      <workItem from="1629350701080" duration="485000" />
+      <workItem from="1629357147213" duration="3412000" />
+      <workItem from="1629360618069" duration="557000" />
+      <workItem from="1629361239572" duration="1093000" />
+      <workItem from="1629364365920" duration="546000" />
+      <workItem from="1629364952010" duration="48000" />
+      <workItem from="1629365215768" duration="21000" />
+      <workItem from="1629403438006" duration="1099000" />
+      <workItem from="1629404795276" duration="267000" />
+      <workItem from="1629405077077" duration="1783000" />
+      <workItem from="1629406969675" duration="1521000" />
+      <workItem from="1629410593794" duration="2027000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="oldMeFiltersMigrated" value="true" />
+  </component>
+</project>

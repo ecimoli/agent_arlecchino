@@ -5,22 +5,22 @@ Created on Tue Oct  6 12:17:11 2020
 @author: ecimoli
 """
 ##############################################################################
-# INSTALL AND DEPENDECIES
+# INSTALL AND DEPENDENCIES
 
-# Standard dependecies
+# Standard dependencies
 
 
 # PIP installs for HSS
-!pip install PyOpenGL
-!pip install wxpython
-!pip install opencv-python
-!pip install spectral
-!pip install pysptools
-!pip install python-time
-!pip install georaster
-!pip install GDAL
-!pip install osgeo
-!pip install pyproj
+pip install PyOpenGL
+pip install wxpython
+pip install opencv-python
+pip install spectral
+pip install pysptools
+pip install python-time
+pip install georaster
+pip install gdal
+pip install pyproj
+pip install rasterio
 
 # Conda installs for HSS
 
@@ -40,6 +40,5 @@ conda create --name newenv1 rasterio
 
 # Important installs for x-array approach 
 !pip install xarray
-!pip install GDAL
 !pip install "holoviews[recommended]"
 !pip install bokeh

@@ -17,7 +17,7 @@ import pyproj
 import matplotlib.pyplot as plt
 #from spectral import *
 import spectral.io.envi as envi
-#import rasterio as rio
+import rasterio as rio
 #import GPSleapsec.GPSleapsec as gls
 
 ###############################################################################

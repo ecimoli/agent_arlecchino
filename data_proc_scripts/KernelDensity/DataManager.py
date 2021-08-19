@@ -4,7 +4,7 @@ from numpy.lib import stride_tricks
 import sys
 from sklearn.impute import KNNImputer
 import multiprocessing as mp
-# import rasterio as rio
+import rasterio as rio
 
 def prepare_datasets(input_folder, rescale_method, cutoff, kernel_dim):
     """
