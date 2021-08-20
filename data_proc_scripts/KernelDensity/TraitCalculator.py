@@ -5,8 +5,7 @@ import subprocess
 
 def calculate_kde(rescale_option="normalise", cutoff_percentile=(0.5,99.5), kernel_size=9, bandwidth=0.05, \
                   prob_thresh=2, voxel_size=10, in_dir=None):
-# def calculate_kde(rescale_option, cutoff_percentile, kernel_size, bandwidth, \
-#                   prob_thresh, voxel_size, in_dir):
+
     
     """
     This function acts as a wrapper around the main processing workflow. It parses the key input variables to a subprocess

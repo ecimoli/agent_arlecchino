@@ -105,7 +105,7 @@ img_array, img_bands = specf.f_spectra_crop(img_array,img_bands,400,810)
 #%% spectra pre-processing
 
 # img_array = specf.f_savgol(img_array,img_bands,5,1)
-# vis.stats_view(img_array,img_bands) 
+vis.stats_view(img_array,img_bands)
 
 #%% APPLY SPECTRAL INDICES
 
@@ -165,7 +165,7 @@ if CRI2:
     file_out= data_folder_out / "CRI2_proc" # 
     imp_exp.array2geotiff(CRI2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-if TO :
+if TO:
 # TO   
     TO_proc = spi.f_TO(img_array,img_bands,550,670,700,800)
     vis.proc_view(TO_proc,-1,1)

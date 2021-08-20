@@ -10,7 +10,6 @@ from osgeo import gdal, gdalconst
 from osgeo.gdalconst import * 
 import numpy as np
 import spectral.io.envi as envi
-import gdal
 import numpy as np
 
 #%% import HSS modules 

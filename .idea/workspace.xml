@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="f6fdce0a-4652-4598-80fa-802946e28130" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/WHL_files/GDAL-3.1.3-cp37-cp37m-win_amd64.whl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/WHL_files/GDAL-3.1.3-cp38-cp38-win_amd64.whl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" afterDir="false" />
+    <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/crop_proc_index_stack.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/crop_proc_index_stack.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/dependencies_installs.py" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies_installs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_2.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/imp_exp.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/imp_exp.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,7 +17,7 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectId" id="1wvt3tT0fe8qWb2KxeggfLfFXJo" />
+  <component name="ProjectId" id="1wxzEXw6rwNwUr3wEIUK2gUBLmW" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -25,8 +26,8 @@
     <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
-    <property name="last_opened_file_path" value="$USER_HOME$/Anaconda3/envs/HSS_env" />
-    <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$" />
+    <property name="settings.editor.selected.configurable" value="PyScientificConfigurable" />
   </component>
   <component name="RunManager">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
@@ -55,39 +56,19 @@
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="f6fdce0a-4652-4598-80fa-802946e28130" name="Changes" comment="" />
-      <created>1629350698368</created>
+      <changelist id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="" />
+      <created>1629414919119</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1629350698368</updated>
-      <workItem from="1629350701080" duration="485000" />
-      <workItem from="1629357147213" duration="3412000" />
-      <workItem from="1629360618069" duration="557000" />
-      <workItem from="1629361239572" duration="1093000" />
-      <workItem from="1629364365920" duration="546000" />
-      <workItem from="1629364952010" duration="48000" />
-      <workItem from="1629365215768" duration="21000" />
-      <workItem from="1629403438006" duration="1099000" />
-      <workItem from="1629404795276" duration="267000" />
-      <workItem from="1629405077077" duration="1783000" />
-      <workItem from="1629406969675" duration="1521000" />
-      <workItem from="1629410593794" duration="2027000" />
+      <updated>1629414919119</updated>
+      <workItem from="1629414920999" duration="148000" />
+      <workItem from="1629415143231" duration="1835000" />
+      <workItem from="1629418303448" duration="6328000" />
+      <workItem from="1629425881197" duration="4879000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
-  </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State />
-          </value>
-        </entry>
-      </map>
-    </option>
-    <option name="oldMeFiltersMigrated" value="true" />
   </component>
 </project>

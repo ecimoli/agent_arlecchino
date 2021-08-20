@@ -21,8 +21,13 @@ pip install georaster
 pip install gdal
 pip install pyproj
 pip install rasterio
+pip install matplotlib
 
-# Conda installs for HSS
+# Important installs for x-array approach 
+pip install xarray
+pip install "holoviews[recommended]"
+pip install bokeh
+
 
 #RASTERIO
 #Installing rasterio from the conda-forge channel can be achieved by adding conda-forge to your channels with:
@@ -35,10 +40,3 @@ conda search rasterio --channel conda-forge
 # another rasterio option when above fails:
 conda config --add channel pkgs/main
 conda create --name newenv1 rasterio
-
-
-
-# Important installs for x-array approach 
-!pip install xarray
-!pip install "holoviews[recommended]"
-!pip install bokeh
