@@ -28,7 +28,7 @@ import scipy.io
 #%% import HSS modules 
 
 # select folder to import particular modules
-sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
+sys.path.append(r'/modules')
 
 # import HSS modules
 import spectral_indices as spi

@@ -2,6 +2,8 @@
 """
 Created on Wed Sep 30 17:34:12 2020
 
+Code to apply any spectral index to an RGB, multispectral or hyperspectral image
+
 @author: ecimoli
 """
 
@@ -36,29 +38,31 @@ import spatial_functions as spatf
 # define working folders and files
 
 # define folder and file of  hyperspectral image
-data_folder_in = Path(r"D:\Tumba\hyperspec\flight1\Pass1")
-img_file = data_folder_in / "Tumba1_pass1_rad_geo_refl_crop.bsq" # 
-file_hdr = data_folder_in / "Tumba1_pass1_rad_geo_refl_crop.hdr" #
+data_folder_in = Path(r"D:\Swansea\FX17\subsets")
+img_file = data_folder_in / "study_site_morning_INT_REFL.bsq" #
+file_hdr = data_folder_in / "study_site_morning_INT_REFL.hdr" #
 
 # define output folders
-data_folder_out = Path(r"D:\Tumba\hyperspec\traits_indices")
-file_out=r"D:\Tumba\hyperspec\traits_indices.bsq"
-hdr_out=r"D:\Tumba\hyperspec\traits_indices.hdr"
+data_folder_out = Path(r"D:\Swansea\FX17\subsets\outputs")
+file_out=r"D:\Swansea\FX17\outputs\traits_indices.bsq"
+hdr_out=r"D:\Swansea\FX17\outputs\traits_indices.hdr"
 
 # define mask folder 
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 
 hyperspectral = True
+multispectral = False
+RGB = False
 
 # select indices (tune wavelengths below)
 
 # NDI = True 
 # NDVI = True
-MSAVI2 = True
-GIT_THREEBAND_CHL = True
-GIT_THREEBAND_CAR = True
-GIT_THREEBAND_ANT = True
+# MSAVI2 = True
+# GIT_THREEBAND_CHL = True
+# GIT_THREEBAND_CAR = True
+# GIT_THREEBAND_ANT = True
 # CRI1 = True
 # CRI2 = True
 # TO = True
@@ -73,10 +77,17 @@ GIT_THREEBAND_ANT = True
 # ARI2 = True
 # TVI = True
 # TTVI = True
-MTVI2 = True
+# MTVI2 = True
 # PSRI = True
 # SIPI = True
 # RGRI = True
+# PRI_norm = True
+# LWVI_2 = True
+# ANMB1450 = True
+# ANMB1200 = True
+# AUC1450 = True
+# AUC1200 = True
+# IOW2 = True
 
 #%% import data
 
@@ -84,41 +95,44 @@ if hyperspectral:
 # import image and geodata from ENVI format
    img_array, alpha, GeoTransform, geodata, Projection, envi_data, hdr_data, img_bands, driver = imp_exp.read_array(str(img_file), str(file_hdr))
 
+elif RGB:
+    # import image and geodata from GeoTif format
+    img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(str(img_file))
+    # create or import bands vector for GeoTif
+    multi_bands = [455, 530, 600]  # define bands of standard RGB image.
+
 else: 
 # import image and geodata from GeoTif format
     img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(str(img_file))
     # create or import bands vector for GeoTif
     multi_bands = [475, 560, 668, 717, 842] # define bands of multispectral image.
 
-#%% clear outliers / convert nans / negative noise
-img_array[img_array > 1] = 1
-img_array[img_array < 0] = 0.00001
-
-#%% basic visualization and statistics
-vis.img_view(img_array,img_bands,450,650,750) # need to add bands into plot (maximun of three for composite)
-vis.stats_view(img_array,img_bands)
+#%% apply mask / clear outliers / convert nans / negative noise
+mask_img_array = img_array[img_array > 1] = 1
+mask_img_array = img_array[img_array < 0] = 0.00001
 
 #%% crop array dimensions
-img_array, img_bands = specf.f_spectra_crop(img_array,img_bands,400,810)  
-# img_array = spatf.f_pixel_crop(img_array,500,1500)
+img_array, img_bands = specf.f_spectra_crop(img_array,img_bands,400,810)
 
 #%% spectra pre-processing
-
 # img_array = specf.f_savgol(img_array,img_bands,5,1)
+
+#%% basic visualization and statistics
+vis.img_view(img_array,img_bands,1000,1200,1400) # need to add bands into plot (maximum of three for composite)
 vis.stats_view(img_array,img_bands)
 
 #%% APPLY SPECTRAL INDICES
 
 if NDI:
 # NDI 
-    NDI_proc = spi.f_NDI(spectral_array=img_array,bands=img_bands,w1=680,w2=750) 
+    NDI_proc = spi.f_NDI(spectral_array=img_array,bands=img_bands,w1=587,w2=621)
     vis.proc_view(NDI_proc,-1,1)
     file_out= data_folder_out / "NDI_proc" # 
     imp_exp.array2geotiff(NDI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if NDVI:
 # NDVI 
-    NDVI_proc = spi.f_NDVI(spectral_array=img_array,bands=img_bands,w1=680,w2=750)
+    NDVI_proc = spi.f_NDVI(spectral_array=img_array,bands=img_bands,w1=680,w2=800)  #490:570  800:550  750:705
     vis.proc_view(NDVI_proc,-1,1)
     file_out= data_folder_out / "NDVI_proc" # 
     imp_exp.array2geotiff(NDVI_proc, geodata, str(file_out), gdal_driver='GTiff')
@@ -153,14 +167,14 @@ if GIT_THREEBAND_ANT:
 
 if CRI1:
 # CRI1
-    CRI1_proc = spi.f_CRI(img_array,img_bands,508,548)
+    CRI1_proc = spi.f_CRI(img_array,img_bands,510,550)
     vis.proc_view(CRI1_proc,-1,1)
     file_out= data_folder_out / "CRI1_proc" # 
     imp_exp.array2geotiff(CRI1_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if CRI2:
 # CRI2
-    CRI2_proc = spi.f_CRI(img_array,img_bands,508,698)
+    CRI2_proc = spi.f_CRI(img_array,img_bands,510,670)
     vis.proc_view(CRI2_proc,-1,1)
     file_out= data_folder_out / "CRI2_proc" # 
     imp_exp.array2geotiff(CRI2_proc, geodata, str(file_out), gdal_driver='GTiff')
@@ -171,6 +185,13 @@ if TO:
     vis.proc_view(TO_proc,-1,1)
     file_out= data_folder_out / "TO_proc" # 
     imp_exp.array2geotiff(TO_proc, GeoTransform, str(file_out), gdal_driver='GTiff')
+
+if AUC:
+# AUC
+    AUC_proc = f_AUC(spectral_array,bands,490,545)
+    vis.proc_view(AUC_proc,-1,1)
+    file_out= data_folder_out / "AUC_proc" #
+    imp_exp.array2geotiff(AUC_proc, GeoTransform, str(file_out), gdal_driver='GTiff')
 
 if LAUC:
 # LAUC
@@ -274,11 +295,59 @@ if RGRI:
 # RGRI
     RGRI_proc = spi.f_RGRI(img_array,img_bands,699,599)
     vis.proc_view(RGRI_proc,-1,1)
-    file_out= data_folder_out / "RGRI_proc" # 
+    file_out= data_folder_out / "RGRI_proc" #
     imp_exp.array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
+if PRI_norm:
+# PRI_norm
+    PRI_norm = spi.f_PRI_norm(img_array,img_bands, 531, 570, 670, 700, 800)
+    vis.proc_view(PRI_norm_proc, -1, 1)
+    file_out = data_folder_out / "PRI_norm_proc"  # OUTPUT GeoTIFF FILE
+    imp_exp.array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-#%% output stack file
+if LWVI_2:
+# LWVI_2
+    LWVI_2_proc = spi.f_LWVI_2(spectral_array = img_array,bands = img_bands,w1 = 1094, w2 =  1205)
+    vis.proc_view(LWVI_2_proc, 0, 1)
+    file_out = data_folder_out / "LWVI_2_norm_proc_morning"  # OUTPUT GeoTIFF FILES
+    imp_exp.array2geotiff(LWVI_2_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+if AUC1200:
+# AUC1200
+    AUC1200_proc = spi.f_AUC1200(img_array, img_bands, 1120, 1268)
+    vis.proc_view(AUC1200_proc, 0, 1)
+    file_out = data_folder_out / "AUC1200_norm_proc_morning"  # OUTPUT GeoTIFF FILE
+    imp_exp.array2geotiff(AUC1200_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+if AUC1450:
+# AUC1450
+    AUC1450_proc = spi.f_AUC1450(img_array, img_bands, 1305, 1648)
+    vis.proc_view(AUC1450_proc, 0, 1)
+    file_out = data_folder_out / "AUC1450_norm_proc_morning"  # OUTPUT GeoTIFF FILE
+    imp_exp.array2geotiff(AUC1450_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+if ANMB1200:
+# ANMB1200
+    AUC1200_proc = spi.f_AUC1200(img_array, img_bands, 1120, 1268)
+    vis.proc_view(AUC1200_proc, 0, 1)
+    file_out = data_folder_out / "ANMB1200_norm_proc_morning"  # OUTPUT GeoTIFF FILE
+    imp_exp.array2geotiff(AUC1200_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+if ANMB1450:
+# ANMB1450
+    ANMB1450_proc = spi.f_ANMB1450(img_array, img_bands, 1305, 1648)
+    vis.proc_view(ANMB1450_proc, 0, 1)
+    file_out = data_folder_out / "ANMB1450_norm_proc_morning"  # OUTPUT GeoTIFF FILE
+    imp_exp.array2geotiff(ANMB1450_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+if IOW2:
+# IOW2
+    IOW2_proc = spi.f_IOW2(img_array, img_bands, 1126, 1193)
+    vis.proc_view(IOW2_proc, 0, 1)
+    file_out = data_folder_out / "IOW2_norm_proc_morning"  # OUTPUT GeoTIFF FILE
+    imp_exp.array2geotiff(IOW2_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+#%% OUTPUT STACKED IMAGE TO SELECTED OUT FILE (work in progress)
 
 # output in ENVI format without georeferencing
 
@@ -291,4 +360,8 @@ imp_exp.array2geotiff(NDI_proc, GeoTransform, file_out, gdal_driver='GTiff')
 # output a hyperspectral or multispectral image with georeferencing
 
 imp_exp.array2geoenvi(img_array, GeoTransform, Projection, file_out, driver)
+
+
+
+
 

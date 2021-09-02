@@ -1,23 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
   <component name="ChangeListManager">
-    <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="">
+    <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
+      <change afterPath="$PROJECT_DIR$/data_proc_scripts/mask_generator.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/crop_proc_index_stack.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/crop_proc_index_stack.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dependencies_installs.py" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies_installs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/imp_exp.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/imp_exp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/crop_proc_index_stack.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/apply_indices_img.py" beforeDir="false" afterPath="$PROJECT_DIR$/multiproc_threading_scripts/apply_indices_img.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/classification_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/classification_stats.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/diversity_metrics.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/diversity_metrics.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spectral_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_functions.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/visualization.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_specific_scripts/sea_ice_tests_script_.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/sea_ice_tests_script_.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka_2.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_Specim_FX.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka_Specim_FX.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Extract_Flea_locations.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Extract_Flea_locations.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Novatel_Extract_Marks.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Novatel_Extract_Marks.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Rad_Emp_correction.pyw" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Rad_Emp_correction.pyw" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/conversion.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/conversion.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/do_rad_and_savgol_v3.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/do_rad_and_savgol_v3.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/extract_heading.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/extract_heading.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/lever_arm.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/lever_arm.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/read_nav.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/read_nav_coortrans.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav_coortrans.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/read_nav_offset.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav_offset.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Jupyter Notebook" />
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitSEFilterConfiguration">
+    <file-type-list>
+      <filtered-out-file-type name="LOCAL_BRANCH" />
+      <filtered-out-file-type name="REMOTE_BRANCH" />
+      <filtered-out-file-type name="TAG" />
+      <filtered-out-file-type name="COMMIT_BY_MESSAGE" />
+    </file-type-list>
+  </component>
   <component name="ProjectId" id="1wxzEXw6rwNwUr3wEIUK2gUBLmW" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -27,7 +67,17 @@
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
     <property name="last_opened_file_path" value="$PROJECT_DIR$" />
+    <property name="node.js.detected.package.eslint" value="true" />
+    <property name="node.js.detected.package.tslint" value="true" />
+    <property name="node.js.selected.package.eslint" value="(autodetect)" />
+    <property name="node.js.selected.package.tslint" value="(autodetect)" />
     <property name="settings.editor.selected.configurable" value="PyScientificConfigurable" />
+  </component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
+      <recent name="C:\Users\ecimoli\gitlab\HSS\multiproc_threading_scripts" />
+    </key>
   </component>
   <component name="RunManager">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
@@ -52,6 +102,33 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="classification_stats" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="HSS" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/modules" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/modules/classification_stats.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="true" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Python.classification_stats" />
+      </list>
+    </recent_temporary>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -64,11 +141,42 @@
       <workItem from="1629414920999" duration="148000" />
       <workItem from="1629415143231" duration="1835000" />
       <workItem from="1629418303448" duration="6328000" />
-      <workItem from="1629425881197" duration="4879000" />
+      <workItem from="1629425881197" duration="5050000" />
+      <workItem from="1629602031615" duration="9713000" />
+      <workItem from="1629862482098" duration="11208000" />
+      <workItem from="1630037437967" duration="1035000" />
+      <workItem from="1630276668983" duration="4793000" />
+      <workItem from="1630293149918" duration="3363000" />
+      <workItem from="1630311876035" duration="1663000" />
+      <workItem from="1630449119840" duration="19322000" />
     </task>
+    <task id="LOCAL-00001" summary="std upload">
+      <created>1629436878812</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1629436878812</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+    <option name="oldMeFiltersMigrated" value="true" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="std upload" />
+    <option name="LAST_COMMIT_MESSAGE" value="std upload" />
   </component>
 </project>

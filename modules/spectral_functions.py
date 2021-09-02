@@ -242,3 +242,12 @@ def f_spectral_bin(spectral_array,bands,bin_size):
 
 # moving averages
 
+
+#%% ##########################################################################
+
+# Standard normal variant (SNV)
+
+#%% ##########################################################################
+
+# Wavelet De-noising method
+

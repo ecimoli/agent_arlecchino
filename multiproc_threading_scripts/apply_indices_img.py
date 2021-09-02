@@ -13,26 +13,6 @@ from multiprocessing import Pool, RawArray
 import matplotlib.pyplot as plt
 
 
-#%% Apply specific indices to imagery
-
-
-def apply_index(img_array,bands,indices,*args):
-     
-    # unfold data cube 3D to 2D
-    unfold_spec = img_array.reshape(-1,len(bands))
-
-    # apply a specific index from the indices module (no georefercing)
-
-    NDVI_proc = indices.f_NDVI(bands,unfold_spec,650,750)
-
-    NDVI_proc = np.reshape(NDVI_proc, (len(spec_array[:,1,1]), len(spec_array[1,:,1])))
-
-plt.imshow(NDVI_proc, origin="lower", cmap='viridis', interpolation='nearest')
-plt.colorbar()
-plt.show()
-
-
-
 #### TURNER
 
 

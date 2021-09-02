@@ -14,7 +14,7 @@ import math
 import spectral_functions as specf
 
 #%% ##########################################################################
-# SPECTRAL INDICES FUNCTION
+# SPECTRAL INDICES FUNCTIONS
      
 def f_NDI(spectral_array,bands,w1,w2):
     
@@ -56,48 +56,6 @@ def f_NDI(spectral_array,bands,w1,w2):
        return ndi
 
 #%% ##########################################################################
-    
-def f_NDVI(spectral_array,bands,w1,w2):
-    
-    # same as NDI, but created a new function that specifcy its use for the specific NIR and RED bands
-
-    if spectral_array.ndim == 3:
-            # unfold data cube 3D to 2D
-       unfold_spec = spectral_array.reshape(-1,len(bands))
-    else:
-       unfold_spec = spectral_array
-    # processes one line of HS image data
-    # bands = vector of wavelengths [nm] entering of the input spectra
-    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
-    # w1 = wavelength to use for RED variable of formula
-    # w2 = wavelength to use for NIR variable of formula
-
-    # find array index of selected target bands
-    temp=[abs(x-w1) for x in bands]
-    w1_index=temp.index(min(temp))
-    temp=[abs(x-w2) for x in bands]
-    w2_index=temp.index(min(temp))
-
-    #calculate number of pixels to process
-    rows=unfold_spec.shape[0]
-    ndvi=np.zeros(rows,dtype=float)
-    ndvi[:]=-1
-    
-    # perform index computation formula for each row (pixel)
-    for r in range(rows):
-        w1=unfold_spec[r, w1_index]
-        w2=unfold_spec[r, w2_index]
-        if w1 != 0 and w2 != 0 :
-            ndvi[r]=(w2-w1)/(w2+w1)
-            
-    if spectral_array.ndim == 3: 
-       ndvi = np.reshape(ndvi, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
-       return ndvi
-    else: 
-       return ndvi
-   
-#%% ##########################################################################
-   
 def f_GIT_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
     
 #  from Gitelson et al 2006
@@ -155,15 +113,14 @@ def f_GIT_THREE_BAND(spectral_array,bands,w1a,w1b,w2a,w2b,w3a,w3b):
        return triband
    
 #%% ##########################################################################
-    
-    # MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical 
-    # characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013). 
-    # This index is similar to MCARI but is considered a better predictor of green leaf area index (LAI). 
-    # It incorporates a soil adjustment factor while preserving sensitivity to LAI and resistance to chlorophyll influence.
-    
 def f_MTVI2(spectral_array,bands,w1,w2,w3):
-    
-      if spectral_array.ndim == 3:
+
+    # MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical
+    # characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013).
+    # This index is similar to MCARI but is considered a better predictor of green leaf area index (LAI).
+    # It incorporates a soil adjustment factor while preserving sensitivity to LAI and resistance to chlorophyll influence.
+
+    if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
        unfold_spec = spectral_array.reshape(-1,len(bands))
       else:
@@ -185,8 +142,8 @@ def f_MTVI2(spectral_array,bands,w1,w2,w3):
     
        #calculate number of pixels to process
        rows=unfold_spec.shape[0]
-       mtvi2=np.zeros(rows,dtype=float)
-       mtvi2[:]=-1
+       MTVI2=np.zeros(rows,dtype=float)
+       MTVI2[:]=-1
     
         # calculate index across the row
       for r in range(rows):
@@ -199,24 +156,23 @@ def f_MTVI2(spectral_array,bands,w1,w2,w3):
        MTVI2[r] = nominator/denominator
             
       if spectral_array.ndim == 3: 
-           MTVI2 = np.reshape(mtvi2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
+           MTVI2 = np.reshape(MTVI2, (len(spectral_array[:,1,1]), len(spectral_array[1,:,1])))
            return MTVI2
       else: 
            return MTVI2      
        
 #%% ##########################################################################
 
-# The modified soil-adjusted vegetation index (MSAVI) and its later revision, MSAVI2, 
-# are soil adjusted vegetation indices that seek to address some of the limitation of NDVI when applied to areas 
-# with a high degree of exposed soil surface. The problem with the original soil-adjusted vegetation index (SAVI) 
-# is that it required specifying the soil-brightness correction factor (L) through trial-and-error based on the amount 
-# of vegetation in the study area. Not only did this lead to the majority of people just using the default L value of 0.5, 
-# but it also created a circular logic problem of needing to know what the vegetation amount/cover was before you could apply 
-# SAVI which was supposed to give you information on how much vegetation there was. Qi et al. (1994a) developed the MSAVI, and 
-# later the MSAVI2 (Qi et al. 1994b) to more reliably and simply calculate a soil brightness correction factor.
-
 def f_MSAVI2(spectral_array,bands,w1,w2):
-    
+
+    # The modified soil-adjusted vegetation index (MSAVI) and its later revision, MSAVI2,
+    # are soil adjusted vegetation indices that seek to address some of the limitation of NDVI when applied to areas
+    # with a high degree of exposed soil surface. The problem with the original soil-adjusted vegetation index (SAVI)
+    # is that it required specifying the soil-brightness correction factor (L) through trial-and-error based on the amount
+    # of vegetation in the study area. Not only did this lead to the majority of people just using the default L value of 0.5,
+    # but it also created a circular logic problem of needing to know what the vegetation amount/cover was before you could apply
+    # SAVI which was supposed to give you information on how much vegetation there was. Qi et al. (1994a) developed the MSAVI, and
+    # later the MSAVI2 (Qi et al. 1994b) to more reliably and simply calculate a soil brightness correction factor.
     if spectral_array.ndim == 3:
             # unfold data cube 3D to 2D
        unfold_spec = spectral_array.reshape(-1,len(bands))
@@ -253,7 +209,7 @@ def f_MSAVI2(spectral_array,bands,w1,w2):
            return MSAVI2     
        
 #%% ##########################################################################
-
+#%% ##########################################################################
 def f_TO(spectral_array,bands,w1,w2,w3,w4):
     
     if spectral_array.ndim == 3:
@@ -307,9 +263,7 @@ def f_TO(spectral_array,bands,w1,w2,w3,w4):
            return TO
     else: 
            return TO
-       
-#%% ##########################################################################    
-
+#%% ##########################################################################
 def f_ANMB(spectral_array,bands,wrange1,wrange2):
 
     #% This is script computing the ANMB optical index from reflectance
@@ -343,7 +297,7 @@ def f_ANMB(spectral_array,bands,wrange1,wrange2):
            return anmb
     else: 
            return anmb
-       
+
 #%% ##########################################################################
 
 def f_AUC(spectral_array,bands,wrange1,wrange2):
@@ -545,7 +499,6 @@ def f_PRI(spectral_array,bands,w1,w2):
        return pri       
         
 #%% ##########################################################################
-        
 
 def f_PSRI(spectral_array,bands,w1,w2,w3):    
 # Plant Senescence Reflectance Index PSRI (q678  r498)/r748 Merzlyak et al. (1999) It is based on the chlorophyll/carotenoid ratio which 
@@ -1024,3 +977,439 @@ def f_RGRI(spectral_array,bands,w1,w2):
        return RGRI
     else: 
        return RGRI
+
+
+# %% ##########################################################################
+
+def f_PRI_norm(spectral_array, bands, w1, w2, w3, w4, w5):
+# The study proposes a newformulation, a normalized PRI (PRI_norm),in which the standard PRI index is
+# normalized by an index that is sensitive to canopy structure (Renormalized Difference Vegetation Index, RDVI)
+# and by a red edge index that is sensitive to chlorophyll content (R700/R670).
+
+    # The Photochemical Reflectance Index (PRI; Gamon et al. (1992)),
+    # calculated using green wavebands between 500 nm and 600 nm, has
+    # been empirically linked across species, spatial and temporal scales to a
+    # number of ecophysiological variables such as NPQ and light use efficiency
+    # From gamon 1992
+    #           To minimize the effects on the "xanthophyll
+    # signal" of overlapping spectral features due to
+    # sun angle variation, we derived a physiological
+    # reflectance index (PRI) from R531 and reflectance
+    # at a reference wavelength. where R531 is reflectance at 531 nm
+
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1, len(bands))
+    else:
+        unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+
+    # find array index of selected target bands
+    temp = [abs(x - w1) for x in bands]
+    w1_index = temp.index(min(temp))
+    temp = [abs(x - w2) for x in bands]
+    w2_index = temp.index(min(temp))
+    temp = [abs(x - w3) for x in bands]
+    w3_index = temp.index(min(temp))
+    temp = [abs(x - w4) for x in bands]
+    w4_index = temp.index(min(temp))
+    temp = [abs(x - w5) for x in bands]
+    w5_index = temp.index(min(temp))
+
+    # calculate number of pixels to process
+    rows = unfold_spec.shape[0]
+    PRI_norm = np.zeros(rows, dtype=float)
+    PRI_norm[:] = -1
+
+    # perform index computation formula for each row of pri (pixel)
+    for r in range(rows):
+        w1 = unfold_spec[r, w1_index]
+        w2 = unfold_spec[r, w2_index]
+        w3 = unfold_spec[r, w3_index]
+        w4 = unfold_spec[r, w4_index]
+        w5 = unfold_spec[r, w5_index]
+        if w1 != 0 and w2 != 0:
+           PRI_norm[r] = ((w2 - w1) / (w2 + w1))/((((w5 - w3) / (w5 + w3))**0.5) * w4/w3)
+
+    if spectral_array.ndim == 3:
+        PRI_norm = np.reshape(PRI_norm, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return PRI_norm
+    else:
+        return PRI_norm
+
+# %% ##########################################################################
+
+def f_LWVI_2(spectral_array, bands, w1, w2):
+# LWVI_2: (R1094 − R1205)/(R1094 + R1205)
+
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1, len(bands))
+    else:
+        unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength to use for variable in index formula
+    # w2 = wavelength to use for variable in index formula
+
+    # find array index of selected target bands
+    temp = [abs(x - w1) for x in bands]
+    w1_index = temp.index(min(temp))
+    temp = [abs(x - w2) for x in bands]
+    w2_index = temp.index(min(temp))
+
+    # calculate number of pixels to process
+    rows = unfold_spec.shape[0]
+    LWVI_2 = np.zeros(rows, dtype=float)
+    LWVI_2[:] = -1
+
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1 = unfold_spec[r, w1_index]
+        w2 = unfold_spec[r, w2_index]
+        if w1 != 0 and w2 != 0:
+            LWVI_2[r] = (w1 - w2) / (w1 + w2)
+
+    if spectral_array.ndim == 3:
+        LWVI_2 = np.reshape(LWVI_2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return LWVI_2
+    else:
+        return LWVI_2
+
+# %% ##########################################################################
+def f_AUC1200(spectral_array, bands, wrange1, wrange2):
+    #    Area Under the Curve (AUC): is a continuum removal technique
+    #    applied to a spectral region to enhance the specific absorption features
+    #    of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
+
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1, len(bands))
+    else:
+        unfold_spec = spectral_array
+
+        # crop spectral region where ANMB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
+
+    # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    AUC1200 = np.trapz(cr_unfold_spec, axis=1)
+
+    if spectral_array.ndim == 3:
+        AUC1200 = np.reshape(AUC1200, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return AUC1200
+    else:
+        return AUC1200
+
+# # %% ##########################################################################
+
+def f_AUC1450(spectral_array, bands, wrange1, wrange2):
+    #    Area Under the Curve (AUC): is a continuum removal technique
+    #    applied to a spectral region to enhance the specific absorption features
+    #    of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
+
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1, len(bands))
+    else:
+        unfold_spec = spectral_array
+
+        # crop spectral region where ANMB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
+
+    # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    AUC1450 = np.trapz(cr_unfold_spec, axis=1)
+
+    if spectral_array.ndim == 3:
+        AUC1450 = np.reshape(AUC1450, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return AUC1450
+    else:
+        return AUC1450
+
+# # %% ##########################################################################
+def f_ANMB1200(spectral_array, bands, wrange1, wrange2):
+    # % This is script computing the ANMB optical index from reflectance
+    # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    # % waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1250: between 1120nm and 1268nm for water content
+
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1, len(bands))
+    else:
+        unfold_spec = spectral_array
+
+        # crop spectral region where ANMB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
+
+    # find maximun band depth for every spectrum (column)
+    mbd = np.amax(cr_unfold_spec, axis=1)
+
+    # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    auc = np.trapz(cr_unfold_spec, bands, axis=1)
+
+    # computation of the ANMB
+    ANMB1200 = auc / mbd
+
+    if spectral_array.ndim == 3:
+        ANMB1200 = np.reshape(ANMB1200, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return ANMB1200
+    else:
+        return ANMB1200
+
+# # %% ##########################################################################
+def f_ANMB1450(spectral_array, bands, wrange1, wrange2):
+    # % This is script computing the ANMB optical index from reflectance
+    # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    # % waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1450: F1450_area / F1450_depth between 1305, 1648 for water content
+
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1, len(bands))
+    else:
+        unfold_spec = spectral_array
+
+        # crop spectral region where ANMB will be applied
+    crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
+    # apply continuum removal
+    cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
+
+    # find maximun band depth for every spectrum (column)
+    mbd = np.amax(cr_unfold_spec, axis=1)
+
+    # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+    auc = np.trapz(cr_unfold_spec, bands, axis=1)
+
+    # computation of the ANMB
+    ANMB1450 = auc / mbd
+
+    if spectral_array.ndim == 3:
+        ANMB1450 = np.reshape(ANMB1450, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return ANMB1450
+    else:
+        return ANMB1450
+
+# # %% ##########################################################################
+
+def f_IOW2(spectral_array, bands, w1, w2):
+ # Underwood 2003 and Shcneider 2017
+    if spectral_array.ndim == 3:
+        # unfold data cube 3D to 2D
+        unfold_spec = spectral_array.reshape(-1, len(bands))
+    else:
+        unfold_spec = spectral_array
+    # processes one line of HS image data
+    # bands = vector of wavelengths [nm] entering of the input spectra
+    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+    # wl = wavelength to use for variable in index formula
+    # w2 = wavelength to use for variable in index formula
+
+    # find array index of selected target bands
+    temp = [abs(x - w1) for x in bands]
+    w1_index = temp.index(min(temp))
+    temp = [abs(x - w2) for x in bands]
+    w2_index = temp.index(min(temp))
+
+    # calculate number of pixels to process
+    rows = unfold_spec.shape[0]
+    IOW2 = np.zeros(rows, dtype=float)
+    IOW2[:] = -1
+
+    # perform index computation formula for each row (pixel)
+    for r in range(rows):
+        w1 = unfold_spec[r, w1_index]
+        w2 = unfold_spec[r, w2_index]
+        if w1 != 0 and w2 != 0:
+            IOW2[r] = 1 - (w2 / w1)
+
+    if spectral_array.ndim == 3:
+        IOW2 = np.reshape(RGRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return IOW2
+    else:
+        return IOW2
+
+
+# # %% ##########################################################################
+# F1200_depth Based on continuum points at 1120nm and 1268nm
+# # %% ##########################################################################
+# F1450_depth Based on continuum points at 1305nm and 1648nm
+# # %% ##########################################################################
+
+# Boochs D703 Boochs et al. (1990)
+# Boochs2 D720 Boochs et al. (1990)
+# CAI 0.5 · (R2000 + R2200) − R2100 Nagler et al. (2003)
+# CARI a = (R700 − R550)/150 Kim et al. (1994)
+# b = R550 − (a · 550)
+# R700 · abs(a · 670 + R670 + b)/R670·
+# (a
+# 2 + 1)0.5
+# Carter R695/R420 Carter (1994)
+# Carter2 R695/R760 Carter (1994)
+# Carter3 R605/R760 Carter (1994)
+# Carter4 R710/R760 Carter (1994)
+# Carter5 R695/R670 Carter (1994)
+# Carter6 R550 Carter (1994)
+# CI R675 · R690/R2
+# 683 Zarco-Tejada et al.
+# (2003)
+# CI2 R760/R700 − 1 Gitelson et al. (2003)
+# ClAInt R 735nm
+# 600nm R Oppelt and Mauser
+# (2004)
+# CRI1 1/R515 − 1/R550 Gitelson et al. (2003)
+# CRI2 1/R515 − 1/R770 Gitelson et al. (2003)
+# CRI3 1/R515 − 1/R550 · R770 Gitelson et al. (2003)
+# CRI4 1/R515 − 1/R700 · R770 Gitelson et al. (2003)
+# D1 D730/D706 Zarco-Tejada et al.
+# (2003)
+# D2 D705/D722 Zarco-Tejada et al.
+# (2003)
+# Datt (R850 − R710)/(R850 − R680) Datt (1999b)
+# Datt2 R850/R710 Datt (1999b)
+# Datt3 D754/D704 Datt (1999b)
+# Datt4 R672/(R550 · R708) Datt (1998)
+# Datt5 R672/R550 Datt (1998)
+# Datt6 (R860)/(R550 · R708) Datt (1998)
+# Datt7 (R860 − R2218)/(R860 − R1928) Datt (1999a)
+# Datt8 (R860 − R1788)/(R860 − R1928) Datt (1999a)
+# DD (R749 − R720) − (R701 − R672) le Maire et al. (2004)
+# DDn 2 · (R710 − R660 − R760) le Maire et al. (2008)
+# DPI (D688 · D710)/D2
+# 697 Zarco-Tejada et al.
+# (2003)
+# DWSI1 R800/R1660 Apan et al. (2004)
+# DWSI2 R1660/R550 Apan et al. (2004)
+# DWSI3 R1660/R680 Apan et al. (2004)
+# DWSI4 R550/R680 Apan et al. (2004)
+# DWSI5 (R800 + R550)/(R1660 + R680) Apan et al. (2004)
+# EGFN (max(D650:750) − max(D500:550))/ Penuelas et al.
+# (max(D650:750) + max(D500:550)) (1994)
+# 120 vegindex
+# EGFR max(D650:750)/ max(D500:550) Penuelas et al. (1994)
+# EVI 2.5 · ((R800 − R670)/ Huete et al. (1997)
+# (R800 − (6 · R670) − (7.5 · R475) + 1))
+# GDVI (Rn
+# 800 − Rn
+# 680)/(Rn
+# 800 + Rn
+# 680)** Wu (2014)
+# GI R554/R677 Smith et al. (1995)
+# Gitelson 1/R700 Gitelson et al. (1999)
+# Gitelson2 (R750 − R800/R695 − R740) − 1 Gitelson et al. (2003)
+# GMI1 R750/R550 Gitelson et al. (2003)
+# GMI2 R750/R700 Gitelson et al. (2003)
+# Green NDVI (R800 − R550)/(R800 + R550) Gitelson et al. (1996)
+# LWVI_1 (R1094 − R983)/(R1094 + R983) Galvao et al. (2005)
+# LWVI_2 (R1094 − R1205)/(R1094 + R1205) Galvao et al. (2005)
+# Maccioni (R780 − R710)/(R780 − R680) Maccioni et al. (2001)
+# MCARI ((R700 − R670) − 0.2 · (R700 − R550))· Daughtry et al. (2000)
+# (R700/R670)
+# MCARI/OSAVI Daughtry et al. (2000)
+# MCARI2 ((R750 − R705) − 0.2 · (R750 − R550))· Wu et al. (2008)
+# (R750/R705)
+# MCARI2/OSAVI2 Wu et al. (2008)
+# mND705 (R750 − R705)/(R750 + R705 − 2 · R445) Sims and Gamon (2002)
+# mNDVI (R800 − R680)/(R800 + R680 − 2 · R445) Sims and Gamon (2002)
+# MPRI (R515 − R530)/(R515 + R530) Hernandez-Clemente et al.
+# (2011)
+# mREIP Red-edge inflection point using Gaussain fit Miller et al. (1990)
+# MSAVI 0.5 · (2 · R800 + 1− Qi et al. (1994)
+# ((2 · R800 + 1)2 − 8 · (R800 − R670))0.5
+# )
+# MSI R1600/R817 Hunt and Rock (1989)
+# mSR (R800 − R445)/(R680 − R445) Sims and Gamon (2002)
+# mSR2 (R750/R705) − 1/(R750/R705 + 1)0.5 Chen (1996)
+# mSR705 (R750 − R445)/(R705 − R445) Sims and Gamon (2002)
+# MTCI (R754 − R709)/(R709 − R681) Dash and Curran (2004)
+# MTVI 1.2 · (1.2 · (R800 − R550)− Haboudane et al.
+# 2.5 · (R670 − R550)) (2004)
+# NDLI (log(1/R1754) − log(1/R1680))/ Serrano et al. (2002)
+# (log(1/R1754) + log(1/R1680))
+# NDNI (log(1/R1510) − log(1/R1680))/ Serrano et al. (2002)
+# (log(1/R1510) + log(1/R1680))
+# NDVI (R800 − R680)/(R800 + R680) Tucker (1979)
+# NDVI2 (R750 − R705)/(R750 + R705) Gitelson and Merzlyak
+# (1994)
+# NDVI3 (R682 − R553)/(R682 + R553) Gandia et al. (2004)
+# NDWI (R860 − R1240)/(R860 + R1240) Gao (1996)
+# NPCI (R680 − R430)/(R680 + R430) Penuelas et al. (1994)
+# OSAVI (1 + 0.16) · (R800 − R670)/ Rondeaux et al.
+# (R800 + R670 + 0.16) (1996)
+# OSAVI2 (1 + 0.16) · (R750 − R705)/ Wu et al. (2008)
+# (R750 + R705 + 0.16)
+# PARS R746/R513 Chappelle et al. (1992)
+# vegindex 121
+# PRI (R531 − R570)/(R531 + R570) Gamon et al. (1992)
+# PRI_norm PRI · (−1)/(RDVI · R700/R670) Zarco-Tejada et al.
+# (2013)
+# PRI*CI2 PRI · CI2 Garrity et al. (2011)
+# PSRI (R678 − R500/R750 Merzlyak et al. (1999)
+# PSSR R800/R635 Blackburn (1998)
+# PSND (R800 − R470)/(R800 − R470) Blackburn (1998)
+# PWI R900/R970 Penuelas et al. (1997)
+# RDVI (R800 − R670)/
+# √
+# R800 + R670 Roujean and Breon (1995)
+# REP_LE Red-edge position through linear extrapolation. Cho and Skidmore (2006)
+# REP_Li Rre = (R670 + R780)/2 Guyot and Baret (1988)
+# 700 + 40 · ((Rre − R700)/(R740 − R700))
+# SAVI (1 + L) · (R800 − R670)/(R800 + R670 + L) Huete (1988)
+# SIPI (R800 − R445)/(R800 − R680) Penuelas et al. (1995),
+# Penuelas et al. (1995a)
+# SPVI 0.4 · 3.7 · (R800 − R670) − 1.2· Vincini et al. (2006)
+# ((R530 − R670)
+# 2
+# )
+# 0.5
+# SR R800/R680 Jordan (1969)
+# SR1 R750/R700 Gitelson and Merzlyak
+# (1997)
+# SR2 R752/R690 Gitelson and Merzlyak
+# (1997)
+# SR3 R750/R550 Gitelson and Merzlyak
+# (1997)
+# SR4 R700/R670 McMurtrey et al. (1994)
+# SR5 R675/R700 Chappelle et al. (1992)
+# SR6 R750/R710 Zarco-Tejada and Miller
+# (1999)
+# SR7 R440/R690 Lichtenthaler et al. (1996)
+# SR8 R515/R550 Hernandez-Clemente et al.
+# (2012)
+# SRPI R430/R680 Penuelas et al. (1995)
+# SRWI R850/R1240 Zarco-Tejada et al.
+# (2003)
+# Sum_Dr1 P795
+# i=626 D1i Elvidge and Chen (1995)
+# Sum_Dr2 P780
+# i=680 D1i Filella and Penuelas
+# (1994)
+# SWIR FI R2
+# 2133/(R2225 · R3
+# 2209 Levin et al. (2007)
+# SWIR LI 3.87 · (R2210 − R2090)− Lobell et al. (2001)
+# 27.51 · (R2280 − R2090) − 0.2
+# SWIR SI −41.59 · (R2210 − R2090)+ Lobell et al. (2001)
+# 1.24 · (R2280 − R2090) + 0.64
+# SWIR VI 37.72 · (R2210 − R2090)+ Lobell et al. (2001)
+# 26.27 · (R2280 − R2090) + 0.57
+# TCARI 3 · ((R700 − R670) − 0.2 · (R700 − R550)· Haboudane et al. (2002)
+# (R700/R670))
+# TCARI/OSAVI TCARI/OSAVI Haboudane et al. (2002)
+# TCARI2 3 · ((R750 − R705) − 0.2 · (R750 − R550)· Wu et al. (2008)
+# 122 vegindex
+# (R750/R705))
+# TCARI2/OSAVI2 TCARI2/OSAVI2 Wu et al. (2008)
+# TGI −0.5(190(R670 − R550) − 120(R670 − R480)) Hunt et al. (2013)
+# TVI 0.5 · (120 · (R750 − R550)− Broge and Leblanc
+# 200 · (R670 − R550)) (2000)
+# Vogelmann R740/R720 Vogelmann et al. (1993)
+# Vogelmann2 (R734 − R747)/(R715 + R726) Vogelmann et al. (1993)
+# Vogelmann3 D715/D705 Vogelmann et al. (1993)
+# Vogelmann4 (R734 − R747)/(R715 + R720) Vogelmann et al. (1993)

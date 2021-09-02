@@ -111,4 +111,15 @@ def proc_view(proc_array, min_value, max_value):
     
     
     ######################################################################################
-    
+
+# def class_mask_view(class_mask_array):
+#     #get discrete colormap
+#     cmap = plt.get_cmap('RdBu', np.max(class_mask_array)-np.min(class_mask_array)+1)
+#     # set limits .5 outside true range
+#     mat = plt.matshow(class_mask_array,cmap=cmap,vmin = np.min(class_mask_array)-.5, vmax = np.max(class_mask_array)+.5)
+#     #tell the colorbar to tick at integers
+#     cax = plt.colorbar(mat, ticks=np.arange(np.min(class_mask_array),np.max(class_mask_array)+1))
+#
+# # plot cluster centers
+# for i in range(c.shape[0]):
+#      plt.plot(c[i])

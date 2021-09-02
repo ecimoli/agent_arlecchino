@@ -12,10 +12,14 @@ from matplotlib import pyplot
 from mpl_toolkits.mplot3d import Axes3D
 import random
 
-#%% spectral diversity (relative)
+#%% ##########################################################################
+
+# spectral optical diversity (relative)
 
 
-#%% 3D convex hull volume
+
+#%% ##########################################################################
+# 3D convex hull volume
 
 img=np.dstack((THREEBAND_CHL_proc,THREEBAND_CAR_proc,THREEBAND_ANT_proc))
 unfold_stack = img.reshape(-1,3)
@@ -26,14 +30,14 @@ ax = Axes3D(fig)
 ax.scatter(unfold_stack[:,0], unfold_stack[:,1], unfold_stack[:,2])
 pyplot.show()
 
+# 3D convex hull volume based on PCA values
 
+#%% ##########################################################################
 
 # Dissimilary matrix to measure association between spectral dversity original proxies of diversity
 # We assessed the association between species spectral, functional and phylogenetic distance using spectral,
 # functional and phylogenetic dissimilarity matrices. The spectral dissimilarity matrix
 # was based on Manhattan distances among species' mean spectra acquired at the leaf level.
-
-
 
 
 # Diversity metrics 
