@@ -6,18 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Processing.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/mask_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/mask_generator.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dependencies_installs.py" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies_installs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/classification_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/classification_stats.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/regression_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/regression_stats.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/spectral_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_functions.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_indices.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/utilities.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/visualization.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -150,7 +142,7 @@
       <workItem from="1631416107244" duration="34746000" />
       <workItem from="1631670175989" duration="6573000" />
       <workItem from="1631744678480" duration="9137000" />
-      <workItem from="1632091077638" duration="8901000" />
+      <workItem from="1632091077638" duration="16499000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -159,7 +151,14 @@
       <option name="project" value="LOCAL" />
       <updated>1629436878812</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="std upload">
+      <created>1632100563668</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1632100563668</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

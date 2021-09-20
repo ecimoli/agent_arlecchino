@@ -5,7 +5,7 @@ import subprocess
 
 # import the module that will do the data managements
 
-def calculate_kde(rescale_option="normalise", cutoff_percentile=(0.5, 99.5), kernel_size=9, bandwidth=0.05,
+def calculate_kde(rescale_option="normalise", cutoff_percentile=(0.5, 99.5), kernel_size=3, bandwidth=0.05,
                   prob_thresh=2, voxel_size=10, in_dir=None):
     """
     This function acts as a wrapper around the main processing workflow. It parses the key input variables to a subprocess

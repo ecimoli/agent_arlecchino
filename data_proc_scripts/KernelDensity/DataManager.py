@@ -33,7 +33,7 @@ def gather_input_files(folder):
     :param folder: String. Input directory containing the files.
     :return: Array. Stacked n dimensional array, where n is the number of files input.
     """
-    input_files = [f for f in os.listdir(folder) if f.endswith('.tiff')]
+    input_files = [f for f in os.listdir(folder) if f.endswith('.TIFF')]
     #open and stack all the input files
     data_array = sanity_check_rasters(input_files)
     return data_array
