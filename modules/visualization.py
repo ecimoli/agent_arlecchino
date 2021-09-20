@@ -14,6 +14,8 @@ import spectral as spy
 from spectral import imshow, view_cube
 import georaster
 from math import gcd
+import plotly.express as px
+import napari
 
 #%% visualization
 
@@ -94,6 +96,7 @@ def stats_view(spectral_array,bands):
     ax3.grid(linestyle='--')
 
     ######################################################################################
+# TODO improve index visualization figure, add title, maybe improve range
 
 def proc_view(proc_array, min_value, max_value): 
     
@@ -105,14 +108,15 @@ def proc_view(proc_array, min_value, max_value):
     
     fig, ax = plt.subplots(figsize=(2*div[1], 2*div[0]))
     proc_img_fig = ax.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest', vmin=min_value, vmax=max_value)
+    ax.set_title('{0} index'.format(proc_array))
     color_bar = fig.colorbar(proc_img_fig, extend = 'both')
     color_bar.minorticks_on()
 
-    
-    
     ######################################################################################
+# TODO finish masking figure for vis module
 
 # def class_mask_view(class_mask_array):
+
 #     #get discrete colormap
 #     cmap = plt.get_cmap('RdBu', np.max(class_mask_array)-np.min(class_mask_array)+1)
 #     # set limits .5 outside true range
@@ -123,3 +127,11 @@ def proc_view(proc_array, min_value, max_value):
 # # plot cluster centers
 # for i in range(c.shape[0]):
 #      plt.plot(c[i])
+
+    ######################################################################################
+
+# TODO improve napari view function with options tailored for hyperspectral and multispectral data
+
+# def napari_viewer(spectral_array, bands):
+#
+#     viewer = napari.view_image(img_array, order = (1,0,2))

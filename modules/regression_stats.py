@@ -5,7 +5,15 @@ Created on Wed Oct 14 14:30:23 2020
 @author: ecimoli
 """
 
+import pandas as pd
 
+from statsmodels.formula.api import ols
+#%%
+
+def
+# C(origin) categoraical data cla
+    model = ols('kCal ~ Fat', food)
+    model = model.fit()
 #%% ##########################################################################
 
 # pearson correlation surface

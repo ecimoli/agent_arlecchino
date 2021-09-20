@@ -14,7 +14,8 @@ Created on Tue Oct  6 12:17:11 2020
 pip install PyOpenGL
 pip install wxpython
 pip install opencv-python
-pip install spectral
+pip install spectralt
+
 pip install pysptools
 pip install python-time
 pip install georaster
@@ -22,6 +23,7 @@ pip install gdal
 pip install pyproj
 pip install rasterio
 pip install matplotlib
+pip install napari
 
 # Important installs for x-array approach 
 pip install xarray

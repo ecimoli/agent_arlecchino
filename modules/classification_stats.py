@@ -20,11 +20,11 @@ import scipy.io
 #%%
 # K-means clustering
 
-def Kmeans(spectral_array,class_n,iter_n):
+def Kmeans(spectral_array, class_n, iter_n):
 
     (class_array, center_clusters) = spy.kmeans(spectral_array, class_n, iter_n)
 
-     return class_array, center_clusters
+    return class_array, center_clusters
    
 
 #%% ##########################################################################

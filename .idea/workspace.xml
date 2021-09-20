@@ -5,30 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/data_proc_scripts/mask_generator.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/crop_proc_index_stack.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/apply_indices_img.py" beforeDir="false" afterPath="$PROJECT_DIR$/multiproc_threading_scripts/apply_indices_img.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Processing.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/mask_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/mask_generator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dependencies_installs.py" beforeDir="false" afterPath="$PROJECT_DIR$/dependencies_installs.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/classification_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/classification_stats.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/diversity_metrics.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/diversity_metrics.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/regression_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/regression_stats.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/spectral_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_functions.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/utilities.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/visualization.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_specific_scripts/sea_ice_tests_script_.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/sea_ice_tests_script_.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka_2.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Chunka_Specim_FX.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka_Specim_FX.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Extract_Flea_locations.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Extract_Flea_locations.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Novatel_Extract_Marks.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Novatel_Extract_Marks.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/Rad_Emp_correction.pyw" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Rad_Emp_correction.pyw" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/conversion.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/conversion.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/do_rad_and_savgol_v3.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/do_rad_and_savgol_v3.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/extract_heading.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/extract_heading.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/lever_arm.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/lever_arm.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/read_nav.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/read_nav_coortrans.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav_coortrans.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rad_geo_proc_scripts/read_nav_offset.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav_offset.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -66,12 +55,14 @@
     <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
+    <property name="com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File" value="Python" />
     <property name="last_opened_file_path" value="$PROJECT_DIR$" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.selected.package.eslint" value="(autodetect)" />
     <property name="node.js.selected.package.tslint" value="(autodetect)" />
-    <property name="settings.editor.selected.configurable" value="PyScientificConfigurable" />
+    <property name="run.code.analysis.last.selected.profile" value="aDefault" />
+    <property name="settings.editor.selected.configurable" value="reference.settings.ide.settings.notifications" />
   </component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
@@ -149,6 +140,17 @@
       <workItem from="1630293149918" duration="3363000" />
       <workItem from="1630311876035" duration="1663000" />
       <workItem from="1630449119840" duration="19322000" />
+      <workItem from="1630879913853" duration="7974000" />
+      <workItem from="1630892512520" duration="8883000" />
+      <workItem from="1630904689785" duration="677000" />
+      <workItem from="1630905387919" duration="1376000" />
+      <workItem from="1630907107313" duration="30770000" />
+      <workItem from="1631244926151" duration="145000" />
+      <workItem from="1631245325203" duration="8694000" />
+      <workItem from="1631416107244" duration="34746000" />
+      <workItem from="1631670175989" duration="6573000" />
+      <workItem from="1631744678480" duration="9137000" />
+      <workItem from="1632091077638" duration="8901000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
