@@ -18,6 +18,8 @@ import spectral_functions as specf
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
 
+# TODO add a wrapper function to avoid code repetition
+
 def f_NDI(spectral_array, bands, w1, w2):
     # Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
     # The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
@@ -286,7 +288,6 @@ def f_TO(spectral_array, bands, w1, w2, w3, w4):
     # calculate number of pixels to process
     rows = unfold_spec.shape[0]
     TO = np.zeros(rows, dtype=float)
-    TO[:] = -1
 
     # calculate index across the row
     for r in range(rows):

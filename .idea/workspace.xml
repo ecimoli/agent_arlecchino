@@ -6,10 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/visualization.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -142,7 +141,8 @@
       <workItem from="1631416107244" duration="34746000" />
       <workItem from="1631670175989" duration="6573000" />
       <workItem from="1631744678480" duration="9137000" />
-      <workItem from="1632091077638" duration="16499000" />
+      <workItem from="1632091077638" duration="18088000" />
+      <workItem from="1632182904378" duration="5800000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -158,7 +158,14 @@
       <option name="project" value="LOCAL" />
       <updated>1632100563668</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="std upload">
+      <created>1632182054463</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1632182054463</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

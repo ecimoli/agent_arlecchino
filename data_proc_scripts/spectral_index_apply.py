@@ -11,6 +11,8 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 # IMPORT STATEMENTS
 
 # import standard library modules
+import math
+
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib
@@ -38,9 +40,9 @@ import spatial_functions as spatf
 # define working folders and files
 
 # define folder and file of  hyperspectral image
-data_folder_in = Path(r"D:\Tumba\hyperspec\subset_tumba")
-img_file = data_folder_in / "subset_tumba_F1.bsq"  #
-file_hdr = data_folder_in / "subset_tumba_F1.hdr"  #
+data_folder_in = Path(r"D:\Swansea\FX10\test_subsets_Swansea")
+img_file = data_folder_in / "Swansea_test_subset.bsq"  #
+file_hdr = data_folder_in / "Swansea_test_subset.hdr"  #
 
 # define mask folder
 mask_folder_in = Path(r"D:\Swansea\FX17\subsets")
@@ -48,7 +50,7 @@ mask_file = data_folder_in / "study_site_morning_INT_REFL.bsq"  #
 mask_hdr = data_folder_in / "study_site_morning_INT_REFL.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"D:\Tumba\hyperspec\subset_tumba\FD_outputs")
+data_folder_out = Path(r"D:\Swansea\FX10\test_subsets_Swansea\traits_tiff")
 file_out = data_folder_out / "traits_indices.bsq"
 hdr_out = data_folder_out / "traits_indices.hdr"
 
@@ -97,7 +99,6 @@ PRI_norm = True
 # IOW2 = True
 
 # %% import data
-
 if hyperspectral:
     # import image and geodata from ENVI format
     img_array, alpha, GeoTransform, geodata, Projection, envi_data, hdr_data, img_bands, driver = imp_exp.read_array(
@@ -123,7 +124,7 @@ img_array = np.where(NDVI_mask_multi, img_array, 0)
 # %% apply mask / clear outliers / convert nans / negative noi
 img_array = img_array + 0.05
 img_array[img_array > 1] = 1
-img_array[img_array < 0] = 0.00001
+img_array[img_array <= 0] = math.nan
 
 # %% crop array dimensions
 img_array, img_bands = specf.f_spectra_crop(img_array, img_bands, 400, 850)
