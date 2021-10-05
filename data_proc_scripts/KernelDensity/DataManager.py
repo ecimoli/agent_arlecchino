@@ -6,6 +6,7 @@ from sklearn.impute import KNNImputer
 import multiprocessing as mp
 import rasterio as rio
 
+
 def prepare_datasets(input_folder, rescale_method, cutoff, kernel_dim):
     """
     Main function used to execute the steps of the processing chain
@@ -20,13 +21,15 @@ def prepare_datasets(input_folder, rescale_method, cutoff, kernel_dim):
     input_array, profile = gather_input_files(input_folder)
 
     rescaled = rescale_datasets(rescale_method, cutoff, input_array)
-    kernel = generate_strides(rescaled, kernel_dim) #breaks down the file into an array where the 9x9 kernel is saved as a dimension on each pixel
-    chunked_arrays = split_arrays(kernel) #chunk the array for splitting into processes on each CPU core
+    kernel = generate_strides(rescaled,
+                              kernel_dim)  # breaks down the file into an array where the 9x9 kernel is saved as a dimension on each pixel
+    chunked_arrays = split_arrays(kernel)  # chunk the array for splitting into processes on each CPU core
     return [chunked_arrays, profile]
+
 
 def gather_input_files(folder):
     """
-    Finds all files in the given folder that have a 'tif' extension.
+    Finds all files in the given folder that have a 'TIFF' extension.
     Checks all the files for consistency, and returns a stacked numpy array
     of all of the files.
 
@@ -34,11 +37,12 @@ def gather_input_files(folder):
     :return: Array. Stacked n dimensional array, where n is the number of files input.
     """
     input_files = [f for f in os.listdir(folder) if f.endswith('.TIFF')]
-    #open and stack all the input files
+    # open and stack all the input files
     data_array = sanity_check_rasters(input_files)
     return data_array
 
-def sanity_check_rasters(input_files):
+
+def sanity_check_rasters(input_files, base_projection=None):
     """
     Designed to sanity check most common errors when joining rasters. Will check against the
     metadata of the first file it finds (they all need to be the same anyway).
@@ -65,13 +69,14 @@ def sanity_check_rasters(input_files):
             if input_mtd.nodata != base_mtd.nodata:
                 print("No data value of band {!} does not equal no data value of band 1".format(str(index)))
                 sys.exit(1)
-        #open the file to a numpy array
+        # open the file to a numpy array
         opened_file = rio.open(file).read(1, masked=True)
         file_list.append(opened_file)
-    #stack all of the masked arrays
+    # stack all of the masked arrays
     stack = np.ma.dstack(file_list)
     stack_mask = np.ma.filled(stack.astype(float), np.nan)
     return [stack_mask, base_mtd.profile]
+
 
 def rescale_datasets(method, percentiles, input_array):
     """
@@ -82,24 +87,24 @@ def rescale_datasets(method, percentiles, input_array):
     :param input_array: Array. Dataset to rescale
     :return: Array. Rescaled and filled array.
     """
-    #flatten out the array
+    # flatten out the array
     reshaped_array = input_array.reshape(-1, input_array.shape[-1])
     if method == "normalise":
-        print ("Normalising file")
-        #if we set the percentiles argument to none we can use the same function twice
+        print("Normalising file")
+        # if we set the percentiles argument to none we can use the same function twice
         normalised_array = np.apply_along_axis(normalise_array, 0, reshaped_array, None)
         normalised_array = np.clip(normalised_array, 0., 1.)
     elif method == 'cutoff':
-        print ("Normalising file to cutoff values")
+        print("Normalising file to cutoff values")
         normalised_array = np.apply_along_axis(normalise_array, 0, reshaped_array, percentiles)
         normalised_array = np.clip(normalised_array, 0., 1.)
     elif method == "rescale":
-        print ("Robust rescaling file")
+        print("Robust rescaling file")
         normalised_array = np.apply_along_axis(robust_rescale_array, 0, reshaped_array)
     elif method == "standardise":
-        print ("Standardising file")
+        print("Standardising file")
         normalised_array = np.apply_along_axis(standardise_array, 0, reshaped_array)
-    #fill the nan values to give a continuous variable
+    # fill the nan values to give a continuous variable
     filled_array = fill_nan(normalised_array)
     original_dims = filled_array.reshape(input_array.shape)
     return original_dims
@@ -117,9 +122,10 @@ def normalise_array(array, percentiles):
         lower, upper = np.nanpercentile(array, percentiles)
     else:
         lower = np.nanmin(array)
-        upper= np.nanmax(array)
-    normalised = (array - lower)/(upper-lower)
+        upper = np.nanmax(array)
+    normalised = (array - lower) / (upper - lower)
     return normalised
+
 
 def robust_rescale_array(array):
     """
@@ -129,9 +135,10 @@ def robust_rescale_array(array):
     :return: Array. Rescaled dataset as an array of floating points.
     """
     median = np.nanmedian(array)
-    q25, q75 = np.nanpercentile(array, (25,75))
-    scaled_array = (array - median)/(q75-q25)
+    q25, q75 = np.nanpercentile(array, (25, 75))
+    scaled_array = (array - median) / (q75 - q25)
     return scaled_array
+
 
 def standardise_array(array):
     """
@@ -140,8 +147,9 @@ def standardise_array(array):
     :param array: Array. Input array given as a 2D slice of a 3D array
     :return: Array. Standardised array.
     """
-    standardised = (array - np.nanmean(array))/(np.nanstd(array))
+    standardised = (array - np.nanmean(array)) / (np.nanstd(array))
     return standardised
+
 
 def fill_nan(in_array):
     """
@@ -154,6 +162,7 @@ def fill_nan(in_array):
     filled = imputer.fit_transform(in_array)
     return filled
 
+
 def generate_strides(filled_array, kernel_dim):
     """
     Function used to extract an nxn kernel for each pixel in an array, and project the pixels to a higher dimensional level.
@@ -164,22 +173,24 @@ def generate_strides(filled_array, kernel_dim):
     :param kernel_dim: Integer. Size of the kernel to extract. The total number of neighbouring pixels will be equal to kernel_dim x kernel_dim
     :return: Array. Reshaped array where the x dimension is the number of input files, y dimension is the pixels of a kernel, and z dimension is a single pixel in the array
     """
-    #this needs work but meh
+    # this needs work but meh
     kernel_list = []
     # TODO Get rid of this loop - format to a 5d array where arr[-1] is the number of input variables
     for x in list(range(filled_array.shape[-1])):
         reshaped_array = filled_array[:, :, x]
-        vector_shape = (reshaped_array.shape[0] - kernel_dim + 1, reshaped_array.shape[1] - kernel_dim + 1, kernel_dim, kernel_dim)
-        #strides represents the number of bits that need to be skipped to get to the next item
+        vector_shape = (
+            reshaped_array.shape[0] - kernel_dim + 1, reshaped_array.shape[1] - kernel_dim + 1, kernel_dim, kernel_dim)
+        # strides represents the number of bits that need to be skipped to get to the next item
         strides = 2 * reshaped_array.strides
         patched_array = stride_tricks.as_strided(reshaped_array, shape=vector_shape, strides=strides)
         # flatten the dimension containing the kernel
         kernel_3D = patched_array.reshape(patched_array.shape[0], patched_array.shape[1], -1)
-        flattened_kernel = kernel_3D.reshape(-1,  kernel_3D.shape[-1]).T
+        flattened_kernel = kernel_3D.reshape(-1, kernel_3D.shape[-1]).T
         kernel_list.append(flattened_kernel)
     # join the variables into a 3d array where x = variables, y= kernel, and z= individual pixels to compute values for
     kernel = np.stack(kernel_list)
     return kernel
+
 
 def split_arrays(array):
     """
@@ -189,9 +200,10 @@ def split_arrays(array):
     :param Array. Strided array to break into chunks.
     :return: List. List containing chunks of array in order.
     """
-    num_cores = mp.cpu_count() #find the number of cores available
+    num_cores = mp.cpu_count()  # find the number of cores available
     split_array = np.array_split(array, num_cores, axis=-1)
     return split_array
+
 
 def pad_extent(array, kernel_size):
     """
@@ -205,6 +217,7 @@ def pad_extent(array, kernel_size):
     padded_array = np.pad(array, ((pad, pad), (pad, pad)), "constant", constant_values=0)
     return padded_array
 
+
 def write_files_out(array, profile, kernel_size, name):
     """
     Saves file, basically what it says on the tin
@@ -216,8 +229,7 @@ def write_files_out(array, profile, kernel_size, name):
     :return: None.
     """
     stacked = np.hstack(array)
-    reshaped = stacked.reshape(profile['height'] - kernel_size+1, profile['width'] - kernel_size+1)
+    reshaped = stacked.reshape(profile['height'] - kernel_size + 1, profile['width'] - kernel_size + 1)
     padded = pad_extent(reshaped, kernel_size)
     with rio.open(name, 'w', **profile) as dst:
         dst.write(padded.astype(rio.float32), 1)
-

@@ -115,16 +115,15 @@ else:
     # create or import bands vector for GeoTif
     multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
+# %% apply mask / clear outliers / convert nans / negative noi
+img_array = img_array + 0.05
+img_array[img_array <= 0] = 0.01
+
 # %% vegetation mask
 NDVI_proc = spi.f_NDVI(spectral_array=img_array, bands=img_bands, w1=550, w2=800)  # 490:570  800:550  750:705
 NDVI_mask = (NDVI_proc >= 0.5) & (NDVI_proc <= 1)
 _, NDVI_mask_multi = np.broadcast_arrays(img_array, NDVI_mask[..., None])
 img_array = np.where(NDVI_mask_multi, img_array, 0)
-
-# %% apply mask / clear outliers / convert nans / negative noi
-img_array = img_array + 0.05
-img_array[img_array > 1] = 1
-img_array[img_array <= 0] = math.nan
 
 # %% crop array dimensions
 img_array, img_bands = specf.f_spectra_crop(img_array, img_bands, 400, 850)

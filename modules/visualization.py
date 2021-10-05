@@ -4,18 +4,18 @@ Created on Tue Oct 20 12:31:09 2020
 
 @author: ecimoli
 """
+import sys
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib
-import sys
-import pylab
-import spectral.io.envi as envi
 import spectral as spy
-from spectral import imshow, view_cube
-import georaster
-from math import gcd
-import plotly.express as px
 import napari
+import rasterio as rio
+from rasterio.plot import show, show_hist
+import numpy as np
+import os
+
+# %% import HSS modules
+from modules.data_manager import normalise_array
 
 
 # %% visualization
@@ -31,8 +31,10 @@ def img_view(spectral_array, bands, w1, w2=None, w3=None):
         bandAi = bands.index(bandA)
         bandBi = bands.index(bandB)
         bandCi = bands.index(bandC)
+        spectral_array.bands = bands
         view = spy.imshow(spectral_array, (
-        bandAi, bandBi, bandCi))  # I need to modify spy.imshow so it shows the wavelengths when plotting the spectra
+            bandAi, bandBi,
+            bandCi))  # I need to modify spy.imshow so it shows the wavelengths when plotting the spectra
         plt.tight_layout()
         return view
 
@@ -97,12 +99,45 @@ def stats_view(spectral_array, bands):
 
     ax3.grid(linestyle='--')
 
-    ######################################################################################
+
+def trait_rgb(stack):
+    # Initialize subplots
+
+    fig, (ax1, ax2, ax3) = plt.subplots(ncols=3, nrows=1, figsize=(10, 4), sharey=True)
+
+    # Plot Red, Green and Blue (rgb)
+    show((stack[:, :, 0]), cmap='Reds', ax=ax1)
+    show((stack[:, :, 1]), cmap='Greens', ax=ax2)
+    show((stack[:, :, 2]), cmap='Blues', ax=ax3)
+
+    # Add titles
+    ax1.set_title("Red")
+    ax2.set_title("Green")
+    ax3.set_title("Blue")
 
 
-# TODO improve index visualization figure, add title, maybe improve range
+def trait_composite(stack, R, G, B):
+    fig, ax1 = plt.subplots(ncols=1, nrows=1, figsize=(10, 4), sharey=True)
+    ax1.set_title("Composite")
 
-def proc_view(proc_array, min_value, max_value):
+    # red = stack.read(0)
+    # green = stack.read(1)
+    # blue = stack.read(2)
+
+    nrg = np.dstack((stack[:, :, R], stack[:, :, G], stack[:, :, B]))
+    # Let's see how our color composite looks like
+    view = plt.imshow(nrg)
+    return view
+
+
+def trait_hist(stack):
+    # plot histogram
+    view = show_hist(stack, bins=50, lw=0.0, stacked=False, alpha=0.3,
+                     histtype='stepfilled', title="Histogram")
+    return view
+
+
+def proc_view(proc_array):  # TODO improve index visualization figure, add title, maybe improve range
     # plots processed single band image with a colormap
 
     pixels_y = proc_array.shape[0]
@@ -110,8 +145,7 @@ def proc_view(proc_array, min_value, max_value):
     div = round(pixels_y / pixels_x).as_integer_ratio()
 
     fig, ax = plt.subplots(figsize=(2 * div[1], 2 * div[0]))
-    proc_img_fig = ax.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest', vmin=min_value,
-                             vmax=max_value)
+    proc_img_fig = ax.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest')
     ax.set_title(f'index processed')
     color_bar = fig.colorbar(proc_img_fig, extend='both')
     color_bar.minorticks_on()

@@ -27,10 +27,10 @@ import numpy.ma as ma
 # %% import HSS modules
 
 # select folder to import particular modules
-sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
+sys.path.append(r'/modules')
 
 import spectral_indices as spi
-import imp_exp
+import import_export
 import visualization as vis
 import spectral_functions as specf
 import spatial_functions as spatf
@@ -56,20 +56,22 @@ RGB = False
 
 if hyperspectral:
     # import image and geodata from ENVI format
-    img_array, alpha, GeoTransform, geodata, Projection, envi_data, hdr_data, img_bands, driver = imp_exp.read_array(
+    img_array, alpha, GeoTransform, geodata, Projection, envi_data, hdr_data, img_bands, driver = import_export.read_array(
         str(img_file), str(file_hdr))
 elif RGB:
     # import image and geodata from GeoTif format
-    img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(str(img_file))
+    img_array, alpha, GeoTransform, Projection, driver = import_export.read_array(str(img_file))
     # create or import bands vector for GeoTif
     multi_bands = [455, 530, 600]  # define bands of standard RGB image.
 else:
     # import image and geodata from GeoTif format
-    img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(str(img_file))
+    img_array, alpha, GeoTransform, Projection, driver = import_export.read_array(str(img_file))
     # create or import bands vector for GeoTif
     multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
 # %%
+
+# TODO create function form
 # NDVI vegetation mask
 
 NDVI_proc = spi.f_NDVI(spectral_array=img_array, bands=img_bands, w1=550, w2=800)  # 490:570  800:550  750:705
@@ -88,6 +90,7 @@ vis.img_view(xm, img_bands, 450, 550, 700)
 vis.stats_view(xm, img_bands)
 
 # %%
+# TODO shadow mask algorithm's
 # Shadows mask
 
 # %% Classification mask

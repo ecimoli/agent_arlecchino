@@ -21,7 +21,7 @@ import random
 #%% ##########################################################################
 # 3D convex hull volume
 
-img=np.dstack((THREEBAND_CHL_proc,THREEBAND_CAR_proc,THREEBAND_ANT_proc))
+img = np.dstack((THREEBAND_CHL_proc,THREEBAND_CAR_proc,THREEBAND_ANT_proc))
 unfold_stack = img.reshape(-1,3)
 
 fig = pyplot.figure()

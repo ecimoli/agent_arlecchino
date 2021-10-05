@@ -21,9 +21,11 @@ import spectral_functions as specf
 # TODO add a wrapper function to avoid code repetition
 
 def f_NDI(spectral_array, bands, w1, w2):
+    """
     # Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
     # The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
     # Higher NDVI values indicate more green vegetation. Valid results fall between -1 and +1.
+    """
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -64,10 +66,11 @@ def f_NDI(spectral_array, bands, w1, w2):
 # %% ##########################################################################
 
 def f_NDVI(spectral_array, bands, w1, w2):
+    """
     # Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
     # The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
     # Higher NDVI values indicate more green vegetation. Valid results fall between -1 and +1.
-
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -106,12 +109,15 @@ def f_NDVI(spectral_array, bands, w1, w2):
 
 # %% ##########################################################################
 def f_GIT_THREE_BAND(spectral_array, bands, w1a, w1b, w2a, w2b, w3a, w3b):
-    #  from Gitelson et al 2006
-    #  Multiplying the difference ( Rl1^-1 – Rl2^-1) by Rl3, we have the model that may isolate absorption of the pigment of interest
-    #  To find the optimal spectral bands l1, l2, and l3 in the
-    #  model, we used a stepwise technique based on linear
-    #  regression of the model vs. content of the pigment of
-    #  interest.
+    """
+      from Gitelson et al 2006
+      Multiplying the difference (Rl1^-1 – Rl2^-1) by Rl3,
+      we have the model that may isolate absorption of the pigment of interest
+      To find the optimal spectral bands l1, l2, and l3 in the
+      model, we used a stepwise technique based on linear
+      regression of the model vs. content of the pigment of
+      interest.
+    """
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -163,11 +169,12 @@ def f_GIT_THREE_BAND(spectral_array, bands, w1a, w1b, w2a, w2b, w3a, w3b):
 
 # %% ##########################################################################
 def f_MTVI2(spectral_array, bands, w1, w2, w3):
-    # MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical
-    # characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013).
-    # This index is similar to MCARI but is considered a better predictor of green leaf area index (LAI).
-    # It incorporates a soil adjustment factor while preserving sensitivity to LAI and resistance to chlorophyll influence.
-
+    """
+    MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical
+    characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013).
+    This index is similar to MCARI but is considered a better predictor of green leaf area index (LAI).
+    It incorporates a soil adjustment factor while preserving sensitivity to LAI and resistance to chlorophyll influence.
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -214,14 +221,14 @@ def f_MTVI2(spectral_array, bands, w1, w2, w3):
 # %% ##########################################################################
 
 def f_MSAVI2(spectral_array, bands, w1, w2):
-    # The modified soil-adjusted vegetation index (MSAVI) and its later revision, MSAVI2,
-    # are soil adjusted vegetation indices that seek to address some of the limitation of NDVI when applied to areas
-    # with a high degree of exposed soil surface. The problem with the original soil-adjusted vegetation index (SAVI)
-    # is that it required specifying the soil-brightness correction factor (L) through trial-and-error based on the amount
-    # of vegetation in the study area. Not only did this lead to the majority of people just using the default L value of 0.5,
-    # but it also created a circular logic problem of needing to know what the vegetation amount/cover was before you could apply
-    # SAVI which was supposed to give you information on how much vegetation there was. Qi et al. (1994a) developed the MSAVI, and
+    """The modified soil-adjusted vegetation index (MSAVI) is a vegetation index, which is used to lift limits
+    on applying NDVI to the areas with a high composition of bare soil.
+    MSAVI is used in the areas where indices like NDVI or NDRE provide invalid data, mostly due to a small amount of
+    vegetation, or due to a lack of chlorophyll therein.
+    Thus, the index is used to minimize the soil background influence and to increase the dynamic range of
+    vegetation signal. Qi et al. (1994a) developed the MSAVI, and
     # later the MSAVI2 (Qi et al. 1994b) to more reliably and simply calculate a soil brightness correction factor.
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -314,9 +321,12 @@ def f_TO(spectral_array, bands, w1, w2, w3, w4):
 
 # %% ##########################################################################
 def f_ANMB(spectral_array, bands, wrange1, wrange2):
-    # % This is script computing the ANMB optical index from reflectance
-    # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    # % waveMBD = wavelength of the Maximal Bend Depth [nm]
+    """
+    This is script computing the ANMB optical index from reflectance
+    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    waveMBD = wavelength of the Maximal Bend Depth [nm]
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -376,9 +386,11 @@ def f_AUC(spectral_array, bands, wrange1, wrange2):
 # %% ##########################################################################
 
 def f_LAUC(spectral_array, bands, wrange1, wrange2):
-    # % This is script computing the ANMB optical index from reflectance
-    # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    # % waveMBD = wavelength of the Maximal Bend Depth [nm]
+    """
+    This is script computing the ANMB optical index from reflectance
+    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    waveMBD = wavelength of the Maximal Bend Depth [nm]
+    """
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -499,16 +511,19 @@ def f_triPRI(spectral_array, bands, w1, w2, w3):
 
 
 def f_PRI(spectral_array, bands, w1, w2):
-    # The Photochemical Reflectance Index (PRI; Gamon et al. (1992)),
-    # calculated using green wavebands between 500 nm and 600 nm, has
-    # been empirically linked across species, spatial and temporal scales to a
-    # number of ecophysiological variables such as NPQ and light use efficiency
-    # From gamon 1992
-    #           To minimize the effects on the "xanthophyll
-    # signal" of overlapping spectral features due to
-    # sun angle variation, we derived a physiological
-    # reflectance index (PRI) from R531 and reflectance
-    # at a reference wavelength. where R531 is reflectance at 531 nm
+    """
+    The Photochemical Reflectance Index (PRI; Gamon et al. (1992)),
+    calculated using green wavebands between 500 nm and 600 nm, has
+    been empirically linked across species, spatial and temporal scales to a
+    number of ecophysiological variables such as NPQ and light use efficiency
+    From gamon 1992
+              To minimize the effects on the "xanthophyll
+    signal" of overlapping spectral features due to
+    sun angle variation, we derived a physiological
+    reflectance index (PRI) from R531 and reflectance
+    at a reference wavelength. where R531 is reflectance at 531 nm
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -549,9 +564,12 @@ def f_PRI(spectral_array, bands, w1, w2):
 # %% ##########################################################################
 
 def f_PSRI(spectral_array, bands, w1, w2, w3):
-    # Plant Senescence Reflectance Index PSRI (q678  r498)/r748 Merzlyak et al. (1999) It is based on the chlorophyll/carotenoid ratio which
-    # undergoes major changes as a consequence of differential breakdown rates of these pigments during early senescence,
-    # offering advantages over the NDVI (Sanger, 1971; Fischer and Feller, 1994; Merzlyak et al., 1999).
+    """
+    Plant Senescence Reflectance Index PSRI (q678  r498)/r748 Merzlyak et al. (1999) It is based on the chlorophyll/carotenoid ratio which
+    undergoes major changes as a consequence of differential breakdown rates of these pigments during early senescence,
+    offering advantages over the NDVI (Sanger, 1971; Fischer and Feller, 1994; Merzlyak et al., 1999).
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -595,10 +613,14 @@ def f_PSRI(spectral_array, bands, w1, w2, w3):
 
 
 def f_CCI(spectral_array, bands, w1, w2):
-    # Chlorophyll Carotenoid Index CCI (r531  r645)/(r531 + r645) Gamon et al. (2016)
-    # correspondence between seasonally changing foliar
-    # pigment levels, expressed as chlorophyll/carotenoid ratios, and evergreen photosynthetic activity,
-    # leading to a “chlorophyll/carotenoid index” (CCI) that tracks evergreen photosynthesis at multiple spatial scales.
+
+    """
+    Chlorophyll Carotenoid Index CCI (r531  r645)/(r531 + r645) Gamon et al. (2016)
+    correspondence between seasonally changing foliar
+    pigment levels, expressed as chlorophyll/carotenoid ratios, and evergreen photosynthetic activity,
+    leading to a “chlorophyll/carotenoid index” (CCI) that tracks evergreen photosynthesis at multiple spatial scales.
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -639,8 +661,24 @@ def f_CCI(spectral_array, bands, w1, w2):
 # %% ##########################################################################
 
 def f_CRI(spectral_array, bands, w1, w2):
-    # Carotenoid Reflectance Index 1 CRI1 (1/r508)  (1/r548) Gitelson et al. (2002)
-    # Carotenoid Reflectance Index 2 CRI2 (1/r508)  (1/r698) Gitelson et al. (2002)
+    """
+    Includes:
+    Carotenoid Reflectance Index 1 CRI1 (1/r508)  (1/r548) Gitelson et al. (2002)
+    Carotenoid Reflectance Index 2 CRI2 (1/r508)  (1/r698) Gitelson et al. (2002)
+Carotenoids function in light absorption processes in plants, as well as in protecting plants from the harmful effects
+of too much light. Weakening vegetation contains higher concentrations of carotenoids, so this index is one measure of
+stressed vegetation. Higher CRI1 values mean greater carotenoid concentration relative to chlorophyll.
+The value of this index ranges from 0 to more than 15. The common range for green vegetation is 1 to 12.
+This index uses reflectance measurements in the visible spectrum to take advantage of the absorption signatures of
+stress-related pigments
+
+This index is a modification to CRI1 that provides better results in areas of high carotenoid concentration.
+Higher CRI2 values mean greater carotenoid concentration relative to chlorophyll.
+The value of this index ranges from 0 to more than 15. The common range for green vegetation is 1 to 11.
+This index uses reflectance measurements in the visible spectrum to take advantage of the absorption signatures of
+stress-related pigments. Reflectance data should be scaled from 0 to 1.
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -681,11 +719,20 @@ def f_CRI(spectral_array, bands, w1, w2):
 
 
 def f_ARI1(spectral_array, bands, w1, w2=None):
-    # optimal formulation depending on concentration of Anthocyanins
+
+    """
+    Anthocyanins are water-soluble pigments abundant in newly forming leaves and those undergoing senescence.
+    Weakening vegetation contains higher concentrations of anthocyanins, so this index is one measure of stressed
+    vegetation. Increases in ARI1 indicate canopy changes in foliage via new growth or death. This index uses
+    reflectance measurements in the visible spectrum to take advantage of the absorption signatures of stress-related
+    pigments.
+        # optimal formulation depending on concentration of Anthocyanins
     # For Anth from 0.3 to 100 nmol/cm2, we suggest using ARI in the form of either
     # Anthocyanin Reflectance Index 1 ARI1 (1/r550)  (1/r700) Gitelson et al. (2001)
     # Else for anth For Anth > 25 nmol/cm2, when ARI > 0.1
     # Anthocyanin Reflectance Index 1 ARI1  (R550)-1
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -743,9 +790,14 @@ def f_ARI1(spectral_array, bands, w1, w2=None):
 
 
 def f_ARI2(spectral_array, bands, w1, w2, w3):
-    # optimal formulation depending on concentration of Anthocyanins. Slightly different from ARI1
-    # For Anth from 0.3 to 100 nmol/cm2
-    # Anthocyanin Reflectance Index 2 ARI2 r800 * [(1/r550)  (1/r700)] Gitelson et al. (2001)
+    """
+    This index is a modification to the ARI1 that detects higher concentrations of anthocyanins in vegetation.
+    optimal formulation depending on concentration of Anthocyanins. Slightly different from ARI1
+    For Anth from 0.3 to 100 nmol/cm2
+    Anthocyanin Reflectance Index 2 ARI2 r800 * [(1/r550)  (1/r700)] Gitelson et al. (2001)
+    It uses reflectance measurements in the visible spectrum to take advantage of the absorption signatures of
+    stress-related pigments.
+    """
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -788,18 +840,18 @@ def f_ARI2(spectral_array, bands, w1, w2, w3):
 
 
 def f_TVI(spectral_array, bands, w1, w2, w3):
+    """
     # Triangular Vegetation Index
 
-    # same as triPRI if specific bands are used
-
-    # The general idea behind this index is to describe the radiative energy absorbed by the pigments as a function of the
-    # relative difference between red and NIR reflectance in conjunction with the magnitude of reflectance
-    # in the green region, where the light absorption by chlorophylls is relatively insignificant (Hall & Rao, 1987).
-    # The index is calculated as the area of the triangle defined by the green peak, the chlorophyll absorption minimum, and
-    # the NIR shoulder in spectral space. It is based on the fact that both chlorophyll absorption causing a decrease of red reflectance
-    # and leaf tissue abundance causing increased NIR reflectance will increase the total area of the triangle. The TVI index is thus defined
-    # as the area spanned by the triangle ABC with the coordinates given in spectral space (Eq. (14)):
-
+    same as triPRI if specific bands are used The general idea behind this index is to describe the radiative energy
+    absorbed by the pigments as a function of the
+    relative difference between red and NIR reflectance in conjunction with the magnitude of reflectance
+    in the green region, where the light absorption by chlorophylls is relatively insignificant (Hall & Rao, 1987).
+    The index is calculated as the area of the triangle defined by the green peak, the chlorophyll absorption minimum, and
+    the NIR shoulder in spectral space. It is based on the fact that both chlorophyll absorption causing a decrease of red reflectance
+    and leaf tissue abundance causing increased NIR reflectance will increase the total area of the triangle. The TVI index is thus defined
+    as the area spanned by the triangle ABC with the coordinates given in spectral space (Eq. (14)):
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -843,10 +895,11 @@ def f_TVI(spectral_array, bands, w1, w2, w3):
 
 
 def f_TTVI(spectral_array, bands, w1, w2, w3):
-    # Transformed Triangular Vegetation Index
-    # new index for LAI retrieval-transformed triangular vegetation index (TTVI),
-    # which replaces NIR and red bands of triangular vegetation index (TVI) into NIR and red-edge bands.
-
+    """
+    Transformed Triangular Vegetation Index
+    new index for LAI retrieval-transformed triangular vegetation index (TTVI),
+    which replaces NIR and red bands of triangular vegetation index (TVI) into NIR and red-edge bands.
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -890,10 +943,10 @@ def f_TTVI(spectral_array, bands, w1, w2, w3):
 
 
 def f_PSSR(spectral_array, bands, w1, w2):
-    # Pigment Specific Simple Ratio
-    # PSSR PSSRc=R800/R500 Blackburn (1998)
-    # Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
-
+    """
+    Pigment Specific Simple Ratio PSSR PSSRc=R800/R500 Blackburn (1998)
+    Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -933,13 +986,15 @@ def f_PSSR(spectral_array, bands, w1, w2):
 # %% ##########################################################################
 
 def f_SIPI(spectral_array, bands, w1, w2, w3):
-    # Structure Insensitive Pigment Index (SIPI)
-    # This index is a reflectance measurement designed to maximize the sensitivity of the index to the ratio of
-    # bulk carotenoids (for example, alpha-carotene and beta-carotene) to chlorophyll while decreasing sensitivity
-    # to variation in canopy structure (for example, leaf area index). Increases in SIPI are thought to indicate increased
-    # canopy stress (carotenoid pigment). Applications include vegetation health monitoring, plant physiological stress
-    # detection, and crop production and yield analysis.  Penuelas, J., F. Baret, and I. Filella. "Semi-Empirical Indices to Assess Carotenoids/Chlorophyll-a Ratio from Leaf Spectral Reflectance. " Photosynthetica 31 (1995): 221-230.
-
+    """
+    Structure Insensitive Pigment Index (SIPI)
+    This index is a reflectance measurement designed to maximize the sensitivity of the index to the ratio of
+    bulk carotenoids (for example, alpha-carotene and beta-carotene) to chlorophyll while decreasing sensitivity
+    to variation in canopy structure (for example, leaf area index). Increases in SIPI are thought to indicate increased
+    canopy stress (carotenoid pigment). Applications include vegetation health monitoring, plant physiological stress
+    detection, and crop production and yield analysis.  Penuelas, J., F. Baret, and I. Filella.
+    Semi-Empirical Indices to Assess Carotenoids/Chlorophyll-a Ratio from Leaf Spectral Reflectance. " Photosynthetica 31 (1995): 221-230.
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -983,16 +1038,17 @@ def f_SIPI(spectral_array, bands, w1, w2, w3):
 
 
 def f_RGRI(spectral_array, bands, w1, w2):
-    # Red Green Ratio Index (RGRI)
-    # 699 and 599 (divide red by green basically)
-    # This index is a reflectance measurement that indicates the relative expression of leaf redness caused by anthocyanin to
-    # that of chlorophyll. The Red Green Ratio has been used to estimate the course of foliage development in canopies.
-    # It is an indicator of leaf production and stress, and it may also indicate flowering in some canopies.
-    # The value of this index ranges from 0.1 to more than 8. The common range for green vegetation is 0.7 to 3.
-    # Applications include plant growth cycle (phenology) studies, canopy stress detection, and crop yield prediction.
-    # Results are reported as the mean of all bands in the red range divided by the mean of all bands in the green range.
-    # Gamon, J., and J. Surfus. "Assessing Leaf Pigment Content and Activity With a Reflectometer." New Phytologist 143 (1999): 105-117.
-
+    """
+    Red Green Ratio Index (RGRI)
+    699 and 599 (divide red by green basically)
+    This index is a reflectance measurement that indicates the relative expression of leaf redness caused by anthocyanin to
+    that of chlorophyll. The Red Green Ratio has been used to estimate the course of foliage development in canopies.
+    It is an indicator of leaf production and stress, and it may also indicate flowering in some canopies.
+    The value of this index ranges from 0.1 to more than 8. The common range for green vegetation is 0.7 to 3.
+    Applications include plant growth cycle (phenology) studies, canopy stress detection, and crop yield prediction.
+    Results are reported as the mean of all bands in the red range divided by the mean of all bands in the green range.
+    Gamon, J., and J. Surfus. "Assessing Leaf Pigment Content and Activity With a Reflectometer." New Phytologist 143 (1999): 105-117.
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -1028,10 +1084,10 @@ def f_RGRI(spectral_array, bands, w1, w2):
     else:
         return RGRI
 
-
 # %% ##########################################################################
 
 def f_PRI_norm(spectral_array, bands, w1, w2, w3, w4, w5):
+    """
     # The study proposes a newformulation, a normalized PRI (PRI_norm),in which the standard PRI index is
     # normalized by an index that is sensitive to canopy structure (Renormalized Difference Vegetation Index, RDVI)
     # and by a red edge index that is sensitive to chlorophyll content (R700/R670).
@@ -1041,12 +1097,10 @@ def f_PRI_norm(spectral_array, bands, w1, w2, w3, w4, w5):
     # been empirically linked across species, spatial and temporal scales to a
     # number of ecophysiological variables such as NPQ and light use efficiency
     # From gamon 1992
-    #           To minimize the effects on the "xanthophyll
-    # signal" of overlapping spectral features due to
-    # sun angle variation, we derived a physiological
-    # reflectance index (PRI) from R531 and reflectance
-    # at a reference wavelength. where R531 is reflectance at 531 nm
-
+    #           To minimize the effects on the "xanthophyll signal" of overlapping spectral features due to sun angle
+    variation, we derived a physiological
+    reflectance index (PRI) from R531 and reflectance at a reference wavelength. where R531 is reflectance at 531 nm
+    """
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -1093,7 +1147,9 @@ def f_PRI_norm(spectral_array, bands, w1, w2, w3, w4, w5):
 # %% ##########################################################################
 
 def f_LWVI_2(spectral_array, bands, w1, w2):
-    # LWVI_2: (R1094 − R1205)/(R1094 + R1205)
+    """
+    LWVI_2: (R1094 − R1205)/(R1094 + R1205)
+    """
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -1133,9 +1189,12 @@ def f_LWVI_2(spectral_array, bands, w1, w2):
 
 # %% ##########################################################################
 def f_AUC1200(spectral_array, bands, wrange1, wrange2):
-    #    Area Under the Curve (AUC): is a continuum removal technique
-    #    applied to a spectral region to enhance the specific absorption features
-    #    of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
+    """
+     Area Under the Curve (AUC): is a continuum removal technique
+     applied to a spectral region to enhance the specific absorption features
+     of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -1161,9 +1220,12 @@ def f_AUC1200(spectral_array, bands, wrange1, wrange2):
 # # %% ##########################################################################
 
 def f_AUC1450(spectral_array, bands, wrange1, wrange2):
-    #    Area Under the Curve (AUC): is a continuum removal technique
-    #    applied to a spectral region to enhance the specific absorption features
-    #    of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
+    """
+    Area Under the Curve (AUC): is a continuum removal technique
+    applied to a spectral region to enhance the specific absorption features
+    of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
+    """
+
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -1188,9 +1250,12 @@ def f_AUC1450(spectral_array, bands, wrange1, wrange2):
 
 # # %% ##########################################################################
 def f_ANMB1200(spectral_array, bands, wrange1, wrange2):
-    # % This is script computing the ANMB optical index from reflectance
-    # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    # % waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1250: between 1120nm and 1268nm for water content
+
+    """
+    This is script computing the ANMB optical index from reflectance
+    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1250: between 1120nm and 1268nm for water content
+    """
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -1221,9 +1286,14 @@ def f_ANMB1200(spectral_array, bands, wrange1, wrange2):
 
 # # %% ##########################################################################
 def f_ANMB1450(spectral_array, bands, wrange1, wrange2):
-    # % This is script computing the ANMB optical index from reflectance
-    # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    # % waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1450: F1450_area / F1450_depth between 1305, 1648 for water content
+
+    """
+    This is script computing the ANMB optical index from reflectance
+    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1450: F1450_area / F1450_depth between 1305, 1648 for water content
+    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1450: F1450_area / F1450_depth between 1305, 1648 for water content
+    """
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -1295,6 +1365,10 @@ def f_IOW2(spectral_array, bands, w1, w2):
 # # %% ##########################################################################
 # F1450_depth Based on continuum points at 1305nm and 1648nm
 # # %% ##########################################################################
+
+#Enhanced vegetation index
+
+# kNDVI # TODO try to implement kernel estimators in indices
 
 # Boochs D703 Boochs et al. (1990)
 # Boochs2 D720 Boochs et al. (1990)
