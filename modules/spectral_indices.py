@@ -1473,10 +1473,6 @@ def f_IOW2(spectral_array, bands, w1, w2):
 # OSAVI2 (1 + 0.16) · (R750 − R705)/ Wu et al. (2008)
 # (R750 + R705 + 0.16)
 # PARS R746/R513 Chappelle et al. (1992)
-# vegindex 121
-# PRI (R531 − R570)/(R531 + R570) Gamon et al. (1992)
-# PRI_norm PRI · (−1)/(RDVI · R700/R670) Zarco-Tejada et al.
-# (2013)
 # PRI*CI2 PRI · CI2 Garrity et al. (2011)
 # PSRI (R678 − R500/R750 Merzlyak et al. (1999)
 # PSSR R800/R635 Blackburn (1998)

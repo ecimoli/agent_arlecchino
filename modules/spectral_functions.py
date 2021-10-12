@@ -57,7 +57,7 @@ def rad_irrad_ratio(spectral_array, bands, cosine_irrad):
     else:
         return norm_spec
 
-    # Reflectance coversion vector(s)
+    # Reflectance conversion vector(s)
 
 
 # %% ##########################################################################
@@ -85,7 +85,6 @@ def refl_heavy(spectral_array, bands, cosine_irrad):
     norm_spec = np.reshape(norm_spec, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1]), len(bands)))
 
     return norm_spec
-
 
 # %% ##########################################################################
 
