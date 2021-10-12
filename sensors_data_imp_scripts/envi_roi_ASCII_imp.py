@@ -77,24 +77,23 @@ for filename in all_files:
          
 #%% format and output dataframes 
  
-     wave = mean_df[0] # define wavelength vector
-     spectra_mean = pd.concat(spectra_mean, axis=1)
-     spectra_mean = spectra_mean[3]
-     
-    # add wavelength (nm) as index
-     spectra_mean = pd.concat([wave, spectra_mean], axis=1, ignore_index=True)
-     spectra_mean = spectra_mean.set_index(0)
-     spectra_mean.index.name = 'Wavelength (nm)'
-     
-    # add headers
-     meta_df.columns = file_n
-     spectra_mean.columns = file_n
+wave = mean_df[0] # define wavelength vector
+spectra_mean = pd.concat(spectra_mean, axis=1)
+spectra_mean = spectra_mean[3]
+
+# add wavelength (nm) as index
+spectra_mean = pd.concat([wave, spectra_mean], axis=1, ignore_index=True)
+spectra_mean = spectra_mean.set_index(0)
+spectra_mean.index.name = 'Wavelength (nm)'
+
+# add headers
+meta_df.columns = file_n
+spectra_mean.columns = file_n
+
+# merge metadata with spectra for extra dataframe if needed
+full_df = [meta_df, spectra_mean]
+full_df = pd.concat(full_df)
     
-    # merge metadata with spectra for extra dataframe if needed
-    
-     full_df = [meta_df, spectra_mean]
-     full_df = pd.concat(full_df)
-    
-    # output dataframes
-     full_df.to_csv(outfile_csv)
-     spectra_mean.to_csv(spectra_mean_outfile_csv)
+# output dataframes
+full_df.to_csv(outfile_csv)
+spectra_mean.to_csv(spectra_mean_outfile_csv)

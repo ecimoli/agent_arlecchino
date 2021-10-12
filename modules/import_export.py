@@ -189,7 +189,7 @@ def array2envi(img_array, hdr_out, dtype, ext, interleave):
 # %% ##########################################################################
 
 def array2geoenvi(img_array, GeoTransform, Projection, file_out, driver):
-    # TO ADD WAVELENGTHS INTO HDR FILE
+    # TODO ADD WAVELENGTHS INTO HDR FILE
 
     bands = img_array.shape[2]
     OutImage = driver.Create(file_out,

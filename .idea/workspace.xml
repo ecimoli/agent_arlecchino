@@ -5,21 +5,32 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/modules/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/modules/data_manager.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/modules/functional_diversity.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/modules/import_export.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/data_proc_scripts/dask_indices.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/simple_refl_correction.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/modules_xr/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/mask_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/mask_generator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/image_exploration_template.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/image_exploration_template.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_convolution.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_convolution.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/diversity_metrics.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/diversity_metrics.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/imp_exp.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/data_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/diversity_metrics.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/functional_diversity.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/import_export.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/import_export.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/mask_generator.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/mask_generator.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spatial_functions.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spectral_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_functions.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spectral_indices.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/utilities.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/visualization.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/multiproc_threading_scripts/apply_indices_img.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/multiproc_threading_scripts/multi_core_processing.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/multiproc_threading_scripts/worker_functions.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sensors_data_imp_scripts/envi_roi_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/sensors_data_imp_scripts/envi_roi_ASCII_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/xarray_project/xr_envi_import.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/xr_envi_import.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/xarray_project/xr_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/xr_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/xarray_project/xr_processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/xr_processing.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,7 +72,7 @@
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
     <property name="com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File" value="Python" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$" />
+    <property name="last_opened_file_path" value="$USER_HOME$/Downloads/Flox for Emiliano.ipynb" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.selected.package.eslint" value="(autodetect)" />
@@ -70,9 +81,13 @@
     <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PythonContentEntriesConfigurable" />
   </component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\gitlab\HSS\modules_xr" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\ecimoli\gitlab\HSS\modules" />
+      <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts\rad_geo_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
+      <recent name="C:\Users\ecimoli\gitlab\HSS\modules" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\multiproc_threading_scripts" />
     </key>
   </component>
@@ -171,7 +186,16 @@
       <workItem from="1633053944159" duration="6682000" />
       <workItem from="1633061748213" duration="509000" />
       <workItem from="1633062840237" duration="1817000" />
-      <workItem from="1633293499831" duration="2917000" />
+      <workItem from="1633293499831" duration="14367000" />
+      <workItem from="1633408771773" duration="10044000" />
+      <workItem from="1633495735213" duration="9424000" />
+      <workItem from="1633570146985" duration="696000" />
+      <workItem from="1633570982899" duration="17860000" />
+      <workItem from="1633651929602" duration="6962000" />
+      <workItem from="1633662490190" duration="23591000" />
+      <workItem from="1633836702039" duration="15523000" />
+      <workItem from="1633906789957" duration="226000" />
+      <workItem from="1633907304057" duration="16648000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -201,7 +225,14 @@
       <option name="project" value="LOCAL" />
       <updated>1632189079964</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="std upload">
+      <created>1633394524217</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1633394524217</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

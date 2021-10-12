@@ -30,7 +30,7 @@ import math
 
 # Reflectance coversion vector(s)
 
-def f_rad_irrad_ratio(spectral_array, bands, cosine_irrad):
+def rad_irrad_ratio(spectral_array, bands, cosine_irrad):
     # In remote sensing data, the reflectance factor (𝑅) of interest is usually the ratio between at
     # target radiance (𝐿at) and above-canopy irradiance (𝐸ac):
     # 𝑅 = 𝜋𝐿at/𝐸ac
@@ -61,7 +61,7 @@ def f_rad_irrad_ratio(spectral_array, bands, cosine_irrad):
 
 
 # %% ##########################################################################
-def f_refl_heavy(spectral_array, bands, cosine_irrad):
+def refl_heavy(spectral_array, bands, cosine_irrad):
     # In remote sensing data, the reflectance factor (𝑅) of interest is usually the ratio between at
     # target radiance (𝐿at) and above-canopy irradiance (𝐸ac):
     # 𝑅 = 𝜋𝐿at/𝐸ac
@@ -97,7 +97,7 @@ def f_refl_heavy(spectral_array, bands, cosine_irrad):
 
 # Transmittance conversion vector(s)
 
-def f_rad_ratio(spectral_array, bands, rad_array):
+def rad_ratio(spectral_array, bands, rad_array):
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -127,7 +127,7 @@ def f_rad_ratio(spectral_array, bands, rad_array):
 
 # %% ##########################################################################
 
-def f_spectra_crop(spectral_array, bands, wrange1, wrange2):
+def spectra_crop(spectral_array, bands, wrange1, wrange2):
     # y1 and y2 are the pixels along the y dimension of the image
     # x1 and x2 are the pixels along the y dimension of the image
     # w1 and w2 define the bands range you want to keep (crop the rest)
@@ -150,7 +150,7 @@ def f_spectra_crop(spectral_array, bands, wrange1, wrange2):
 
 # %% ##########################################################################
 
-def f_savgol(spectral_array, bands, win_len, polynumb):
+def savgol(spectral_array, bands, win_len, polynumb):
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -173,7 +173,7 @@ def f_savgol(spectral_array, bands, win_len, polynumb):
 
 # %% ##########################################################################
 
-def f_continuum_removal(spectral_array, bands):
+def continuum_removal(spectral_array, bands):
     # This function has a dependencies on pysptools which uses a special type of object that includes spectrums and bands as lists,
     # thus requires conversion into array.
 
@@ -206,7 +206,7 @@ def f_continuum_removal(spectral_array, bands):
 
 # spectral binning
 
-def f_spectral_bin(spectral_array, bands, bin_size):
+def spectral_bin(spectral_array, bands, bin_size):
     # This function has a dependencies on pysptools which uses a special type of object that includes spectrums and bands as lists,
     # thus requires conversion into array.
 

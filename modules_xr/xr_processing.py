@@ -21,14 +21,14 @@ hdr = read_header(test_file_hdr)
 
 hdr = _process_envi_fields(test_dict)
     
-cube = load_envi(test_file_hdr, test_file_raw, data_suffix = '.bsq')
+cube = load_envi_xr(test_file_hdr, test_file_raw, data_suffix = '.bsq')
 
 
 # select based on coordinates
-cube.sel(latitude=slice(39,40),longitute=slice(116,117),wavelength(400,700))
+cube.sel(latitude=slice(39,40), longitute=slice(116,117))
 
 # visiualization holoviews 
-cube =xarray.DataArray(...)
+
 hv.image(cube.sel(wavelength=800,method='nearest'))
 
 
@@ -39,6 +39,3 @@ hv.image(cube.sel(wavelength=800,method='nearest'))
     ds = hv.Dataset(cube,vdims=['Value'])
     ds.to(hv.Image,kdims=['x','y'],dynamic=True)
     
-    
-    
-cube = xr.open_dataarray(test_file_raw)

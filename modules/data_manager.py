@@ -106,8 +106,7 @@ def rescale_datasets(method, percentiles, input_array):
         print("Standardising file")
         normalised_array = np.apply_along_axis(standardise_array, 0, reshaped_array)
     # fill the nan values to give a continuous variable
-    filled_array = fill_nan(normalised_array)
-    original_dims = filled_array.reshape(input_array.shape)
+    original_dims = normalised_array.reshape(input_array.shape)
     return original_dims
 
 
@@ -172,17 +171,38 @@ def standardise_array(array):
     return standardised
 
 
-def fill_nan(in_array):
+def fill_nan(in_array, n_neigh=None, weights=None):
     """
     Interpolates over an array and fills any 'no data' values using a 3x3 nearest neighbour approach
 
     :param in_array: Array. Dataset containing data values to fill
     :return: Array. Filled dataset.
     """
+    if n_neigh and weights is None:
+        n_neigh = 3
+        weights = "uniform"
     imputer = KNNImputer(n_neighbors=3, weights="uniform")
     filled = imputer.fit_transform(in_array)
     return filled
 
+
+def fill_ndnan(ndarray, n_neigh=None, weights=None):
+    """
+    Interpolates over an array and fills any 'no data' values using a 3x3 nearest neighbour approach
+
+    :param in_array: Array. Dataset containing data values to fill
+    :return: Array. Filled dataset.
+    """
+    if n_neigh is None:
+        n_neigh = 3
+    if weights is None:
+        weights = "uniform"
+    stack_filled = np.empty([ndarray.shape[0], ndarray.shape[1], ndarray.shape[-1]])
+    for n in range(ndarray.shape[-1]):
+        imputer = KNNImputer(n_neighbors=n_neigh, weights=weights)
+        filled = imputer.fit_transform(ndarray[:, :, n])
+        stack_filled[:, :, n] = filled
+    return stack_filled
 
 def generate_strides(filled_array, kernel_dim):
     """
@@ -291,6 +311,7 @@ def raster_stack(*args):
 def gdal_vrt_stack(*args, out_file):
     """
     Stacks multiple GeoTIFF image into one stacked file with multiple bands readable by rasterio
+    Generates a files in the designated folder
     """
     file_list = []
     for arg in args:

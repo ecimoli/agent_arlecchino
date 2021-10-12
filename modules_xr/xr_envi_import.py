@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import xarray as xr
+import rioxarray as rioxr
 
 logger = logging.getLogger(__name__)
 
@@ -13,9 +14,11 @@ FIELDS = [
     'wavelength',
     'interleave',
     'data type'
-    ]
+]
 
-def read_header(fpath, process = True) -> dict:
+
+def read_header(fpath, process=True) -> dict:
+    '''subfunctions used to read header file information'''
     with open(fpath, 'r') as fp:
         lines = fp.readlines()
 
@@ -58,6 +61,7 @@ def read_header(fpath, process = True) -> dict:
 
 
 def _process_envi_fields(HDR: dict) -> dict:
+    '''subfunctions used to read header file information'''
     lines, samples, bands = [int(HDR[_]) for _ in (
         'lines',
         'samples',
@@ -67,18 +71,20 @@ def _process_envi_fields(HDR: dict) -> dict:
 
     if interleave == 'bil':
         shape = (lines, bands, samples)
-        dims = ('Y', 'W', 'X')
+        dims = ('y', 'wavelength', 'x')
 
     elif interleave == 'bip':
         shape = (lines, samples, bands)
-        dims = ('Y', 'X', 'W')
+        dims = ('y', 'x', 'wavelength')
 
     elif interleave == 'bsq':
-        shape = (bands, samples, lines)
-        dims = ('W', 'X', 'Y')
+        shape = (bands, lines, samples)
+        dims = ('wavelength', 'y', 'x')
 
     data_type = int(HDR['data type'])
-    if data_type == 8:
+    if data_type == 4:
+        dtype = 'float32'
+    elif data_type == 8:
         dtype = 'uint8'
     elif data_type > 8:
         dtype = 'uint16'
@@ -96,7 +102,8 @@ def _process_envi_fields(HDR: dict) -> dict:
     return HDR
 
 
-def load_envi(header_file, data_file = None, data_suffix = '.dat') -> xr.DataArray:
+def load_envi_xr(header_file, data_file=None, data_suffix=None) -> xr.DataArray:
+    '''Good for non-georeferenced images as geoinformation is lost'''
     logger.info(f'Loading ENVI from {header_file}')
     header = read_header(header_file, process=True)
 
@@ -114,6 +121,23 @@ def load_envi(header_file, data_file = None, data_suffix = '.dat') -> xr.DataArr
     cube_array = np.memmap(data_file, **_mmmap_params)
 
     cube = xr.DataArray(cube_array, dims=header['dims'],
-                        coords=dict(W=header['wavelength']))
+                        coords=dict(wavelength=header['wavelength']))
+
     logger.debug(f'Loaded cube: {cube}')
+    return cube
+
+
+def load_envi_rioxr(header_file, data_file=None, band=None, x=None, y=None) -> xr.DataArray:
+    """Loads an envi file using rasterio xarray, adds useful metadata to the xarrays
+    such as wavelengths"""
+
+    header = read_header(header_file, process=True)
+
+    cube = rioxr.open_rasterio(data_file, chunks={'band': band, 'x': x, 'y': y})
+
+    # renames coordinates
+    cube.coords['wavelength'] = ('band', header['wavelength'])
+    cube = cube.swap_dims({'band': 'wavelength'})
+    cube.rename({'x': 'longitude', 'y': 'latitude'})
+
     return cube

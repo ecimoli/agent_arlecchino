@@ -6,16 +6,14 @@ Created on Tue Oct 20 12:31:09 2020
 """
 import sys
 import numpy as np
-import matplotlib.pyplot as plt
 import spectral as spy
 import napari
 import rasterio as rio
 from rasterio.plot import show, show_hist
 import numpy as np
 import os
-
-# %% import HSS modules
-from modules.data_manager import normalise_array
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
 
 
 # %% visualization
@@ -101,6 +99,7 @@ def stats_view(spectral_array, bands):
 
 
 def trait_rgb(stack):
+    '''Plots the rgb components associated to a stack np array'''
     # Initialize subplots
 
     fig, (ax1, ax2, ax3) = plt.subplots(ncols=3, nrows=1, figsize=(10, 4), sharey=True)
@@ -116,7 +115,7 @@ def trait_rgb(stack):
     ax3.set_title("Blue")
 
 
-def trait_composite(stack, R, G, B):
+def trait_composite(stack, r, g, b):
     fig, ax1 = plt.subplots(ncols=1, nrows=1, figsize=(10, 4), sharey=True)
     ax1.set_title("Composite")
 
@@ -124,10 +123,31 @@ def trait_composite(stack, R, G, B):
     # green = stack.read(1)
     # blue = stack.read(2)
 
-    nrg = np.dstack((stack[:, :, R], stack[:, :, G], stack[:, :, B]))
+    nrg = np.dstack((stack[:, :, r], stack[:, :, g], stack[:, :, b]))
     # Let's see how our color composite looks like
     view = plt.imshow(nrg)
     return view
+
+
+def trait_scatter(stack, colormap=None):
+    if colormap is None:
+        colormap = None
+
+    fig = plt.figure()
+
+    x = stack[:, 0]
+    y = stack[:, 1]
+    z = stack[:, 2]
+
+    ax = fig.add_subplot(111, projection='3d')
+    pnt3d = ax.scatter(x, y, z, c=colormap)
+    ax.set_xlabel('trait_1', fontsize=15)
+    ax.set_ylabel('trait_2', fontsize=15)
+    ax.set_zlabel('trait_3', fontsize=15)
+    plt.show()
+    cbar = plt.colorbar(pnt3d)
+    cbar.set_label("Values (units)")
+    plt.show()
 
 
 def trait_hist(stack):
@@ -137,15 +157,15 @@ def trait_hist(stack):
     return view
 
 
-def proc_view(proc_array):  # TODO improve index visualization figure, add title, maybe improve range
+def index_view(index_array):  # TODO improve index visualization figure, add title, maybe improve range
     # plots processed single band image with a colormap
 
-    pixels_y = proc_array.shape[0]
-    pixels_x = proc_array.shape[1]
+    pixels_y = index_array.shape[0]
+    pixels_x = index_array.shape[1]
     div = round(pixels_y / pixels_x).as_integer_ratio()
 
     fig, ax = plt.subplots(figsize=(2 * div[1], 2 * div[0]))
-    proc_img_fig = ax.imshow(proc_array, origin="lower", cmap='viridis', interpolation='nearest')
+    proc_img_fig = ax.imshow(index_array, origin="lower", cmap='viridis', interpolation='nearest')
     ax.set_title(f'index processed')
     color_bar = fig.colorbar(proc_img_fig, extend='both')
     color_bar.minorticks_on()

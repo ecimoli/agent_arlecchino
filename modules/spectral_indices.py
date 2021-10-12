@@ -2,7 +2,13 @@
 """
 Created on Sat Jun 15 20:36:55 2019
 
-@author: d_turner & e_cimoli
+@author: e_cimoli
+
+#         # processes one line of HS image data
+#         # bands = vector of wavelengths [nm] entering of the input spectra
+#         # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
+#         # wl = wavelength to use for variable in index formula
+#         # w2 = wavelength to use for variable in index formula
 
 """
 __version__ = '0.1'
@@ -18,7 +24,7 @@ import spectral_functions as specf
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
 
-# TODO add a wrapper function to avoid code repetition
+# TODO add a wrapper function to avoid code repetition and add xarrays
 
 def f_NDI(spectral_array, bands, w1, w2):
     """
@@ -65,47 +71,47 @@ def f_NDI(spectral_array, bands, w1, w2):
 
 # %% ##########################################################################
 
-def f_NDVI(spectral_array, bands, w1, w2):
-    """
-    # Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
-    # The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
-    # Higher NDVI values indicate more green vegetation. Valid results fall between -1 and +1.
-    """
-    if spectral_array.ndim == 3:
-        # unfold data cube 3D to 2D
-        unfold_spec = spectral_array.reshape(-1, len(bands))
-    else:
-        unfold_spec = spectral_array
-    # processes one line of HS image data
-    # bands = vector of wavelengths [nm] entering of the input spectra
-    # spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
-    # wl = wavelength to use for variable in index formula
-    # w2 = wavelength to use for variable in index formula
+# def f_NDVI(spectral_array, w1, w2, bands=None):
+#     """
+#     Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
+#     The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
+#     Higher NDVI values indicate more green vegetation. Valid results fall between -1 and +1.
+#     """
+#     if isinstance(spectral_array, np):
+#             # unfold data cube 3D to 2D
+#             unfold_spec = spectral_array.reshape(-1, len(bands))
 
-    # find array index of selected target bands
-    temp = [abs(x - w1) for x in bands]
-    w1_index = temp.index(min(temp))
-    temp = [abs(x - w2) for x in bands]
-    w2_index = temp.index(min(temp))
+#     elif isinstance(spectral_array, DataArray):
 
-    # calculate number of pixels to process
-    rows = unfold_spec.shape[0]
-    NDVI = np.zeros(rows, dtype=float)
-    NDVI[:] = -1
 
-    # perform index computation formula for each row (pixel)
-    for r in range(rows):
-        w1 = unfold_spec[r, w1_index]
-        w2 = unfold_spec[r, w2_index]
-        if w1 != 0 and w2 != 0:
-            NDVI[r] = (w2 - w1) / (w2 + w1)
+#             unfold_spec = spectral_array
 
-    if spectral_array.ndim == 3:
-        NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return NDVI
-    else:
-        return NDVI
-
+#
+#         # find array index of selected target bands
+#         temp = [abs(x - w1) for x in bands]
+#         w1_index = temp.index(min(temp))
+#         temp = [abs(x - w2) for x in bands]
+#         w2_index = temp.index(min(temp))
+#
+#         # calculate number of pixels to process
+#         rows = unfold_spec.shape[0]
+#         NDVI = np.zeros(rows, dtype=float)
+#         NDVI[:] = -1
+#
+#         # perform index computation formula for each row (pixel)
+#         for r in range(rows):
+#             w1 = unfold_spec[r, w1_index]
+#             w2 = unfold_spec[r, w2_index]
+#             if w1 != 0 and w2 != 0:
+#                 NDVI[r] = (w2 - w1) / (w2 + w1)
+#
+#         if spectral_array.ndim == 3:
+#             NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+#             return NDVI
+#         else:
+#             return NDVI
+#     elif isinstance(spectral_array, DataArray):
+#         spectral_array.sel(band=)
 
 # %% ##########################################################################
 def f_GIT_THREE_BAND(spectral_array, bands, w1a, w1b, w2a, w2b, w3a, w3b):
@@ -523,8 +529,6 @@ def f_PRI(spectral_array, bands, w1, w2):
     reflectance index (PRI) from R531 and reflectance
     at a reference wavelength. where R531 is reflectance at 531 nm
     """
-
-
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -678,8 +682,6 @@ The value of this index ranges from 0 to more than 15. The common range for gree
 This index uses reflectance measurements in the visible spectrum to take advantage of the absorption signatures of
 stress-related pigments. Reflectance data should be scaled from 0 to 1.
     """
-
-
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))
@@ -1225,8 +1227,6 @@ def f_AUC1450(spectral_array, bands, wrange1, wrange2):
     applied to a spectral region to enhance the specific absorption features
     of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
     """
-
-
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
         unfold_spec = spectral_array.reshape(-1, len(bands))

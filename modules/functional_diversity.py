@@ -12,18 +12,16 @@ import time
 
 # select folder to import particular modules
 sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
-
+        
 import spectral_indices as spi
 import import_export
 import visualization as vis
 import spectral_functions as specf
-import spatial_functions as spatf
 import data_manager
 
 # %%
 start = time.time()
 np.set_printoptions(suppress=True)
-
 
 def calculate_kde(rescale_option="normalise", cutoff_percentile=(0.5, 99.5), kernel_size=3, bandwidth=0.05,
                   prob_thresh=2, voxel_size=10, in_dir=None):
@@ -153,6 +151,23 @@ def diversity_calculator(density, prob_threshold, voxel, kernel_dim):
     # final diversity metric
     diversity = mean_dist / (delta_diff + mean_dist)
     return diversity
+
+# TODO add dissimilarity matrix
+'''
+# Dissimilary matrix to measure association between spectral diversity original proxies of diversity
+# We assessed the association between species spectral, functional and phylogenetic distance using spectral,
+# functional and phylogenetic dissimilarity matrices. The spectral dissimilarity matrix
+# was based on Manhattan distances among species' mean spectra acquired at the leaf level.
+
+# Diversity metrics 
+# We calculated spectral, functional and phylogenetic diversity based on qD(TM)40, which uses a dissimilarity matrix and
+# a community matrix of species presence/absence or abundance weights as input
+# data. Defined as a quantity of distance, qD(TM) calculates the effective number of
+# spectrally, functionally or phylogenetically distinct units in a community (which
+# can be species, other phylogenetic or functional groups, individuals or image
+# pixels) based on the number of units, the regularity (evenness) and dispersion
+# of their distribution in mathematical space (see below).I shall make it
+'''
 
 
 if __name__ == '__main__':

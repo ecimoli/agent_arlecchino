@@ -11,8 +11,13 @@ import rasterio
 
 # %% ##########################################################################
 
-# Function to normalize the grid values
+def pixel_crop(spectral_array, y1=None, y2=None, x1=None, x2=None):
+    # y1 and y2 are the pixels along the y dimension of the image
+    # x1 and x2 are the pixels along the y dimension of the image
 
+    spectral_array = spectral_array[y1:y2, x1:x2, :]  # here select pixels to be kept
+
+    return spectral_array
 # %% ##########################################################################
 
 

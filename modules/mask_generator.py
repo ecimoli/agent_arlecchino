@@ -35,39 +35,7 @@ import visualization as vis
 import spectral_functions as specf
 import spatial_functions as spatf
 
-# %%
-# define folder and file of image for which masks will be generated
-data_folder_in = Path(r"D:\Tumba\hyperspec\subset_tumba")
-img_file = data_folder_in / "subset_tumba_F1.bsq"  #
-file_hdr = data_folder_in / "subset_tumba_F1.hdr"  #
 
-# define output folders
-data_folder_out = Path(r"D:\Tumba\hyperspec\subset_tumba\FD_outputs")
-file_out = data_folder_out / "traits_indices.bsq"
-hdr_out = data_folder_out / "traits_indices.hdr"
-
-# define multi- (TIF file) or hyperspectral (ENVI file)
-
-hyperspectral = True
-multispectral = False
-RGB = False
-
-# %%
-
-if hyperspectral:
-    # import image and geodata from ENVI format
-    img_array, alpha, GeoTransform, geodata, Projection, envi_data, hdr_data, img_bands, driver = import_export.read_array(
-        str(img_file), str(file_hdr))
-elif RGB:
-    # import image and geodata from GeoTif format
-    img_array, alpha, GeoTransform, Projection, driver = import_export.read_array(str(img_file))
-    # create or import bands vector for GeoTif
-    multi_bands = [455, 530, 600]  # define bands of standard RGB image.
-else:
-    # import image and geodata from GeoTif format
-    img_array, alpha, GeoTransform, Projection, driver = import_export.read_array(str(img_file))
-    # create or import bands vector for GeoTif
-    multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
 # %%
 
