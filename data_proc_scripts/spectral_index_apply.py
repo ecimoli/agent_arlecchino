@@ -102,7 +102,7 @@ elif multispectral:
 img_array = img_array + 0.05
 img_array[img_array <= 0] = 0.01
 
-# for xrray
+# for xarray
 rioxr_img.values[rioxr_img.values < 0] = np.nan
 
 # %% vegetation mask

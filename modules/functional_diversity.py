@@ -103,7 +103,7 @@ def calculate_fric(density, prob):
     return fric
 
 
-def calculate_fre(density, voxel_size):
+def calculate_frev(density, voxel_size):
     """
     Calculatues functional evenness
     :param density: Array. Calculated kernel density estimate for a pixel given as a log density
@@ -122,7 +122,7 @@ def calculate_fre(density, voxel_size):
     return summed
 
 
-def calculate_fdev(density, prob_threshold, voxel, kernel_dim):
+def calculate_fdiv(density, prob_threshold, voxel, kernel_dim):
     """
     Wrapper function for calculating the functional diversity.
 
@@ -168,7 +168,6 @@ def diversity_calculator(density, prob_threshold, voxel, kernel_dim):
 # pixels) based on the number of units, the regularity (evenness) and dispersion
 # of their distribution in mathematical space (see below).I shall make it
 '''
-
 
 if __name__ == '__main__':
     # set up an argument parser for the cmd line execution (sorry :()
