@@ -218,7 +218,7 @@ def generate_strides(filled_array, kernel_dim):
     kernel_list = []
     # TODO Get rid of this loop - format to a 5d array where arr[-1] is the number of input variables
     for x in list(range(filled_array.shape[-1])):
-        reshaped_array = filled_array[:, :, 1]
+        reshaped_array = filled_array[:, :, x]
         vector_shape = (
             reshaped_array.shape[0] - kernel_dim + 1, reshaped_array.shape[1] - kernel_dim + 1, kernel_dim, kernel_dim)
         # strides represents the number of bits that need to be skipped to get to the next item

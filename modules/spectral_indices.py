@@ -1366,6 +1366,10 @@ def f_IOW2(spectral_array, bands, w1, w2):
 # F1450_depth Based on continuum points at 1305nm and 1648nm
 # # %% ##########################################################################
 
+# NRI1: (1584-1567)/(1584+1567) : Might change this to extend distance between wavelengths. Potentially: (1595-1545)/(1595+1545)
+# NRI2: (1294-1243)/(1294+1243)
+
+
 #Enhanced vegetation index
 
 # kNDVI # TODO try to implement kernel estimators in indices

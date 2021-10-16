@@ -18,6 +18,8 @@ import time
 from pathlib import Path
 
 # import HSS modules
+import numpy as np
+
 from modules.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter
 from modules.data_manager import *
 from modules.import_export import read_array
@@ -62,15 +64,15 @@ norm_trait_array = normalise_ndarray(trait_array, (0.5, 99.5))
 trait_rgb(norm_trait_array)
 trait_composite(norm_trait_array, r=0, g=1, b=2)
 trait_scatter(norm_trait_array)
-trait_hist(norm_trait_array)
+trait_hist(norm_trait_array, 100)
 
 # %% Kernel density FD
 
 # define variables
 scaling_method = 'rescale'
 kernel_size = int(3)
-bandwidth = float(0.5)
-voxel_size = int(5)
+kernel_bandwidth = float(1)
+voxel_size = int(10)
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
 
@@ -80,9 +82,9 @@ list_files = [trait_1_file, trait_2_file, trait_4_file]  # creates a list of the
 
 rescaled_array = rescale_datasets(scaling_method, cutoff_percentile, trait_array)  # rescales the array
 
-kernels = generate_strides(rescaled_array, kernel_size)  # generate strides
+kernel = generate_strides(rescaled_array, kernel_size)  # generate strides
 
-chunk_array = split_arrays(kernels) # TODO substitute this with a dask array or dask scikt learn
+chunk_array = split_arrays(kernel)  # TODO substitute this with a dask array or dask scikt learn
 
 # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
 voxgrid = generate_voxel(voxel_size, trait_array[0].shape[-1])
@@ -100,10 +102,10 @@ functional_richness = pool.starmap(calculate_fric, [(x, prob_thresh) for x in lo
 write_files_out(functional_richness, profile, kernel_size,
                             os.path.join(in_dir, 'out', 'functional_richness.tif'))
 functional_evenness = pool.starmap(calculate_frev, [(x, voxel_size) for x in log_density])
-DataManager.write_files_out(functional_evenness, profile, kernel_size,
+write_files_out(functional_evenness, profile, kernel_size,
                             os.path.join(in_dir, 'out', 'functional_evenness.tif'))
 functional_diversity = pool.starmap(calculate_fdiv, [(x, prob_thresh, voxel, kernel_size) for x in log_density])
-DataManager.write_files_out(functional_diversity, profile, kernel_size,
+write_files_out(functional_diversity, profile, kernel_size,
                             os.path.join(in_dir, 'out', 'functional_diversity.tif'))
 print("Completed processing in %.3f seconds" % (time.time() - start))
 # close off multiprocessing pool

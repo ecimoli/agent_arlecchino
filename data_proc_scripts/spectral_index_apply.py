@@ -244,108 +244,108 @@ if 'CCI' in index_list:
 
 if 'ARI1' in index_list:
     # ARI1
-    ARI1_proc = spi.f_ARI1(img_array, img_bands, 550, 700)
-    vis.proc_view(ARI1_proc, -1, 1)
+    ARI1_proc = f_ARI1(img_array, img_bands, 550, 700)
+    proc_view(ARI1_proc, -1, 1)
     file_out = data_folder_out / "ARI1_proc.TIFF"  #
-    imp_exp.array2geotiff(ARI1_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(ARI1_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'ARI2' in index_list:
     # AR12
-    ARI2_proc = spi.f_ARI2(img_array, img_bands, 550, 700, 800)
-    vis.proc_view(ARI2_proc, -1, 1)
+    ARI2_proc = f_ARI2(img_array, img_bands, 550, 700, 800)
+    proc_view(ARI2_proc, -1, 1)
     file_out = data_folder_out / "ARI2_proc.TIFF"  #
-    imp_exp.array2geotiff(ARI2_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(ARI2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'TVI' in index_list:
     # TVI
-    TVI_proc = spi.f_TVI(img_array, img_bands, 650, 700, 675)
-    vis.proc_view(TVI_proc, -1, 1)
+    TVI_proc = f_TVI(img_array, img_bands, 650, 700, 675)
+    proc_view(TVI_proc, -1, 1)
     file_out = data_folder_out / "TVI_proc.TIFF"  #
-    imp_exp.array2geotiff(TVI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(TVI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'TTVI' in index_list:
     # TTVI
-    TTVI_proc = spi.f_TTVI(img_array, img_bands, 740, 783, 865)
-    vis.proc_view(TTVI_proc, -1, 1)
+    TTVI_proc = f_TTVI(img_array, img_bands, 740, 783, 865)
+    proc_view(TTVI_proc, -1, 1)
     file_out = data_folder_out / "TTVI_proc.TIFF"  #
-    imp_exp.array2geotiff(TTVI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(TTVI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'MTVI2' in index_list:
     # MTVI2 (or MCARI2)
-    MTVI2_proc = spi.f_MTVI2(img_array, img_bands, 550, 670, 800)
-    vis.proc_view(MTVI2_proc, -1, 1)
+    MTVI2_proc = f_MTVI2(img_array, img_bands, 550, 670, 800)
+    proc_view(MTVI2_proc, -1, 1)
     file_out = data_folder_out / "MTVI2_proc.TIFF"  #
-    imp_exp.array2geotiff(MTVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(MTVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'PSRI' in index_list:
     # PSRI
-    PSRI_proc = spi.f_PSRI(img_array, img_bands, 500, 678, 750)
-    vis.proc_view(PSRI_proc, -1, 1)
+    PSRI_proc = f_PSRI(img_array, img_bands, 500, 678, 750)
+    proc_view(PSRI_proc, -1, 1)
     file_out = data_folder_out / "PSRI_proc.TIFF"  #
-    imp_exp.array2geotiff(PSRI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(PSRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'SIPI' in index_list:
     # SIPI
-    SIPI_proc = spi.f_SIPI(img_array, img_bands, 445, 680, 800)
-    vis.proc_view(SIPI_proc, -1, 1)
+    SIPI_proc = f_SIPI(img_array, img_bands, 445, 680, 800)
+    proc_view(SIPI_proc, -1, 1)
     file_out = data_folder_out / "SIPI_proc.TIFF"  #
-    imp_exp.array2geotiff(SIPI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(SIPI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'RGRI' in index_list:
     # RGRI
-    RGRI_proc = spi.f_RGRI(img_array, img_bands, 699, 599)
-    vis.proc_view(RGRI_proc, -1, 1)
+    RGRI_proc = f_RGRI(img_array, img_bands, 699, 599)
+    proc_view(RGRI_proc, -1, 1)
     file_out = data_folder_out / "RGRI_proc.TIFF"  #
-    imp_exp.array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'PRI_norm' in index_list:
     # PRI_norm
-    PRI_norm_proc = spi.f_PRI_norm(img_array, img_bands, 531, 570, 670, 700, 800)
-    vis.proc_view(PRI_norm_proc, -1, 1)
+    PRI_norm_proc = f_PRI_norm(img_array, img_bands, 531, 570, 670, 700, 800)
+    proc_view(PRI_norm_proc, -1, 1)
     file_out = data_folder_out / "PRI_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
-    imp_exp.array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'LWVI_2' in index_list:
     # LWVI_2
-    LWVI_2_proc = spi.f_LWVI_2(spectral_array=img_array, bands=img_bands, w1=1094, w2=1205)
-    vis.proc_view(LWVI_2_proc, 0, 1)
+    LWVI_2_proc = f_LWVI_2(spectral_array=img_array, bands=img_bands, w1=1094, w2=1205)
+    proc_view(LWVI_2_proc, 0, 1)
     file_out = data_folder_out / "LWVI_2_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILES
-    imp_exp.array2geotiff(LWVI_2_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(LWVI_2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'AUC1200' in index_list:
     # AUC1200
-    AUC1200_proc = spi.f_AUC1200(img_array, img_bands, 1120, 1268)
-    vis.proc_view(AUC1200_proc, 0, 8)
+    AUC1200_proc = f_AUC1200(img_array, img_bands, 1120, 1268)
+    proc_view(AUC1200_proc, 0, 8)
     file_out = data_folder_out / "AUC1200_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
-    imp_exp.array2geotiff(AUC1200_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(AUC1200_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'AUC1450' in index_list:
     # AUC1450
-    AUC1450_proc = spi.f_AUC1450(img_array, img_bands, 1305, 1648)
-    vis.proc_view(AUC1450_proc, 0, 9)
+    AUC1450_proc = f_AUC1450(img_array, img_bands, 1305, 1648)
+    proc_view(AUC1450_proc, 0, 9)
     file_out = data_folder_out / "AUC1450_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
-    imp_exp.array2geotiff(AUC1450_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(AUC1450_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'ANMB1200' in index_list:
     # ANMB1200
-    ANMB1200_proc = spi.f_ANMB1200(img_array, img_bands, 1120, 1268)
-    vis.proc_view(ANMB1200_proc, 0, 9)
+    ANMB1200_proc = f_ANMB1200(img_array, img_bands, 1120, 1268)
+    proc_view(ANMB1200_proc, 0, 9)
     file_out = data_folder_out / "ANMB1200_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
-    imp_exp.array2geotiff(ANMB1200_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(ANMB1200_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'ANMB1450' in index_list:
     # ANMB1450
     ANMB1450_proc = spi.f_ANMB1450(img_array, img_bands, 1305, 1648)
-    vis.proc_view(ANMB1450_proc, 0, 9)
+    proc_view(ANMB1450_proc, 0, 9)
     file_out = data_folder_out / "ANMB1450_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
-    imp_exp.array2geotiff(ANMB1450_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(ANMB1450_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 if 'IOW2' in index_list:
     # IOW2
     IOW2_proc = spi.f_IOW2(img_array, img_bands, 1126, 1193)
-    vis.proc_view(IOW2_proc, 0, 1)
+    index_view(IOW2_proc, 0, 1)
     file_out = data_folder_out / "IOW2_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
-    imp_exp.array2geotiff(IOW2_proc, geodata, str(file_out), gdal_driver='GTiff')
+    array2geotiff(IOW2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 # %% OUTPUT STACKED IMAGE TO SELECTED OUT FILE (work in progress)
 

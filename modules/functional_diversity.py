@@ -10,15 +10,6 @@ import time
 
 # %% import HSS modules
 
-# select folder to import particular modules
-sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
-        
-import spectral_indices as spi
-import import_export
-import visualization as vis
-import spectral_functions as specf
-import data_manager
-
 # %%
 start = time.time()
 np.set_printoptions(suppress=True)
@@ -78,18 +69,24 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
     :param kernel: Array. Kernel to calculate the density for
     :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
     :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
-    :return: Array. Log density for each pixel in each voxel inerval
+    :return: Array. Log density for each pixel in each voxel interval
     """
     kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
     holding_array = np.zeros((voxgrid.shape[0], kernel.shape[-1]))
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
     for pix in list(range(kernel.shape[-1])):
-        sub_array = kernel[:, :, pix].T
+        sub_array = kernel[:, :, 1].T
         kde.fit(sub_array)
-        holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
+        holding_array[:, 1] = np.exp(kde.score_samples(voxgrid))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return holding_array
 
+import matplotlib.pyplot as plt
+plt.plot(holding_array[:,1])
+# plot the histogram and pdf
+plt.hist(kernel[0,:,1], bins=50, density=True)
+plt.plot( holding_array[:,1])
+plt.show()
 
 def calculate_fric(density, prob):
     """
@@ -110,7 +107,7 @@ def calculate_frev(density, voxel_size):
     :param voxel_size: Integer. number of dimensions in the voxel space
     :return: Float. Function evenness estimate
     """
-    # every pixel has a value in each of the 1331 combinations
+    # every pixel has a value in each of the 1331 combination s
     cell_dim = 1 / voxel_size
     cell_density = cell_dim * density.T  # This gives you a 2d array?
     cell_non_zero = cell_dim * (np.count_nonzero(density.T > 0, axis=1).astype(float) ** -1)
@@ -168,6 +165,8 @@ def diversity_calculator(density, prob_threshold, voxel, kernel_dim):
 # pixels) based on the number of units, the regularity (evenness) and dispersion
 # of their distribution in mathematical space (see below).I shall make it
 '''
+
+# TODO add dissimilarity matrix
 
 if __name__ == '__main__':
     # set up an argument parser for the cmd line execution (sorry :()

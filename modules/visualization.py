@@ -150,10 +150,16 @@ def trait_scatter(stack, colormap=None):
     plt.show()
 
 
-def trait_hist(stack): # TODO improve , understand and complete
+def trait_hist(stack, bins_size): # TODO improve , understand and complete
     # plot histogram
-    view = show_hist(stack, bins=50, lw=0.0, stacked=False, alpha=0.3,
-                     histtype='stepfilled', title="Histogram")
+
+    fig, axhist = plt.subplots(1, 1)
+    stack = stack.transpose(2, 0, 1)
+    view = show_hist(stack, bins=bins_size, lw=0.0, stacked=False, alpha=0.8,
+                     histtype='stepfilled', ax=axhist, label=['trait1', 'trait2', 'trait3'])
+    axhist.set_xlabel('Trait Bins')
+    axhist.set_ylabel('Frequency')
+    axhist.set_title('Pixel Histogram')
     return view
 
 
