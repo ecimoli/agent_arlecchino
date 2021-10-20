@@ -16,6 +16,10 @@ import os
 import sys
 import time
 from pathlib import Path
+import matplotlib.pyplot as plt
+from sklearn.neighbors import KernelDensity
+import matplotlib as mpl
+import seaborn as sns
 
 # import HSS modules
 import numpy as np
@@ -55,23 +59,15 @@ trait_array, alpha, GeoTransform, geodata, Projection, driver = read_array(outfi
 # deal with zeros and/or nans
 # trait_array = fill_ndnan(trait_array)
 
-trait_array[np.isnan(trait_array)] = 0
-
-# Normalize trait data from 0 to 1
-norm_trait_array = normalise_ndarray(trait_array, (0.5, 99.5))
-
-# Plot trait maps & hist & scatter
-trait_rgb(norm_trait_array)
-trait_composite(norm_trait_array, r=0, g=1, b=2)
-trait_scatter(norm_trait_array)
-trait_hist(norm_trait_array, 100)
+# trait_array[np.isnan(trait_array)] = 0
 
 # %% Kernel density FD
 
 # define variables
-scaling_method = 'rescale'
+scaling_method = 'normalise'
 kernel_size = int(3)
-kernel_bandwidth = float(1)
+kernel_type = 'gaussian'
+bandwidth = float(0.1)
 voxel_size = int(10)
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
@@ -84,12 +80,96 @@ rescaled_array = rescale_datasets(scaling_method, cutoff_percentile, trait_array
 
 kernel = generate_strides(rescaled_array, kernel_size)  # generate strides
 
-chunk_array = split_arrays(kernel)  # TODO substitute this with a dask array or dask scikt learn
-
 # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
 voxgrid = generate_voxel(voxel_size, trait_array[0].shape[-1])
 
-density = kernel_density(kernels, bandwidth, voxgrid)
+# Plot trait maps & hist & scatter
+trait_rgb(rescaled_array)
+trait_composite(rescaled_array, r=0, g=1, b=2)
+trait_scatter(rescaled_array)
+trait_hist(rescaled_array, 100)
+
+#%%
+pixel_test = kernel[1, :, 232050].reshape(-1, 1)
+
+sns.kdeplot(data=pixel_test)
+
+#%% Plots of TPDs
+nbins = 10
+minbin = 0.
+maxbin = 1.
+bins = np.linspace(minbin, maxbin, nbins)
+
+# Plot a 1D density example
+
+voxgrid_1d = np.linspace(0., 1., voxel_size + 1)
+
+fig, ax = plt.subplots()
+
+ax.hist(pixel_test[:, 0], bins=voxgrid_1d, fc='#AAAAFF', norm_hist=True)
+sns.distplot(pixel_test[:, 0], hist=True,  kde=False,
+             bins=int(180/5), color = 'blue',
+             hist_kws={'edgecolor':'black'})
+
+kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_test)
+log_dens = kde.score_samples(voxgrid_1d.reshape(-1, 1))
+ax.plot(voxgrid_1d.reshape(-1, 1), np.exp(log_dens), color='darkorange', lw=2,
+            linestyle='-', label=kernel_type)
+
+ax.text(6, 0.38, "N={0} points".format(len(pixel_test)))
+ax.legend(loc='upper left')
+plt.show()
+
+# plot histogram density
+
+from matplotlib.cm import ScalarMappable
+
+data_x = voxgrid_1d
+data_hight = np.exp(log_dens)
+data_color = [1000.,500.,1000.,900.]
+
+data_color = [x / max(data_color) for x in data_color]
+fig, ax = plt.subplots(figsize=(15, 4))
+
+my_cmap = plt.cm.get_cmap('inferno')
+colors = my_cmap(data_color)
+rects = plt.bar(pixel_test, data_hight, color=colors)
+
+sm = ScalarMappable(cmap=my_cmap, norm=plt.Normalize(0,max(data_color)))
+sm.set_array([])
+
+cbar = plt.colorbar(sm)
+cbar.set_label('Color', rotation=270,labelpad=25)
+
+plt.xticks(data_x)
+plt.ylabel("Y")
+
+plt.show()
+# Plot a 2D density example
+
+plt.bar(bins, data_hight)
+# Plot a 3D density example
+
+plt.plot(pixel_test)
+plt.hist(pixel_test)
+
+
+plt.plot(pixel_model)
+plt.hist(pixel_model.T)
+holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
+
+trait_test = kernel[1, :, 5000:5500]
+plt.hist(trait_test, bins=10, density=True)
+
+# plot the histogram and pdf
+plt.hist(kernel[0,:,1], bins=50, density=True)
+plt.plot(holding_array[:, 1])
+plt.show()
+
+# %%
+density, trait_kde = kernel_density(kernel, bandwidth, voxgrid) # TODO heavy slow part to solve with dask arrays
+
+chunk_array = split_arrays(kernel)  # TODO substitute this with a dask array or dask scikt learn
 
 # Create a pool to run process
 pool = mp.Pool(processes=mp.cpu_count())  # this pool will have the same number of processes as we have CPUs

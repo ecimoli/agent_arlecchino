@@ -244,7 +244,6 @@ def split_arrays(array):
     split_array = np.array_split(array, num_cores, axis=-1)
     return split_array
 
-
 def pad_extent(array, kernel_size):
     """
     Used to pad the array back to the original shape, because when you filter you use kernel width on each side.

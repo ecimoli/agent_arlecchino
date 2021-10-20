@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 
+
 # %% import HSS modules
 
 # %%
@@ -75,18 +76,11 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
     holding_array = np.zeros((voxgrid.shape[0], kernel.shape[-1]))
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
     for pix in list(range(kernel.shape[-1])):
-        sub_array = kernel[:, :, 1].T
+        sub_array = kernel[:, :, pix].T
         kde.fit(sub_array)
-        holding_array[:, 1] = np.exp(kde.score_samples(voxgrid))
+        holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-    return holding_array
-
-import matplotlib.pyplot as plt
-plt.plot(holding_array[:,1])
-# plot the histogram and pdf
-plt.hist(kernel[0,:,1], bins=50, density=True)
-plt.plot( holding_array[:,1])
-plt.show()
+    return holding_array, kde
 
 def calculate_fric(density, prob):
     """
