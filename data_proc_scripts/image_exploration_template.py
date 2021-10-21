@@ -93,7 +93,6 @@ spectra_file = data_folder / "t4_samples_mean.csv"
 # import image and geodata from ENVI format
 img_array, alpha, GeoTransform, Projection, envi_data, hdr_data, img_bands, driver = imp_exp.read_array(str(img_file),
                                                                                                         str(file_hdr))
-
 # import image and geodata from GeoTif format
 img_array, alpha, GeoTransform, Projection, driver = imp_exp.read_array(str(img_file))
 # create or import bands vector for GeoTif

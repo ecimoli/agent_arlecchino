@@ -21,14 +21,15 @@ import math
 import spectral_functions as specf
 import pandas as pd
 import xarray as xr
-
+from dask.distributed import Client, progress
+import rioxarray as rio
 
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
 
 # TODO add a wrapper function to avoid code repetition and add xarrays
 
-def f_NDI(spectral_array, bands, w1, w2):
+def f_NDI(spectral_array, w1, w2, bands=None, client=None):
     """
     # Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
     # The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
@@ -76,7 +77,7 @@ def f_NDI(spectral_array, bands, w1, w2):
         NDI = np.reshape(NDI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return NDI
     else:
-        pd.DataFrame(data=NDI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=NDI, index='index', columns=samples)  # 1st row as the column names
         return NDI
 
 
@@ -130,11 +131,11 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
             NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
             return NDVI
         else:
-            pd.DataFrame(data=NDVI, index=bands, columns=samples)  # 1st row as the column names
+            pd.DataFrame(data=NDVI, index='index', columns=samples)  # 1st row as the column names
             return NDVI
 
 # %% ##########################################################################
-def f_GIT_THREE_BAND(spectral_array, bands, w1a, w1b, w2a, w2b, w3a, w3b):
+def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, client=None):
     """
       from Gitelson et al 2006
       Multiplying the difference (Rl1^-1 – Rl2^-1) by Rl3,
@@ -145,15 +146,22 @@ def f_GIT_THREE_BAND(spectral_array, bands, w1a, w1b, w2a, w2b, w3a, w3b):
       interest.
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        f_GIT_THREE_BAND = (w2 - w1) / (w2 + w1)
-        f_GIT_THREE_BAND = client.compute(f_GIT_THREE_BAND)
-        f_GIT_THREE_BAND_xda = f_GIT_THREE_BANDI.result()
-        f_GIT_THREE_BAND_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+
+        w3 = spectral_array.sel(wavelength=slice(w3a, w3b))
+        w2 = spectral_array.sel(wavelength=slice(w2a, w2b))
+        w1 = spectral_array.sel(wavelength=slice(w1a, w1b))
+
+        w3_mean = w3.mean(dim='wavelength')
+        w2_mean = w2.mean(dim='wavelength')
+        w1_mean = w1.mean(dim='wavelength')
+
+        GIT_THREE_BAND = (1 / w1_mean - 1 / w2_mean) * w3_mean
+        GIT_THREE_BAND = client.compute(GIT_THREE_BAND)
+        GIT_THREE_BAND_xda = GIT_THREE_BAND.result()
+        GIT_THREE_BAND_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        f_GIT_THREE_BAND_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return f_GIT_THREE_BAND_xda
+        GIT_THREE_BAND_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return GIT_THREE_BAND_xda
     else:
         # unfold data cube 3D to 2D
         if spectral_array.ndim == 3:
@@ -182,8 +190,8 @@ def f_GIT_THREE_BAND(spectral_array, bands, w1a, w1b, w2a, w2b, w3a, w3b):
 
         # calculate number of pixels to process
         rows = unfold_spec.shape[0]
-        triband = np.zeros(rows, dtype=float)
-        triband[:] = -1
+        GIT_THREE_BAND = np.zeros(rows, dtype=float)
+        GIT_THREE_BAND[:] = -1
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
@@ -191,18 +199,18 @@ def f_GIT_THREE_BAND(spectral_array, bands, w1a, w1b, w2a, w2b, w3a, w3b):
             w2 = unfold_spec[r, w2a_index:w2b_index].mean()
             w3 = unfold_spec[r, w3a_index:w3b_index].mean()
             if w1 != 0 and w2 != 0 and w3 != 0:
-                triband[r] = (1 / w1 - 1 / w2) * w3
+                GIT_THREE_BAND[r] = (1 / w1 - 1 / w2) * w3
 
     if spectral_array.ndim == 3:
-        NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return NDVI
+        GIT_THREE_BAND = np.reshape(GIT_THREE_BAND, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return GIT_THREE_BAND
     else:
-        pd.DataFrame(data=NDVI, index=bands, columns=samples)  # 1st row as the column names
-        return NDVI
+        pd.DataFrame(data=GIT_THREE_BAND, index='index', columns=samples)  # 1st row as the column names
+        return GIT_THREE_BAND
 
 
 # %% ##########################################################################
-def f_MTVI2(spectral_array, bands, w1, w2, w3):
+def f_MTVI2(spectral_array, w1, w2, w3, bands=None, client=None):
     """
     MCARI2 and MTVI2, are mathematically identical. Thus, studies examining  VIs in estimating biophysical
     characteristics only need to examine either MCARI2 or MTVI2 (Anthony L. Nguy-Robertson, 2013).
@@ -210,9 +218,13 @@ def f_MTVI2(spectral_array, bands, w1, w2, w3):
     It incorporates a soil adjustment factor while preserving sensitivity to LAI and resistance to chlorophyll influence.
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        MTVI2 = (w2 - w1) / (w2 + w1)
+        w3_refl = spectral_array.sel(wavelength=w3, method='nearest')
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        nominator = 1.5 * (1.2 * (w3_refl - w1_refl) - 2.5 * (w2_refl - w1_refl))
+        denominator = np.sqrt(((2 * w3_refl + 1) ** 2) - (6 * w3 - 5 * np.sqrt(w2_refl)) - 0.5)
+
+        MTVI2 = nominator / denominator
         MTVI2 = client.compute(MTVI2)
         MTVI2_xda = MTVI2.result()
         MTVI2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -257,13 +269,13 @@ def f_MTVI2(spectral_array, bands, w1, w2, w3):
         MTVI2 = np.reshape(MTVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return MTVI2
     else:
-        pd.DataFrame(data=MTVI2, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=MTVI2, index='index', columns=samples)  # 1st row as the column names
         return MTVI2
 
 
 # %% ##########################################################################
 
-def f_MSAVI2(spectral_array, bands, w1, w2):
+def f_MSAVI2(spectral_array, w1, w2, bands=None, client=None):
     """The modified soil-adjusted vegetation index (MSAVI) is a vegetation index, which is used to lift limits
     on applying NDVI to the areas with a high composition of bare soil.
     MSAVI is used in the areas where indices like NDVI or NDRE provide invalid data, mostly due to a small amount of
@@ -275,7 +287,7 @@ def f_MSAVI2(spectral_array, bands, w1, w2):
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        MSAVI2 = (w2 - w1) / (w2 + w1)
+        MSAVI2 = 0.5 * (2 * w2 + 1 - np.sqrt((2 * w2 + 1) ** 2 - 8 * (w2 - w1)))
         MSAVI2 = client.compute(MSAVI2)
         MSAVI2_xda = MSAVI2.result()
         MSAVI2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -313,25 +325,30 @@ def f_MSAVI2(spectral_array, bands, w1, w2):
         MSAVI2 = np.reshape(MSAVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return MSAVI2
     else:
-        pd.DataFrame(data=MSAVI2, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=MSAVI2, index='index', columns=samples)  # 1st row as the column names
         return MSAVI2
 
     # %% ##########################################################################
 
 
-def f_TO(spectral_array, bands, w1, w2, w3, w4):
-    '''  processes one line of HS image data
+def f_TO(spectral_array, w1, w2, w3, w4, bands=None, client=None):
+    """  processes one line of HS image data
     bands = vector of wavelengths [nm] entering of the input spectra
     spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
     w1 = wavelength to use for 550nm variable of formula
     w2 = wavelength to use for 670nm (RED) variable of formula
     w3 = wavelength to use for 700nm (NIR1) variable of formula
-    w4 = wavelength to use for 800nm (NIR2) variable of formula '''
+    w4 = wavelength to use for 800nm (NIR2) variable of formula """
 
     if isinstance(spectral_array, xr.DataArray):
+        w4 = spectral_array.sel(wavelength=w4, method='nearest')
+        w3 = spectral_array.sel(wavelength=w3, method='nearest')
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        TO = (w2 - w1) / (w2 + w1)
+        TCARI = 3 * ((w3 - w2) - 0.2 * (w3 - w1) * (w3 / w2))
+        OSAVI = (1.16 * (w4 - w2) / (w4 + w2 + 0.16))
+
+        TO = (TCARI / OSAVI)
         TO = client.compute(TO)
         TO_xda = TO.result()
         TO_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -382,12 +399,12 @@ def f_TO(spectral_array, bands, w1, w2, w3, w4):
         TO = np.reshape(TO, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TO
     else:
-        pd.DataFrame(data=TO, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=TO, index='index', columns=samples)  # 1st row as the column names
         return TO
 
 
 # %% ##########################################################################
-def f_ANMB(spectral_array, bands, wrange1, wrange2):
+def f_ANMB(spectral_array, wrange1, wrange2, bands=None, client=None):
     """
     This is script computing the ANMB optical index from reflectance
     removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
@@ -395,8 +412,8 @@ def f_ANMB(spectral_array, bands, wrange1, wrange2):
     """
 
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        w2 = spectral_array.sel(wavelength=wrange2, method='nearest')
+        w1 = spectral_array.sel(wavelength=wrange1, method='nearest')
         ANMB = (w2 - w1) / (w2 + w1)
         ANMB = client.compute(ANMB)
         ANMB_xda = ANMB.result()
@@ -432,21 +449,23 @@ def f_ANMB(spectral_array, bands, wrange1, wrange2):
         ANMB = np.reshape(ANMB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANMB
     else:
-        pd.DataFrame(data=ANMB, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ANMB, index='index', columns=samples)  # 1st row as the column names
         return ANMB
 
 
 # %% ##########################################################################
 
-def f_AUC(spectral_array, bands, wrange1, wrange2):
-    #    Area Under the Curve (AUC): is a continuum removal technique
-    #    applied to a spectral region to enhance the specific absorption features
-    #    of biochemical constituents by normalising
+def f_AUC(spectral_array, w1, w2, bands=None, client=None):
+    """Area Under the Curve (AUC): is a continuum removal technique
+   applied to a spectral region to enhance the specific absorption features
+   of biochemical constituents by normalising """
 
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        AUC = (w2 - w1) / (w2 + w1)
+        peak = spectral_array.sel(wavelength=slice(w1, w2))
+        endpoints = peak.isel(wavelength=[0, -1])
+        continuum = endpoints.interp_like(peak, method='linear')
+        crs = (peak / continuum).clip(1e-8, 1)
+        AUC = crs.integrate('wavelength') #/ Apeak.max('W')
         AUC = client.compute(AUC)
         AUC_xda = AUC.result()
         AUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -464,32 +483,32 @@ def f_AUC(spectral_array, bands, wrange1, wrange2):
             samples = list(spectral_array.columns.values)
 
         # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
+        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, w1, w2)
         # apply continuum removal
         cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
 
         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
         AUC = np.trapz(cr_unfold_spec, axis=1)
 
-    if spectral_array.ndim == 3:
-        AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return AUC
-    else:
-        pd.DataFrame(data=AUC, index=bands, columns=samples)  # 1st row as the column names
-        return AUC
+        if spectral_array.ndim == 3:
+            AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+            return AUC
+        else:
+            pd.DataFrame(data=AUC, index='index', columns=samples)  # 1st row as the column names
+            return AUC
 
 
 # %% ##########################################################################
 
-def f_LAUC(spectral_array, bands, wrange1, wrange2):
+def f_LAUC(spectral_array, wrange1, wrange2, bands=None, client=None):
     """
     This is script computing the ANMB optical index from reflectance
     removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
     waveMBD = wavelength of the Maximal Bend Depth [nm]
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        w2 = spectral_array.sel(wavelength=wrange2, method='nearest')
+        w1 = spectral_array.sel(wavelength=wrange1, method='nearest')
         LAUC = (w2 - w1) / (w2 + w1)
         LAUC = client.compute(LAUC)
         LAUC_xda = LAUC.result()
@@ -513,27 +532,27 @@ def f_LAUC(spectral_array, bands, wrange1, wrange2):
         cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
 
         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        auc = np.trapz(cr_unfold_spec, axis=1)
-        lauc = np.log(auc)
+        AUC = np.trapz(cr_unfold_spec, axis=1)
+        LAUC = np.log(AUC)
 
     if spectral_array.ndim == 3:
         LAUC = np.reshape(LAUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return LAUC
     else:
-        pd.DataFrame(data=LAUC, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=LAUC, index='index', columns=samples)  # 1st row as the column names
         return LAUC
 
 
 # %% ##########################################################################
 
-def f_ANCB(spectral_array, bands, wrange1, wrange2, CBD):
+def f_ANCB(spectral_array, wrange1, wrange2, CBD, bands=None, client=None):
     # % This is script computing the ANCB optical index from reflectance
     # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
     # % CBD = wavelength of the constant Band Depth [nm]
 
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        w2 = spectral_array.sel(wavelength=wrange2, method='nearest')
+        w1 = spectral_array.sel(wavelength=wrange1, method='nearest')
         ANCB = (w2 - w1) / (w2 + w1)
         ANCB = client.compute(ANCB)
         ANCB_xda = ANCB.result()
@@ -572,13 +591,13 @@ def f_ANCB(spectral_array, bands, wrange1, wrange2, CBD):
         ANCB = np.reshape(ANCB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANCB
     else:
-        pd.DataFrame(data=ANCB, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ANCB, index='index', columns=samples)  # 1st row as the column names
         return ANCB
 
 
 # %% ##########################################################################
 
-def f_triPRI(spectral_array, bands, w1, w2, w3):
+def f_triPRI(spectral_array, w1, w2, w3, bands=None, client=None):
     '''     The tri-PRI and AUC formulations were chosen for multiple
     reasons. First, they comprise bands that are well placed to quantify the
     xanthophyll absorption region (500 nm – 560 nm; Fig. 1), also identified
@@ -600,9 +619,10 @@ def f_triPRI(spectral_array, bands, w1, w2, w3):
     w2 = reference wavelength
     '''
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        triPRI = (w2 - w1) / (w2 + w1)
+        w3_refl = spectral_array.sel(wavelength=w3, method='nearest')
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        triPRI = 0.5 * ((w2 - w1) * (w3_refl - w1_refl) - (w3 - w1) * (w2_refl - w1_refl))
         triPRI = client.compute(triPRI)
         triPRI_xda = triPRI.result()
         triPRI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -644,13 +664,13 @@ def f_triPRI(spectral_array, bands, w1, w2, w3):
         triPRI = np.reshape(triPRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return triPRI
     else:
-        pd.DataFrame(data=triPRI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=triPRI, index='index', columns=samples)  # 1st row as the column names
         return triPRI
 
     # %% ##########################################################################
 
 
-def f_PRI(spectral_array, bands, w1, w2):
+def f_PRI(spectral_array, w1, w2, bands=None, client=None):
     """
     The Photochemical Reflectance Index (PRI; Gamon et al. (1992)),
     calculated using green wavebands between 500 nm and 600 nm, has
@@ -710,13 +730,13 @@ def f_PRI(spectral_array, bands, w1, w2):
         PRI = np.reshape(PRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PRI
     else:
-        pd.DataFrame(data=PRI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=PRI, index='index', columns=samples)  # 1st row as the column names
         return PRI
 
 
 # %% ##########################################################################
 
-def f_PSRI(spectral_array, bands, w1, w2, w3):
+def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
     """
     Plant Senescence Reflectance Index PSRI (q678  r498)/r748 Merzlyak et al. (1999) It is based on the chlorophyll/carotenoid ratio which
     undergoes major changes as a consequence of differential breakdown rates of these pigments during early senescence,
@@ -728,9 +748,10 @@ def f_PSRI(spectral_array, bands, w1, w2, w3):
     w2 = reference wavelength
     """
     if isinstance(spectral_array, xr.DataArray):
+        w3 = spectral_array.sel(wavelength=w3, method='nearest')
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        PSRI = (w2 - w1) / (w2 + w1)
+        PSRI = (w2 - w1) / w3
         PSRI = client.compute(PSRI)
         PSRI_xda = PSRI.result()
         PSRI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -778,7 +799,7 @@ def f_PSRI(spectral_array, bands, w1, w2, w3):
     # %% ##########################################################################
 
 
-def f_CCI(spectral_array, bands, w1, w2):
+def f_CCI(spectral_array, w1, w2, bands=None, client=None):
     """
     Chlorophyll Carotenoid Index CCI (r531  r645)/(r531 + r645) Gamon et al. (2016)
     correspondence between seasonally changing foliar
@@ -828,13 +849,13 @@ def f_CCI(spectral_array, bands, w1, w2):
         CCI = np.reshape(CCI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CCI
     else:
-        pd.DataFrame(data=CCI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=CCI, index='index', columns=samples)  # 1st row as the column names
         return CCI
 
 
 # %% ##########################################################################
 
-def f_CRI(spectral_array, bands, w1, w2):
+def f_CRI(spectral_array, w1, w2, bands=None, client=None):
     """
     Includes:
     Carotenoid Reflectance Index 1 CRI1 (1/r508)  (1/r548) Gitelson et al. (2002)
@@ -855,7 +876,7 @@ stress-related pigments. Reflectance data should be scaled from 0 to 1.
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        CRI = (w2 - w1) / (w2 + w1)
+        CRI = 1 / w1 - 1 / w2
         CRI = client.compute(CRI)
         CRI_xda = CRI.result()
         CRI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -894,13 +915,13 @@ stress-related pigments. Reflectance data should be scaled from 0 to 1.
         CRI = np.reshape(CRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CRI
     else:
-        pd.DataFrame(data=CRI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=CRI, index='index', columns=samples)  # 1st row as the column names
         return CRI
 
     # %% ##########################################################################
 
 
-def f_ARI1(spectral_array, bands, w1, w2=None):
+def f_ARI1(spectral_array, w1, w2=None, bands=None, client=None):
     """
     Anthocyanins are water-soluble pigments abundant in newly forming leaves and those undergoing senescence.
     Weakening vegetation contains higher concentrations of anthocyanins, so this index is one measure of stressed
@@ -915,10 +936,9 @@ def f_ARI1(spectral_array, bands, w1, w2=None):
     """
 
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        ARI1 = (w2 - w1) / (w2 + w1)
-        ARI1I = client.compute(ARI1)
+        ARI1 = 1 / w1
+        ARI1 = client.compute(ARI1)
         ARI1_xda = ARI1.result()
         ARI1_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
@@ -970,16 +990,16 @@ def f_ARI1(spectral_array, bands, w1, w2=None):
                     ARI1[r] = 1 / w1 - 1 / w2
 
     if spectral_array.ndim == 3:
-        ARI1 = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        ARI1 = np.reshape(ARI1, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ARI1
     else:
-        pd.DataFrame(data=ARI1, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ARI1, index='index', columns=samples)  # 1st row as the column names
         return ARI1
 
     # %% ##########################################################################
 
 
-def f_ARI2(spectral_array, bands, w1, w2, w3):
+def f_ARI2(spectral_array, w1, w2, w3, bands=None, client=None):
     """
     This index is a modification to the ARI1 that detects higher concentrations of anthocyanins in vegetation.
     optimal formulation depending on concentration of Anthocyanins. Slightly different from ARI1
@@ -1026,6 +1046,7 @@ def f_ARI2(spectral_array, bands, w1, w2, w3):
         for r in range(rows):
             w1 = unfold_spec[r, w1_index]
             w2 = unfold_spec[r, w2_index]
+            w3 = unfold_spec[r, w3_index]
             if w1 != 0 and w2 != 0 and w3 != 0:
                 ARI2[r] = w3 * (1 / w1 - 1 / w2)
 
@@ -1033,13 +1054,13 @@ def f_ARI2(spectral_array, bands, w1, w2, w3):
         ARI2 = np.reshape(ARI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ARI2
     else:
-        pd.DataFrame(data=ARI2, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ARI2, index='index', columns=samples)  # 1st row as the column names
         return ARI2
 
     # %% ##########################################################################
 
 
-def f_TVI(spectral_array, bands, w1, w2, w3):
+def f_TVI(spectral_array, w1, w2, w3, bands=None, client=None):
     """
     # Triangular Vegetation Index
 
@@ -1053,9 +1074,10 @@ def f_TVI(spectral_array, bands, w1, w2, w3):
     as the area spanned by the triangle ABC with the coordinates given in spectral space (Eq. (14)):
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        TVI = (w2 - w1) / (w2 + w1)
+        w3_refl = spectral_array.sel(wavelength=w3, method='nearest')
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        TVI = 0.5 * ((w2 - w1) * (w3_refl - w1_refl) - (w3 - w1) * (w2_refl - w1_refl))
         TVI = client.compute(TVI)
         TVI_xda = TVI.result()
         TVI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1097,22 +1119,23 @@ def f_TVI(spectral_array, bands, w1, w2, w3):
         TVI = np.reshape(TVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TVI
     else:
-        pd.DataFrame(data=TVI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=TVI, index='index', columns=samples)  # 1st row as the column names
         return TVI
 
     # %% ##########################################################################
 
 
-def f_TTVI(spectral_array, bands, w1, w2, w3):
+def f_TTVI(spectral_array, w1, w2, w3, bands=None, client=None):
     """
     Transformed Triangular Vegetation Index
     new index for LAI retrieval-transformed triangular vegetation index (TTVI),
     which replaces NIR and red bands of triangular vegetation index (TVI) into NIR and red-edge bands.
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        TTVI = (w2 - w1) / (w2 + w1)
+        w3_refl = spectral_array.sel(wavelength=w3, method='nearest')
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        TTVI = 0.5 * ((w2 - w1) * (w3_refl - w1_refl) - (w3 - w1) * (w2_refl - w1_refl))
         TTVI = client.compute(TTVI)
         TTVI_xda = TTVI.result()
         TTVI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1154,21 +1177,21 @@ def f_TTVI(spectral_array, bands, w1, w2, w3):
         TTVI = np.reshape(TTVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TTVI
     else:
-        pd.DataFrame(data=TTVI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=TTVI, index='index', columns=samples)  # 1st row as the column names
         return TTVI
 
     # %% ##########################################################################
 
 
-def f_PSSR(spectral_array, bands, w1, w2):
+def f_PSSR(spectral_array, w1, w2, bands=None, client=None):
     """
-    Pigment Specific Simple Ratio PSSR PSSRc=R800/R500 Blackburn (1998)
+    Pigment Specific Simple Ratio PSSR PSSRc = R800/R500 Blackburn (1998)
     Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
     """
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        PSSR = (w2 - w1) / (w2 + w1)
+        PSSR = w2 / w1
         PSSR= client.compute(PSSR)
         PSSR_xda = PSSR.result()
         PSSR_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1207,13 +1230,13 @@ def f_PSSR(spectral_array, bands, w1, w2):
         PSSR = np.reshape(PSSR, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PSSR
     else:
-        pd.DataFrame(data=PSSR, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=PSSR, index='index', columns=samples)  # 1st row as the column names
         return PSSR
 
 
 # %% ##########################################################################
 
-def f_SIPI(spectral_array, bands, w1, w2, w3):
+def f_SIPI(spectral_array, w1, w2, w3, bands=None, client=None):
     """
     Structure Insensitive Pigment Index (SIPI)
     This index is a reflectance measurement designed to maximize the sensitivity of the index to the ratio of
@@ -1224,9 +1247,10 @@ def f_SIPI(spectral_array, bands, w1, w2, w3):
     Semi-Empirical Indices to Assess Carotenoids/Chlorophyll-a Ratio from Leaf Spectral Reflectance. " Photosynthetica 31 (1995): 221-230.
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        SIPI = (w2 - w1) / (w2 + w1)
+        w3_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        SIPI = (w3_refl - w1_refl) / (w3_refl - w2_refl)
         SIPI = client.compute(SIPI)
         SIPI_xda = SIPI.result()
         SIPI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1274,7 +1298,7 @@ def f_SIPI(spectral_array, bands, w1, w2, w3):
         # %% ##########################################################################
 
 
-def f_RGRI(spectral_array, bands, w1, w2):
+def f_RGRI(spectral_array, w1, w2, bands=None, client=None):
     """
     Red Green Ratio Index (RGRI)
     699 and 599 (divide red by green basically)
@@ -1289,7 +1313,7 @@ def f_RGRI(spectral_array, bands, w1, w2):
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        RGRI = (w2 - w1) / (w2 + w1)
+        RGRI = w2 / w1
         RGRI = client.compute(RGRI)
         RGRI_xda = RGRI.result()
         RGRI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1328,13 +1352,13 @@ def f_RGRI(spectral_array, bands, w1, w2):
         RGRI = np.reshape(RGRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return RGRI
     else:
-        pd.DataFrame(data=RGRI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=RGRI, index='index', columns=samples)  # 1st row as the column names
         return RGRI
 
 
 # %% ##########################################################################
 
-def f_PRI_norm(spectral_array, bands, w1, w2, w3, w4, w5):
+def f_PRI_norm(spectral_array, w1, w2, w3, w4, w5, bands=None, client=None):
     """
     # The study proposes a newformulation, a normalized PRI (PRI_norm),in which the standard PRI index is
     # normalized by an index that is sensitive to canopy structure (Renormalized Difference Vegetation Index, RDVI)
@@ -1350,9 +1374,12 @@ def f_PRI_norm(spectral_array, bands, w1, w2, w3, w4, w5):
     reflectance index (PRI) from R531 and reflectance at a reference wavelength. where R531 is reflectance at 531 nm
     """
     if isinstance(spectral_array, xr.DataArray):
+        w5 = spectral_array.sel(wavelength=w5, method='nearest')
+        w4 = spectral_array.sel(wavelength=w4, method='nearest')
+        w3 = spectral_array.sel(wavelength=w3, method='nearest')
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        PRI_norm = (w2 - w1) / (w2 + w1)
+        PRI_norm = ((w2 - w1) / (w2 + w1)) / ((((w5 - w3) / (w5 + w3)) ** 0.5) * w4 / w3)
         PRI_norm = client.compute(PRI_norm)
         PRI_norm_xda = PRI_norm.result()
         PRI_norm_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1400,13 +1427,13 @@ def f_PRI_norm(spectral_array, bands, w1, w2, w3, w4, w5):
         PRI_norm = np.reshape(PRI_norm, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PRI_norm
     else:
-        pd.DataFrame(data=PRI_norm, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=PRI_norm, index='index', columns=samples)  # 1st row as the column names
         return PRI_norm
 
 
 # %% ##########################################################################
 
-def f_LWVI_2(spectral_array, bands, w1, w2):
+def f_LWVI_2(spectral_array, w1, w2, bands=None, client=None):
     """
     LWVI_2: (R1094 − R1205)/(R1094 + R1205)
     """
@@ -1414,7 +1441,7 @@ def f_LWVI_2(spectral_array, bands, w1, w2):
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        LWVI_2 = (w2 - w1) / (w2 + w1)
+        LWVI_2 = (w1 - w2) / (w1 + w2)
         LWVI_2 = client.compute(LWVI_2)
         LWVI_2_xda = LWVI_2.result()
         LWVI_2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1453,12 +1480,12 @@ def f_LWVI_2(spectral_array, bands, w1, w2):
         LWVI_2 = np.reshape(LWVI_2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return LWVI_2
     else:
-        pd.DataFrame(data=LWVI_2, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=LWVI_2, index='index', columns=samples)  # 1st row as the column names
         return LWVI_2
 
 
 # %% ##########################################################################
-def f_AUC1200(spectral_array, bands, wrange1, wrange2):
+def f_AUC1200(spectral_array, wrange1, wrange2, bands=None, client=None):
     """
      Area Under the Curve (AUC): is a continuum removal technique
      applied to a spectral region to enhance the specific absorption features
@@ -1497,12 +1524,12 @@ def f_AUC1200(spectral_array, bands, wrange1, wrange2):
         AUC1200 = np.reshape(AUC1200, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return AUC1200
     else:
-        pd.DataFrame(data=AUC1200, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=AUC1200, index='index', columns=samples)  # 1st row as the column names
         return AUC1200
 
 # # %% ##########################################################################
 
-def f_AUC1450(spectral_array, bands, wrange1, wrange2):
+def f_AUC1450(spectral_array, wrange1, wrange2, bands=None, client=None):
     """
     Area Under the Curve (AUC): is a continuum removal technique
     applied to a spectral region to enhance the specific absorption features
@@ -1540,12 +1567,12 @@ def f_AUC1450(spectral_array, bands, wrange1, wrange2):
         AUC1450 = np.reshape(AUC1450, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return AUC1450
     else:
-        pd.DataFrame(data=AUC1450, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=AUC1450, index='index', columns=samples)  # 1st row as the column names
         return AUC1450
 
 
 # # %% ##########################################################################
-def f_ANMB1200(spectral_array, bands, wrange1, wrange2):
+def f_ANMB1200(spectral_array, wrange1, wrange2, bands=None, client=None):
     """
     This is script computing the ANMB optical index from reflectance
     removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
@@ -1581,7 +1608,7 @@ def f_ANMB1200(spectral_array, bands, wrange1, wrange2):
         MBD = np.amax(cr_unfold_spec, axis=1)
 
         # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
+        AUC = np.trapz(cr_unfold_spec, 'index', axis=1)
 
         # computation of the ANMB
         ANMB1200 = AUC / MBD
@@ -1590,12 +1617,12 @@ def f_ANMB1200(spectral_array, bands, wrange1, wrange2):
         ANMB1200 = np.reshape(ANMB1200, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANMB1200
     else:
-        pd.DataFrame(data=ANMB1200, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ANMB1200, index='index', columns=samples)  # 1st row as the column names
         return ANMB1200
 
 
 # # %% ##########################################################################
-def f_ANMB1450(spectral_array, bands, wrange1, wrange2):
+def f_ANMB1450(spectral_array, wrange1, wrange2, bands=None, client=None):
     """
     This is script computing the ANMB optical index from reflectance
     removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
@@ -1642,18 +1669,18 @@ def f_ANMB1450(spectral_array, bands, wrange1, wrange2):
         ANMB1450 = np.reshape(ANMB1450, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANMB1450
     else:
-        pd.DataFrame(data=ANMB1450, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ANMB1450, index='index', columns=samples)  # 1st row as the column names
         return ANMB1450
 
 
 # # %% ##########################################################################
 
-def f_IOW2(spectral_array, bands, w1, w2):
+def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
     "Underwood 2003 and Schneider 2017"
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        IOW2 = (w2 - w1) / (w2 + w1)
+        IOW2 = 1 - (w2 / w1)
         IOW2 = client.compute(IOW2)
         IOW2_xda = IOW2.result()
         IOW2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1692,7 +1719,7 @@ def f_IOW2(spectral_array, bands, w1, w2):
         IOW2 = np.reshape(IOW2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return IOW2
     else:
-        pd.DataFrame(data=IOW2, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=IOW2, index='index', columns=samples)  # 1st row as the column names
         return IOW2
 
 
