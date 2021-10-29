@@ -51,7 +51,7 @@ trait_4_file = str(in_dir / "triPRI_proc_nan.TIFF")  #
 outfile = str(out_dir / 'stacked_traits.TIFF')
 
 # create a stack of the traits selected in gdal format and produce a GeoTIFF file in the output folder
-trait_stack, test = gdal_vrt_stack(trait_1_file, trait_2_file, trait_4_file, out_file=outfile)
+trait_stack, test = gdal_vrt_stack(trait_1_file, trait_2_file, trait_3_file, out_file=outfile)
 
 # import the traits sta
 trait_array, alpha, GeoTransform, geodata, Projection, driver = read_array(outfile)
@@ -67,12 +67,12 @@ trait_array, alpha, GeoTransform, geodata, Projection, driver = read_array(outfi
 scaling_method = 'normalise'
 kernel_size = int(3)
 kernel_type = 'gaussian'
-bandwidth = float(0.1)
+bandwidth = float(0.5)
 voxel_size = int(10)
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
 
-list_files = [trait_1_file, trait_2_file, trait_4_file]  # creates a list of the raster files for each trait
+list_files = [trait_1_file, trait_2_file, trait_3_file]  # creates a list of the raster files for each trait
 
 [stack_mask, profile] = sanity_check_rasters(list_files)  # sanity check on raster inputs
 
@@ -88,6 +88,7 @@ trait_rgb(rescaled_array)
 trait_composite(rescaled_array, r=0, g=1, b=2)
 trait_scatter(rescaled_array)
 trait_hist(rescaled_array, 100)
+# TODO add stats normalized
 
 #%%
 pixel_test = kernel[1, :, 232050].reshape(-1, 1)

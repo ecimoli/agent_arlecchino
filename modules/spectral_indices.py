@@ -18,12 +18,13 @@ __version__ = '0.1'
 
 import numpy as np
 import math
-import spectral_functions as specf
+
 import pandas as pd
 import xarray as xr
 from dask.distributed import Client, progress
 import rioxarray as rio
 
+from modules.spectral_functions import spectra_crop, continuum_removal
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
 
@@ -77,7 +78,7 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
         NDI = np.reshape(NDI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return NDI
     else:
-        pd.DataFrame(data=NDI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=NDI, index='NDI', columns=samples)  # 1st row as the column names
         return NDI
 
 
@@ -131,7 +132,7 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
             NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
             return NDVI
         else:
-            pd.DataFrame(data=NDVI, index='index', columns=samples)  # 1st row as the column names
+            pd.DataFrame(data=NDVI, index='NDVI', columns=samples)  # 1st row as the column names
             return NDVI
 
 # %% ##########################################################################
@@ -205,7 +206,7 @@ def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, c
         GIT_THREE_BAND = np.reshape(GIT_THREE_BAND, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return GIT_THREE_BAND
     else:
-        pd.DataFrame(data=GIT_THREE_BAND, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=GIT_THREE_BAND, index='GIT_THREE_BAND', columns=samples)  # 1st row as the column names
         return GIT_THREE_BAND
 
 
@@ -269,7 +270,7 @@ def f_MTVI2(spectral_array, w1, w2, w3, bands=None, client=None):
         MTVI2 = np.reshape(MTVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return MTVI2
     else:
-        pd.DataFrame(data=MTVI2, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=MTVI2, index='MTVI2', columns=samples)  # 1st row as the column names
         return MTVI2
 
 
@@ -325,7 +326,7 @@ def f_MSAVI2(spectral_array, w1, w2, bands=None, client=None):
         MSAVI2 = np.reshape(MSAVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return MSAVI2
     else:
-        pd.DataFrame(data=MSAVI2, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=MSAVI2, index='MSAVI2', columns=samples)  # 1st row as the column names
         return MSAVI2
 
     # %% ##########################################################################
@@ -399,59 +400,8 @@ def f_TO(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         TO = np.reshape(TO, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TO
     else:
-        pd.DataFrame(data=TO, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=TO, index='TO', columns=samples)  # 1st row as the column names
         return TO
-
-
-# %% ##########################################################################
-def f_ANMB(spectral_array, wrange1, wrange2, bands=None, client=None):
-    """
-    This is script computing the ANMB optical index from reflectance
-    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    waveMBD = wavelength of the Maximal Bend Depth [nm]
-    """
-
-    if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=wrange2, method='nearest')
-        w1 = spectral_array.sel(wavelength=wrange1, method='nearest')
-        ANMB = (w2 - w1) / (w2 + w1)
-        ANMB = client.compute(ANMB)
-        ANMB_xda = ANMB.result()
-        ANMB_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        ANMB_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return ANMB_xda
-    else:
-        # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
-            # unfold data cube 3D to 2D
-            unfold_spec = spectral_array.reshape(-1, len(bands))
-        else:
-            unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
-
-        # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
-        # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
-
-        # find maximun band depth for every spectrum (column)
-        MBD = np.amax(cr_unfold_spec, axis=1)
-
-        # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
-
-        # computation of the ANMB
-        ANMB = AUC / MBD
-
-    if spectral_array.ndim == 3:
-        ANMB = np.reshape(ANMB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return ANMB
-    else:
-        pd.DataFrame(data=ANMB, index='index', columns=samples)  # 1st row as the column names
-        return ANMB
-
 
 # %% ##########################################################################
 
@@ -464,7 +414,7 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
         peak = spectral_array.sel(wavelength=slice(w1, w2))
         endpoints = peak.isel(wavelength=[0, -1])
         continuum = endpoints.interp_like(peak, method='linear')
-        crs = (peak / continuum).clip(1e-8, 1)
+        crs = 1 - (peak / continuum).clip(1e-8, 1)
         AUC = crs.integrate('wavelength') #/ Apeak.max('W')
         AUC = client.compute(AUC)
         AUC_xda = AUC.result()
@@ -482,34 +432,42 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
             bands = list(spectral_array.index.values)
             samples = list(spectral_array.columns.values)
 
-        # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, w1, w2)
+        # Assigns negative and zero values the minimum value found in the imager else continuum removal and
+        # interpolation functions dont work
+        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+        unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
+
+        # crop spectral region where AUC will be applied
+        crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
         # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
+        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
 
         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, axis=1)
+        AUC = np.trapz(cr_unfold_spec, bands,  axis=1)
 
         if spectral_array.ndim == 3:
             AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
             return AUC
         else:
-            pd.DataFrame(data=AUC, index='index', columns=samples)  # 1st row as the column names
+            pd.DataFrame(data=AUC, index='AUC', columns=samples)  # 1st row as the column names
             return AUC
 
 
 # %% ##########################################################################
 
-def f_LAUC(spectral_array, wrange1, wrange2, bands=None, client=None):
+def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
     """
-    This is script computing the ANMB optical index from reflectance
-    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    This is script computing the LAUC optical index from reflectance, same as AUC but logaritm
+    removed continuum at w1-w2 nm wavelength interval from n spectral bands
     waveMBD = wavelength of the Maximal Bend Depth [nm]
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=wrange2, method='nearest')
-        w1 = spectral_array.sel(wavelength=wrange1, method='nearest')
-        LAUC = (w2 - w1) / (w2 + w1)
+        peak = spectral_array.sel(wavelength=slice(w1, w2))
+        endpoints = peak.isel(wavelength=[0, -1])
+        continuum = endpoints.interp_like(peak, method='linear')
+        crs = 1 - (peak / continuum).clip(1e-8, 1)
+        absorb = -np.log10(crs)
+        LAUC = absorb.integrate('wavelength') #/ Apeak.max('W')
         LAUC = client.compute(LAUC)
         LAUC_xda = LAUC.result()
         LAUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -525,35 +483,148 @@ def f_LAUC(spectral_array, wrange1, wrange2, bands=None, client=None):
             unfold_spec = spectral_array.to_numpy()
             bands = list(spectral_array.index.values)
             samples = list(spectral_array.columns.values)
+        # Assigns negative and zero values the minimum value found in the imager else continuum removal and
+        # interpolation functions dont work
+        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+        unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
 
         # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
+        crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
         # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
+        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
 
         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, axis=1)
+        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
         LAUC = np.log(AUC)
 
     if spectral_array.ndim == 3:
         LAUC = np.reshape(LAUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return LAUC
     else:
-        pd.DataFrame(data=LAUC, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=LAUC, index='LAUC', columns=samples)  # 1st row as the column names
         return LAUC
 
 
 # %% ##########################################################################
-
-def f_ANCB(spectral_array, wrange1, wrange2, CBD, bands=None, client=None):
-    # % This is script computing the ANCB optical index from reflectance
-    # % removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    # % CBD = wavelength of the constant Band Depth [nm]
+def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
+    """
+    This is script computing the ANMB optical index from reflectance
+    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+    waveMBD = wavelength of the Maximal Bend Depth [nm]
+    """
 
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=wrange2, method='nearest')
-        w1 = spectral_array.sel(wavelength=wrange1, method='nearest')
-        ANCB = (w2 - w1) / (w2 + w1)
+        peak = spectral_array.sel(wavelength=slice(w1, w2))
+        endpoints = peak.isel(wavelength=[0, -1])
+        continuum = endpoints.interp_like(peak, method='linear')
+        crs = 1 - (peak / continuum).clip(1e-8, 1)
+        ANMB = crs.integrate('wavelength') / crs.max('wavelength')
+        ANMB = client.compute(ANMB)
+        ANMB_xda = ANMB.result()
+        ANMB_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        ANMB_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return ANMB_xda
+    else:
+        # unfold data cube 3D to 2D
+        if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.index.values)
+            samples = list(spectral_array.columns.values)
+
+        # Assigns negative and zero values the minimum value found in the imager else continuum removal and
+        # interpolation functions dont work
+        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+        unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
+
+        # crop spectral region where ANMB will be applied
+        crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
+        # apply continuum removal
+        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
+
+        # find maximun band depth for every spectrum (column)
+        MBD = np.amax(cr_unfold_spec, axis=1)
+
+        # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
+
+        # computation of the ANMB
+        ANMB = AUC / MBD
+
+    if spectral_array.ndim == 3:
+        ANMB = np.reshape(ANMB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return ANMB
+    else:
+        pd.DataFrame(data=ANMB, index='ANMB', columns=samples)  # 1st row as the column names
+        return ANMB
+
+
+# %% ##########################################################################
+
+def f_CBD(spectral_array, w1, w2, bands=None, client=None):
+    """
+# Continuum band depth index, F1200_depth Based on continuum points at 1120nm and 1268nm
+    """
+    if isinstance(spectral_array, xr.DataArray):
+        peak = spectral_array.sel(wavelength=slice(w1, w2))
+        endpoints = peak.isel(wavelength=[0, -1])
+        continuum = endpoints.interp_like(peak, method='linear')
+        crs = 1 - (peak / continuum).clip(1e-8, 1)
+        CBD = crs.max('wavelength')
+        CBD = client.compute(CBD)
+        CBD_xda = CBD.result()
+        CBD_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        CBD_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return CBD_xda
+    else:
+        # unfold data cube 3D to 2D
+        if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.index.values)
+            samples = list(spectral_array.columns.values)
+
+        # Assigns negative and zero values the minimum value found in the imager else continuum removal and
+        # interpolation functions dont work
+        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+        unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
+
+        # crop spectral region where ANMB will be applied
+        crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
+        # apply continuum removal
+        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
+
+        # find maximun band depth for every spectrum (column)
+        CBD = np.amax(cr_unfold_spec, axis=1)
+
+    if spectral_array.ndim == 3:
+        CBD = np.reshape(CBD, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return CBD
+    else:
+        pd.DataFrame(data=CBD, index='CBD', columns=samples)  # 1st row as the column names
+        return CBD
+
+
+# %% ##########################################################################
+
+def f_ANCB(spectral_array, w1, w2, constant_band, bands=None, client=None):
+    ''' This is script computing the ANCB optical index from reflectance
+     removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
+     constant_band = wavelength of the constant Band Depth [nm] selected by user '''
+
+    if isinstance(spectral_array, xr.DataArray):
+        constant_band = spectral_array.sel(wavelength=constant_band, method='nearest')
+        peak = spectral_array.sel(wavelength=slice(w1, w2))
+        endpoints = peak.isel(wavelength=[0, -1])
+        continuum = endpoints.interp_like(peak, method='linear')
+        crs = 1 - (peak / continuum).clip(1e-8, 1)
+        ANCB = crs.integrate('wavelength') / constant_band
         ANCB = client.compute(ANCB)
         ANCB_xda = ANCB.result()
         ANCB_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -570,28 +641,33 @@ def f_ANCB(spectral_array, wrange1, wrange2, CBD, bands=None, client=None):
             bands = list(spectral_array.index.values)
             samples = list(spectral_array.columns.values)
 
+        # Assigns negative and zero values the minimum value found in the imager else continuum removal and
+        # interpolation functions dont work
+        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+        unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
+
         # crop spectral region where ANCB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
+        crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
         # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
+        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
 
         # find constant band depth for every spectrum (column)
-        temp = [abs(x - CBD) for x in bands]
-        CBD_index = temp.index(min(temp))
+        temp = [abs(x - constant_band) for x in bands]
+        constant_band_index = temp.index(min(temp))
 
-        CBD = cr_unfold_spec[:, CBD_index, ]
+        constant_band = cr_unfold_spec[:, constant_band_index, ]
 
         # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
         AUC = np.trapz(cr_unfold_spec, bands, axis=1)
 
         # computation of the ANCB
-        ANCB = AUC / CBD
+        ANCB = AUC / constant_band
 
     if spectral_array.ndim == 3:
         ANCB = np.reshape(ANCB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANCB
     else:
-        pd.DataFrame(data=ANCB, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ANCB, index='ANCB', columns=samples)  # 1st row as the column names
         return ANCB
 
 
@@ -664,7 +740,7 @@ def f_triPRI(spectral_array, w1, w2, w3, bands=None, client=None):
         triPRI = np.reshape(triPRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return triPRI
     else:
-        pd.DataFrame(data=triPRI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=triPRI, index='triPR', columns=samples)  # 1st row as the column names
         return triPRI
 
     # %% ##########################################################################
@@ -730,7 +806,7 @@ def f_PRI(spectral_array, w1, w2, bands=None, client=None):
         PRI = np.reshape(PRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PRI
     else:
-        pd.DataFrame(data=PRI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=PRI, index='PRI', columns=samples)  # 1st row as the column names
         return PRI
 
 
@@ -793,7 +869,7 @@ def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
         PSRI = np.reshape(PSRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PSRI
     else:
-        pd.DataFrame(data=PSRI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=PSRI, index='PSRI', columns=samples)  # 1st row as the column names
         return PSRI
 
     # %% ##########################################################################
@@ -849,7 +925,7 @@ def f_CCI(spectral_array, w1, w2, bands=None, client=None):
         CCI = np.reshape(CCI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CCI
     else:
-        pd.DataFrame(data=CCI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=CCI, index='CCI', columns=samples)  # 1st row as the column names
         return CCI
 
 
@@ -915,7 +991,7 @@ stress-related pigments. Reflectance data should be scaled from 0 to 1.
         CRI = np.reshape(CRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CRI
     else:
-        pd.DataFrame(data=CRI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=CRI, index='CRI', columns=samples)  # 1st row as the column names
         return CRI
 
     # %% ##########################################################################
@@ -993,7 +1069,7 @@ def f_ARI1(spectral_array, w1, w2=None, bands=None, client=None):
         ARI1 = np.reshape(ARI1, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ARI1
     else:
-        pd.DataFrame(data=ARI1, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ARI1, index='ARI1', columns=samples)  # 1st row as the column names
         return ARI1
 
     # %% ##########################################################################
@@ -1054,7 +1130,7 @@ def f_ARI2(spectral_array, w1, w2, w3, bands=None, client=None):
         ARI2 = np.reshape(ARI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ARI2
     else:
-        pd.DataFrame(data=ARI2, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=ARI2, index='ARI2', columns=samples)  # 1st row as the column names
         return ARI2
 
     # %% ##########################################################################
@@ -1119,7 +1195,7 @@ def f_TVI(spectral_array, w1, w2, w3, bands=None, client=None):
         TVI = np.reshape(TVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TVI
     else:
-        pd.DataFrame(data=TVI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=TVI, index='TVI', columns=samples)  # 1st row as the column names
         return TVI
 
     # %% ##########################################################################
@@ -1177,27 +1253,28 @@ def f_TTVI(spectral_array, w1, w2, w3, bands=None, client=None):
         TTVI = np.reshape(TTVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TTVI
     else:
-        pd.DataFrame(data=TTVI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=TTVI, index='TTVI', columns=samples)  # 1st row as the column names
         return TTVI
 
     # %% ##########################################################################
 
-
-def f_PSSR(spectral_array, w1, w2, bands=None, client=None):
+def f_SR(spectral_array, w1, w2, bands=None, client=None):
     """
+    Index computation for two simple bands
+    Several options available, some examples:
     Pigment Specific Simple Ratio PSSR PSSRc = R800/R500 Blackburn (1998)
     Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
     """
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        PSSR = w2 / w1
-        PSSR= client.compute(PSSR)
-        PSSR_xda = PSSR.result()
-        PSSR_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        SR = w2 / w1
+        SR = client.compute(SR)
+        SR_xda = SR.result()
+        SR_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        PSSR_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return PSSR_xda
+        SR_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return SR_xda
     else:
         # unfold data cube 3D to 2D
         if spectral_array.ndim == 3:
@@ -1216,22 +1293,22 @@ def f_PSSR(spectral_array, w1, w2, bands=None, client=None):
 
         # calculate number of pixels to process
         rows = unfold_spec.shape[0]
-        PSSR = np.zeros(rows, dtype=float)
-        PSSR[:] = -1
+        SR = np.zeros(rows, dtype=float)
+        SR[:] = -1
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
             w1 = unfold_spec[r, w1_index]
             w2 = unfold_spec[r, w2_index]
             if w1 != 0 and w2 != 0:
-                PSSR[r] = w2 / w1
+                SR[r] = w2 / w1
 
     if spectral_array.ndim == 3:
-        PSSR = np.reshape(PSSR, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return PSSR
+        SR = np.reshape(SR, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return SR
     else:
-        pd.DataFrame(data=PSSR, index='index', columns=samples)  # 1st row as the column names
-        return PSSR
+        pd.DataFrame(data=SR, index='SR', columns=samples)  # 1st row as the column names
+        return SR
 
 
 # %% ##########################################################################
@@ -1292,7 +1369,7 @@ def f_SIPI(spectral_array, w1, w2, w3, bands=None, client=None):
         SIPI = np.reshape(SIPI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return SIPI
     else:
-        pd.DataFrame(data=SIPI, index=bands, columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=SIPI, index='SIPI', columns=samples)  # 1st row as the column names
         return SIPI
 
         # %% ##########################################################################
@@ -1352,7 +1429,7 @@ def f_RGRI(spectral_array, w1, w2, bands=None, client=None):
         RGRI = np.reshape(RGRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return RGRI
     else:
-        pd.DataFrame(data=RGRI, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=RGRI, index='RGRI', columns=samples)  # 1st row as the column names
         return RGRI
 
 
@@ -1427,13 +1504,13 @@ def f_PRI_norm(spectral_array, w1, w2, w3, w4, w5, bands=None, client=None):
         PRI_norm = np.reshape(PRI_norm, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PRI_norm
     else:
-        pd.DataFrame(data=PRI_norm, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=PRI_norm, index='PRI_norm', columns=samples)  # 1st row as the column names
         return PRI_norm
 
 
 # %% ##########################################################################
 
-def f_LWVI_2(spectral_array, w1, w2, bands=None, client=None):
+def f_LWVI2(spectral_array, w1, w2, bands=None, client=None):
     """
     LWVI_2: (R1094 − R1205)/(R1094 + R1205)
     """
@@ -1441,13 +1518,13 @@ def f_LWVI_2(spectral_array, w1, w2, bands=None, client=None):
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        LWVI_2 = (w1 - w2) / (w1 + w2)
-        LWVI_2 = client.compute(LWVI_2)
-        LWVI_2_xda = LWVI_2.result()
-        LWVI_2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        LWVI2 = (w1 - w2) / (w1 + w2)
+        LWVI2 = client.compute(LWVI2)
+        LWVI2_xda = LWVI2.result()
+        LWVI2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        LWVI_2_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return LWVI_2_xda
+        LWVI2_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return LWVI2_xda
     else:
         # unfold data cube 3D to 2D
         if spectral_array.ndim == 3:
@@ -1466,212 +1543,22 @@ def f_LWVI_2(spectral_array, w1, w2, bands=None, client=None):
 
         # calculate number of pixels to process
         rows = unfold_spec.shape[0]
-        LWVI_2 = np.zeros(rows, dtype=float)
-        LWVI_2[:] = -1
+        LWVI2 = np.zeros(rows, dtype=float)
+        LWVI2[:] = -1
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
             w1 = unfold_spec[r, w1_index]
             w2 = unfold_spec[r, w2_index]
             if w1 != 0 and w2 != 0:
-                LWVI_2[r] = (w1 - w2) / (w1 + w2)
+                LWVI2[r] = (w1 - w2) / (w1 + w2)
 
     if spectral_array.ndim == 3:
-        LWVI_2 = np.reshape(LWVI_2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return LWVI_2
+        LWVI2 = np.reshape(LWVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return LWVI2
     else:
-        pd.DataFrame(data=LWVI_2, index='index', columns=samples)  # 1st row as the column names
-        return LWVI_2
-
-
-# %% ##########################################################################
-def f_AUC1200(spectral_array, wrange1, wrange2, bands=None, client=None):
-    """
-     Area Under the Curve (AUC): is a continuum removal technique
-     applied to a spectral region to enhance the specific absorption features
-     of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
-    """
-
-    if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        AUC1200 = (w2 - w1) / (w2 + w1)
-        AUC1200 = client.compute(AUC1200)
-        AUC1200_xda = AUC1200.result()
-        AUC1200_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        AUC1200_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return AUC1200_xda
-    else:
-        # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
-            # unfold data cube 3D to 2D
-            unfold_spec = spectral_array.reshape(-1, len(bands))
-        else:
-            unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
-
-        # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
-        # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
-
-        # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC1200 = np.trapz(cr_unfold_spec, axis=1)
-
-    if spectral_array.ndim == 3:
-        AUC1200 = np.reshape(AUC1200, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return AUC1200
-    else:
-        pd.DataFrame(data=AUC1200, index='index', columns=samples)  # 1st row as the column names
-        return AUC1200
-
-# # %% ##########################################################################
-
-def f_AUC1450(spectral_array, wrange1, wrange2, bands=None, client=None):
-    """
-    Area Under the Curve (AUC): is a continuum removal technique
-    applied to a spectral region to enhance the specific absorption features
-    of biochemical constituents by normalising # F1200_area Based on continuum points at 1120nm and 1268nm for water content
-    """
-    if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        AUC1450 = (w2 - w1) / (w2 + w1)
-        AUC1450 = client.compute(AUC1450)
-        AUC1450_xda = AUC1450.result()
-        AUC1450_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        AUC1450_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return AUC1450_xda
-    else:
-        # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
-            # unfold data cube 3D to 2D
-            unfold_spec = spectral_array.reshape(-1, len(bands))
-        else:
-            unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
-
-        # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
-        # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
-
-        # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC1450 = np.trapz(cr_unfold_spec, axis=1)
-
-    if spectral_array.ndim == 3:
-        AUC1450 = np.reshape(AUC1450, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return AUC1450
-    else:
-        pd.DataFrame(data=AUC1450, index='index', columns=samples)  # 1st row as the column names
-        return AUC1450
-
-
-# # %% ##########################################################################
-def f_ANMB1200(spectral_array, wrange1, wrange2, bands=None, client=None):
-    """
-    This is script computing the ANMB optical index from reflectance
-    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1250: between 1120nm and 1268nm for water content
-    """
-
-    if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        ANMB1200 = (w2 - w1) / (w2 + w1)
-        ANMB1200 = client.compute(ANMB1200)
-        ANMB1200_xda = ANMB1200.result()
-        ANMB1200_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        ANMB1200_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return ANMB1200_xda
-    else:
-        # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
-            # unfold data cube 3D to 2D
-            unfold_spec = spectral_array.reshape(-1, len(bands))
-        else:
-            unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
-
-        # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
-        # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
-
-        # find maximun band depth for every spectrum (column)
-        MBD = np.amax(cr_unfold_spec, axis=1)
-
-        # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, 'index', axis=1)
-
-        # computation of the ANMB
-        ANMB1200 = AUC / MBD
-
-    if spectral_array.ndim == 3:
-        ANMB1200 = np.reshape(ANMB1200, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return ANMB1200
-    else:
-        pd.DataFrame(data=ANMB1200, index='index', columns=samples)  # 1st row as the column names
-        return ANMB1200
-
-
-# # %% ##########################################################################
-def f_ANMB1450(spectral_array, wrange1, wrange2, bands=None, client=None):
-    """
-    This is script computing the ANMB optical index from reflectance
-    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1450: F1450_area / F1450_depth between 1305, 1648 for water content
-    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    waveMBD = wavelength of the Maximal Bend Depth [nm] # ANMB_1450: F1450_area / F1450_depth between 1305, 1648 for water content
-    """
-
-    if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        ANMB1450 = (w2 - w1) / (w2 + w1)
-        ANMB1450= client.compute(ANMB1450)
-        ANMB1450_xda = ANMB1450.result()
-        ANMB1450_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        ANMB1450_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return ANMB1450_xda
-    else:
-        # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
-            # unfold data cube 3D to 2D
-            unfold_spec = spectral_array.reshape(-1, len(bands))
-        else:
-            unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
-
-        # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = specf.f_spectra_crop(unfold_spec, bands, wrange1, wrange2)
-        # apply continuum removal
-        cr_unfold_spec = specf.f_continuum_removal(crop_unfold_spec, bands)
-
-        # find maximun band depth for every spectrum (column)
-        MBD = np.amax(cr_unfold_spec, axis=1)
-
-        # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
-
-        # computation of the ANMB
-        ANMB1450 = AUC / MBD
-
-    if spectral_array.ndim == 3:
-        ANMB1450 = np.reshape(ANMB1450, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return ANMB1450
-    else:
-        pd.DataFrame(data=ANMB1450, index='index', columns=samples)  # 1st row as the column names
-        return ANMB1450
-
+        pd.DataFrame(data=LWVI2, index='LWVI2', columns=samples)  # 1st row as the column names
+        return LWVI2
 
 # # %% ##########################################################################
 
@@ -1719,18 +1606,18 @@ def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
         IOW2 = np.reshape(IOW2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return IOW2
     else:
-        pd.DataFrame(data=IOW2, index='index', columns=samples)  # 1st row as the column names
+        pd.DataFrame(data=IOW2, index='IOW2', columns=samples)  # 1st row as the column names
         return IOW2
 
 
-# # %% ##########################################################################
-# F1200_depth Based on continuum points at 1120nm and 1268nm
-# # %% ##########################################################################
-# F1450_depth Based on continuum points at 1305nm and 1648nm
-# # %% ##########################################################################
 
 
+# # %% ##########################################################################
+# normalized difference nitrogen index (NDNI, Serrano et al., 2002), normalized difference
+# NDNI = [log(1/R1520) 􀀀 log(1/R1680) ]/[log(1/R1520)+log(1/R1680)]
 
+# PWI R900/R970 Penuelas et al. (1997)
+# RDVI (R800 − R670)/√R800 + R670 Roujean and Breon (1995)
 
 # Enhanced vegetation index
 
@@ -1843,10 +1730,7 @@ def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
 # PSRI (R678 − R500/R750 Merzlyak et al. (1999)
 # PSSR R800/R635 Blackburn (1998)
 # PSND (R800 − R470)/(R800 − R470) Blackburn (1998)
-# PWI R900/R970 Penuelas et al. (1997)
-# RDVI (R800 − R670)/
-# √
-# R800 + R670 Roujean and Breon (1995)
+
 # REP_LE Red-edge position through linear extrapolation. Cho and Skidmore (2006)
 # REP_Li Rre = (R670 + R780)/2 Guyot and Baret (1988)
 # 700 + 40 · ((Rre − R700)/(R740 − R700))

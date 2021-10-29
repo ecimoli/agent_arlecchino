@@ -173,8 +173,8 @@ def savgol(spectral_array, bands, win_len, polynumb):
 # %% ##########################################################################
 
 def continuum_removal(spectral_array, bands):
-    # This function has a dependencies on pysptools which uses a special type of object that includes spectrums and bands as lists,
-    # thus requires conversion into array.
+    # This function has a dependencies on pysptools which uses a special type of object that includes spectrums and
+    # bands as lists, thus requires conversion into array.
 
     if spectral_array.ndim == 3:
         # unfold data cube 3D to 2D
@@ -236,7 +236,48 @@ def spectral_bin(spectral_array, bands, bin_size):
 
 # %% ##########################################################################
 
-# derivatives 
+# derivatives
+#
+# class Derivative(SpectralIndex):
+#
+#     def __init__(self, w: float, derivative: int,
+#                  polyorder = None, window = 10):
+#         self.w = w
+#         self.derivative = derivative
+#         self.polyorder = polyorder
+#         self.window = window
+#
+#     def fit(self, X, y = None, **fit_params):
+#         _check_W_range(X, self.w)
+#         if self.polyorder is None:
+#             self.polyorder = self.derivative + 1
+#         assert self.polyorder > self.derivative
+#
+#         if self.window % 2 == 0:
+#             self.window += 1
+#
+#         return self
+#
+#     def transform(self, X: xr.DataArray):
+#         """
+#         Take 3*window sections on either side of w
+#         Find the smooothed derivative
+#         """
+#         Xsel = X.sel(
+#             W=slice(self.w - 3 * self.window, self.w + 3 * self.window))
+#         axis = X.get_axis_num('W')
+#         out = xr.apply_ufunc(savgol_filter,
+#                              Xsel,
+#                              # input_core_dims=[['W']],
+#                              kwargs=dict(
+#                                  window_length=self.window,
+#                                  polyorder=self.polyorder,
+#                                  deriv=self.derivative,
+#                                  axis=axis
+#                                  )
+#                              ).sel(W=self.w, method='nearest')
+#         out.name = str(self)
+#         return out
 
 # %% ##########################################################################
 

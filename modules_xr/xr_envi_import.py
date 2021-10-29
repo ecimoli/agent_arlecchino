@@ -138,6 +138,15 @@ def load_envi_rioxr(header_file, data_file=None, band=None, x=None, y=None) -> x
     # renames coordinates
     cube.coords['wavelength'] = ('band', header['wavelength'])
     cube = cube.swap_dims({'band': 'wavelength'})
-    cube.rename({'x': 'longitude', 'y': 'latitude'})
+    cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
+    return cube
 
+def load_tif_rioxr(data_file, wavelength=None, band=None, x=None, y=None):
+    """Loads an tif file using rasterio xarray, adds useful metadata to the xarrays
+    such as wavelengths. This fuction is useful for micasense data, and you define wevelengths in the arguments"""
+
+    cube = rioxr.open_rasterio(data_file, chunks={'band': band, 'x': x, 'y': y})
+    cube.coords['wavelength'] = ('band', wavelength)
+    cube = cube.swap_dims({'band': 'wavelength'})
+    cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
     return cube
