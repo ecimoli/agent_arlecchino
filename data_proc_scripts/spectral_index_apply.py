@@ -43,14 +43,11 @@ hdr_out = data_folder_out / "traits_indices.hdr"
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 
-ENVI = True
-TIF = False
 xarray = True
 ndarray = False
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 daskreport_name = data_folder_in / 'dask-report.html'
 
-DATAFRAME = True
 
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
@@ -67,17 +64,17 @@ print("Open browser and enter the following URL for Dask dashboard: " + str(clie
 input("Press Enter to continue...")
 t0 = time.perf_counter()
 
-if ENVI:
+if str(img_file).endswith(('.bsq', '.bil', '.dat')):
     if xarray:
         # open xarray with chunks creates a dask array
         img_array = load_envi_rioxr(hdr_file, img_file, band=1, x=3000, y=3000)
-
+        img_bands = img_array.coords['wavelength'].values
     elif ndarray:
         # import image and geodata from ENVI format into a numpy array
         img_array, alpha, GeoTransform, geodata, Projection, envi_data, hdr_data, img_bands, \
         driver = read_array(str(img_file), str(hdr_file))
 
-if TIF:  # TODO improve and verify
+if str(img_file).endswith(('.tif', '.TIFF')):  # TODO improve and verify
     if xarray:
         # import image and geodata from GeoTif format into a chunked datarray
         img_array = load_tif_rioxr(img_file, bands=multi_bands, band=1, x=300, y=300)
@@ -87,7 +84,7 @@ if TIF:  # TODO improve and verify
         # create or import bands vector for GeoTif
         img_bands = multi_bands
 
-if DATAFRAME:  # TODO improve and verify
+if str(img_file).endswith('.csv'):   # TODO improve and verify
     img_array = pd.read_csv(img_file, sep=';', index_col=0)
     index_stack = pd.DataFrame()
 
@@ -99,7 +96,7 @@ print("It took %.3f second to read the file" % (tdiff))
 # %% apply mask / clear outliers / convert nans / negative noi
 # for xarray
 img_array.fillna(0)  # convert nans to zeros
-img_array = img_array.where(img_array=0)
+img_array = img_array.where(img_array != 0) # convert zeros to nans
 
 # for ndarray
 img_array[np.isnan(img_array)] = 0  # convert nans to zeros
@@ -110,18 +107,21 @@ t2 = time.perf_counter()
 tdiff = t2 - t0
 print("It took %.3f second for this code to run" % (tdiff))
 
-# %%NDVI mask
-NDVI_proc = f_NDVI(spectral_array=img_array, bands=img_bands, w1=550, w2=800,
+# %% NDVI mask
+#  preprocessing for xarray
+NDVI_proc = f_NDVI(spectral_array=img_array, w1=550, w2=800,
                    client=client)  # 490:570  800:550  750:705
-# %% preprocessing for xarray
-NDVI_mask = (NDVI_proc >= 0.5) & (NDVI_proc <= 1)
+NDVI_mask = (NDVI_proc >= 0.4) & (NDVI_proc <= 1)
+img_array = img_array.where(NDVI_mask)
 
 # %% preprocessing for ndarray
-
-NDVI_mask = (NDVI_proc >= 0.5) & (NDVI_proc <= 1)
+NDVI_proc = f_NDVI(spectral_array=img_array, bands=img_bands, w1=550, w2=800,
+                   client=client)  # 490:570  800:550  750:705
+NDVI_mask = (NDVI_proc >= 0.4) & (NDVI_proc <= 1)
 _, NDVI_mask_multi = np.broadcast_arrays(img_array, NDVI_mask[..., None])
 img_array = np.where(NDVI_mask_multi, img_array, 0)
 
+# %%
 # crop array dimensions
 img_array, img_bands = spectra_crop(img_array, img_bands, 400, 850)
 
@@ -136,6 +136,7 @@ stats_view(img_array, img_bands)
 
 # %% APPLY SPECTRAL INDICES
 with performance_report(filename=daskreport_name):
+
     if 'NDI' in index_list:
         # NDI
         NDI_proc = f_NDI(spectral_array=img_array, w1=587, w2=621, bands=img_bands, client=client)
@@ -275,7 +276,7 @@ with performance_report(filename=daskreport_name):
     if 'ANMB' in index_list:
         # ANMB
         ANMB_proc = f_ANMB(img_array, w1=650, w2=725, bands=img_bands, client=client)
-        index_view(ANMB_proc, 40, 55)
+        index_view(ANMB_proc)
         file_out = data_folder_out / "ANMB_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ANMB_proc.rio.to_raster(file_out)
@@ -286,7 +287,7 @@ with performance_report(filename=daskreport_name):
 
     if 'ANCB' in index_list:
         # ANCB
-        ANCB_proc = f_ANCB(img_array, w1=650, w2=700, w3=675, bands=img_bands, client=client)
+        ANCB_proc = f_ANCB(img_array, w1=650, w2=700, constant_band=675, bands=img_bands, client=client)
         index_view(ANCB_proc)
         file_out = data_folder_out / "ANCB_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
@@ -294,7 +295,7 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(ANCB_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(ANCB_proc_proc, ignore_index=True)
+            index_stack = index_stack.append(ANCB_proc, ignore_index=True)
 
     if 'PRI_canopy' in index_list:
         # PRI_canopy
@@ -306,7 +307,7 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(PRI_canopy_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(PRI_canopy, ignore_index=True)
+            index_stack = index_stack.append(PRI_canopy_proc, ignore_index=True)
 
     if 'PRI_leaf' in index_list:
         # PRI_leaf
@@ -342,7 +343,7 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(CCI_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(ARI1_proc, ignore_index=True)
+            index_stack = index_stack.append(CCI_proc, ignore_index=True)
 
     if 'ARI1' in index_list:
         # ARI1
@@ -582,7 +583,7 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(CBD1450_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(CBD1450, ignore_index=True)
+            index_stack = index_stack.append(CBD1450_proc, ignore_index=True)
 
     if 'SR1100' in index_list:
         # SR1100

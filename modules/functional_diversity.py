@@ -160,7 +160,7 @@ def diversity_calculator(density, prob_threshold, voxel, kernel_dim):
 # of their distribution in mathematical space (see below).I shall make it
 '''
 
-# TODO add dissimilarity matrix
+# TODO add other metrics
 
 if __name__ == '__main__':
     # set up an argument parser for the cmd line execution (sorry :()
