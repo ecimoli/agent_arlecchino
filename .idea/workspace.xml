@@ -5,10 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
+      <change afterPath="$PROJECT_DIR$/data_proc_scripts/Swansea_FX17_Ryan.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/functional_diversity.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/regression_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/regression_stats.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_xr/xr_envi_import.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/xr_envi_import.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,16 +53,17 @@
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
     <property name="com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File" value="Python" />
-    <property name="last_opened_file_path" value="$USER_HOME$/Downloads/Flox for Emiliano.ipynb" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$/data_proc_scripts" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.selected.package.eslint" value="(autodetect)" />
     <property name="node.js.selected.package.tslint" value="(autodetect)" />
     <property name="run.code.analysis.last.selected.profile" value="aDefault" />
-    <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PythonContentEntriesConfigurable" />
+    <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable" />
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\modules_xr" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
@@ -194,7 +198,18 @@
       <workItem from="1635477300600" duration="1576000" />
       <workItem from="1635479059670" duration="2061000" />
       <workItem from="1635713359028" duration="15008000" />
-      <workItem from="1635730181067" duration="13686000" />
+      <workItem from="1635730181067" duration="43155000" />
+      <workItem from="1636000424873" duration="10987000" />
+      <workItem from="1636067325591" duration="312000" />
+      <workItem from="1636067726853" duration="4774000" />
+      <workItem from="1636073666994" duration="30000" />
+      <workItem from="1636073890390" duration="421000" />
+      <workItem from="1636074343959" duration="284000" />
+      <workItem from="1636074697415" duration="325000" />
+      <workItem from="1636075066845" duration="83000" />
+      <workItem from="1636075343665" duration="365000" />
+      <workItem from="1636075929081" duration="447000" />
+      <workItem from="1636076410566" duration="1240000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -280,7 +295,14 @@
       <option name="project" value="LOCAL" />
       <updated>1635478885607</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="std upload">
+      <created>1635822896610</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1635822896610</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

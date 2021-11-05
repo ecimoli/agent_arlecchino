@@ -88,6 +88,8 @@ def _process_envi_fields(HDR: dict) -> dict:
         dtype = 'uint8'
     elif data_type > 8:
         dtype = 'uint16'
+    elif data_type == 2:
+        dtype = 'int16'
 
     wavelength_arr = HDR['wavelength']
     # remove the { & } at the start and end, and interpret as float

@@ -49,7 +49,7 @@ def calculate_kde(rescale_option="normalise", cutoff_percentile=(0.5, 99.5), ker
     return
 
 
-def generate_voxel(voxel_size, ndim):
+def generate_voxel(voxel_size, min, max, ndim):
     """
     Generates a 3D voxel space that represents regularly spaced intervals along a dimension.
     Values represent each possible combination of values between the number of input axes.
@@ -58,9 +58,23 @@ def generate_voxel(voxel_size, ndim):
     :param ndim: number of input variables (number of input files originally)
     :return: Array. N-dimensional array
     """
-    voxrange = np.linspace(0., 1., voxel_size + 1)  # TODO this needs to accept different ranges of values
+    voxrange = np.linspace(min, max, voxel_size + 1)
     voxgrid = np.array(np.meshgrid(*[voxrange] * ndim)).T.reshape(-1, ndim)
     return voxgrid
+
+def generate_voxel(voxel_size, min, max, ndim):
+    """
+    Generates a 3D voxel space that represents regularly spaced intervals along a dimension.
+    Values represent each possible combination of values between the number of input axes.
+
+    :param voxel_size:
+    :param ndim: number of input variables (number of input files originally)
+    :return: Array. N-dimensional array
+    """
+    xx, yy = np.mgrid[min:max:10j, min:max:10j]
+    positions = np.vstack([xx.ravel(), yy.ravel()])
+    sample_grid = np.vstack([yy.ravel(), xx.ravel()]).T
+    return sample_grid
 
 
 def kernel_density(kernel, kernel_bandwidth, voxgrid):
@@ -80,7 +94,24 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
         kde.fit(sub_array)
         holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-    return holding_array, kde
+    return holding_array
+
+def kernel_density_2d(x, y, bandwidth, xbins=100j, ybins=100j, **kwargs):
+    """Build 2D kernel density estimate (KDE)."""
+
+    # create grid of sample locations (default: 100x100)
+    xx, yy = np.mgrid[x.min():x.max():xbins,
+                      y.min():y.max():ybins]
+
+    xy_sample = np.vstack([yy.ravel(), xx.ravel()]).T
+    xy_train = np.vstack([y, x]).T
+
+    kde_skl = KernelDensity(bandwidth=bandwidth, **kwargs)
+    kde_skl.fit(xy_train)
+
+    # score_samples() returns the log-likelihood of the samples
+    z = np.exp(kde_skl.score_samples(xy_sample))
+    return xx, yy, np.reshape(z, xx.shape)
 
 def calculate_fric(density, prob):
     """
@@ -92,7 +123,6 @@ def calculate_fric(density, prob):
     """
     fric = np.count_nonzero(density > prob, axis=0) / np.count_nonzero(density > 0, axis=0)
     return fric
-
 
 def calculate_frev(density, voxel_size):
     """

@@ -20,6 +20,7 @@ import dask
 from dask.distributed import Client, progress
 from dask.distributed import performance_report
 
+
 #  import HSS modules
 
 from modules.import_export import *
@@ -27,6 +28,7 @@ from modules.spectral_indices import *
 from modules.visualization import *
 from modules_xr.xr_envi_import import *
 from modules.spectral_functions import *
+from modules.regression_stats import *
 
 # %% import entire ENVI image data
 # define working folders and files
@@ -53,7 +55,8 @@ daskreport_name = data_folder_in / 'dask-report.html'
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
               'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm']
-# index_list = ['LWVI2', 'ANMB1450', 'ANMB1200', 'AUC1450', 'AUC1200', 'IOW2', 'NRI1', 'NRI2', 'CBD1200', 'CBD1450', 'SR1100']
+
+index_list = ['LWVI2', 'ANMB1450', 'ANMB1200', 'AUC1450', 'AUC1200', 'IOW2', 'NRI1', 'NRI2', 'CBD1200', 'CBD1450', 'SR1100']
 
 
 # %% import data
@@ -503,7 +506,7 @@ with performance_report(filename=daskreport_name):
 
     if 'ANMB1200' in index_list:
         # ANMB1200
-        ANMB1200_proc = f_ANMB(spectral_array=img_array, w1=1120, w3=1268, bands=img_bands, client=client)
+        ANMB1200_proc = f_ANMB(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
         index_view(ANMB1200_proc)
         file_out = data_folder_out / "ANMB1200_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
@@ -515,7 +518,7 @@ with performance_report(filename=daskreport_name):
 
     if 'ANMB1450' in index_list:
         # ANMB1450
-        ANMB1450_proc = f_ANMB(spectral_array=img_array, w1=1305, w3=1648, bands=img_bands, client=client)
+        ANMB1450_proc = f_ANMB(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
         index_view(ANMB1450_proc)
         file_out = data_folder_out / "ANMB1450_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
@@ -527,7 +530,7 @@ with performance_report(filename=daskreport_name):
 
     if 'IOW2' in index_list:
         # IOW2
-        IOW2_proc = f_IOW2(spectral_array=img_array, w1=1126, w3=1193, bands=img_bands, client=client)
+        IOW2_proc = f_IOW2(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
         index_view(IOW2_proc)
         file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
@@ -596,16 +599,3 @@ with performance_report(filename=daskreport_name):
             array2geotiff(SR1100_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(SR1100_proc, ignore_index=True)
-
-# %% OUTPUT STACKED IMAGE TO SELECTED OUT FILE (work in progress)
-
-# output in ENVI format without georeferencing
-array2envi(hdr_out, img_array, dtype=np.float32, ext='bsq', interleave='bsq')
-
-# output modified single band georeferenced image data in geoTIF or other GDAL formats
-
-array2geotiff(NDI_proc, GeoTransform, file_out, gdal_driver='GTiff')
-
-# output a hyperspectral or multispectral image with georeferencing
-
-array2geoenvi(img_array, GeoTransform, Projection, file_out, driver)
