@@ -7,6 +7,7 @@ Created on Tue Oct 20 12:31:09 2020
 import sys
 import numpy as np
 import spectral as spy
+import seaborn as sns
 import napari
 import rasterio as rio
 from rasterio.plot import show, show_hist
@@ -14,7 +15,7 @@ import numpy as np
 import os
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
-
+from modules.functional_diversity import *
 
 # %% visualization
 
@@ -129,15 +130,15 @@ def trait_composite(stack, r, g, b):
     return view
 
 
-def trait_scatter(stack, colormap=None):
+def trait_scatter(stack, hull=None, colormap=None):
     if colormap is None:
         colormap = None
 
     fig = plt.figure()
 
-    x = stack[:, 0]
-    y = stack[:, 1]
-    z = stack[:, 2]
+    x = stack[:, :, 0].flatten()
+    y = stack[:, :, 1].flatten()
+    z = stack[:, :, 2].flatten()
 
     ax = fig.add_subplot(111, projection='3d')
     pnt3d = ax.scatter(x, y, z, c=colormap)
@@ -148,6 +149,8 @@ def trait_scatter(stack, colormap=None):
     cbar = plt.colorbar(pnt3d)
     cbar.set_label("Values (units)")
     plt.show()
+    if hull is not None:
+
 
 
 def trait_hist(stack, bins_size): # TODO improve , understand and complete
@@ -175,6 +178,89 @@ def index_view(index_array):  # TODO improve index visualization figure, add tit
     ax.set_title(f'index processed')
     color_bar = fig.colorbar(proc_img_fig, extend='both')
     color_bar.minorticks_on()
+
+def kde_plot(trait_stack, kernels, pixel, minv, maxv, kernel_size, kernel_type = 'gaussian', bandwidth= 0.1,
+             trait_1d= None, trait_2d = None):
+    """
+     Plots kernel densities for different dimension up to three dimension of a selected pixel in the raveled
+     (np.ravel) image
+     """
+
+    xmin, xmax = minv, maxv
+    ymin, ymax = minv, maxv
+
+    ndim = trait_stack.shape[-1]  # define number of dimension of trait stack
+
+    # selects a pixel out of the bunch
+    pixel_1d = kernels[0, :, pixel].T
+    pixel_2d = kernels[0:2, :, pixel].T
+    pixel_3d = kernels[:, :, pixel].T
+
+    voxgrid_1d, voxmesh_1d = generate_voxel(voxel_size, min_value, max_value, 1)
+    voxgrid_2d, voxmesh_2d = generate_voxel(voxel_size, min_value, max_value, 2)
+    voxgrid_3d, voxmesh_3d = generate_voxel(voxel_size, min_value, max_value, 3)
+
+    # Plot a 1D density
+    # Plot normal histogram of a pixel
+
+    plt.hist(pixel_1d, bins=voxgrid_1d, align='left', histtype='bar', edgecolor='black')
+    plt.xticks(voxgrid_1d)
+    plt.plot(pixel_1d, np.full(pixel_1d.shape[0], -0.01), "+k")
+
+    # Calculate the pixel KDE
+    kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_1d.reshape(-1, 1))
+
+    # Plot KDE
+    cont_samples = np.linspace(0, 1, 1000)[:, np.newaxis]
+    log_dens = kde.score_samples(cont_samples.reshape(-1, 1))
+    plt.plot(cont_samples.reshape(-1, 1), np.exp(log_dens), color='darkorange', lw=2,
+             linestyle='-', label=kernel_type)
+    sns.kdeplot(pixel_1d)
+
+    # Plot histogram of samples from KDE
+    log_dens_pixels = kde.score_samples(voxgrid_1d.reshape(-1, 1))
+    plt.plot(pixel_1d, np.full(pixel_1d.shape[0], -0.01), "+k")
+    plt.fill(voxgrid_1d, np.exp(log_dens_pixels), c='cyan')
+    plt.show()
+
+    # Plot a 2D density
+    # Plot normal histogram of a pixel across all dimensions
+    plt.hist(pixel_2d, bins=voxgrid_1d, align='left', histtype='bar', edgecolor='black')
+    plt.xticks(voxgrid_1d)
+    plt.plot(pixel_2d, np.full(pixel_2d.shape[0], -0.01), "+k")
+
+    # Perform the kernel density estimate
+    kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_2d)
+    z = np.exp(kde.score_samples(voxgrid_2d))
+    zz = np.reshape(z, voxmesh_2d[0].shape)
+
+    # plot continuous
+    fig = plt.figure()
+    ax = fig.gca()
+    ax.set_xlim(xmin, xmax)
+    ax.set_ylim(ymin, ymax)
+    # Contourf plot
+    cfset = ax.contourf(voxmesh_2d[0, :, :], voxmesh_2d[1, :, :], zz, cmap='Blues')
+
+    sns.kdeplot(data=pixel_2d, x=pixel_2d[:, 1], y=pixel_2d[:, 0], shade=True)
+
+    # # Contour plot
+    # cset = ax.contour(voxmesh_2d[0, :, :], voxmesh_2d[1, :, :], zz, colors='k')
+    # # Label plot
+    # ax.clabel(cset, inline=1, fontsize=10)
+    # ax.set_xlabel('Y1')
+    # ax.set_ylabel('Y0')
+
+    # Plot histogram of samples from KDE discrete as in Schneider
+    cm = plt.cm.get_cmap('RdYlBu')
+    xy = range(20)
+    z = xy
+    sc = plt.scatter(voxmesh_2d[0, :, :], voxmesh_2d[1, :, :], c=zz, vmin=0, vmax=20, s=80, cmap=cm)
+    plt.colorbar(sc)
+    plt.show()
+
+    # Plot a 3D density
+    # Plot normal histogram of a pixel across all dimensions
 
     ######################################################################################
 # TODO finish masking figure for vis module

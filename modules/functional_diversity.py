@@ -2,6 +2,7 @@ import multiprocessing as mp
 import argparse
 import numpy as np
 from sklearn.neighbors import KernelDensity
+from scipy.spatial import ConvexHull
 import os
 from scipy.spatial import distance
 import subprocess
@@ -59,23 +60,9 @@ def generate_voxel(voxel_size, min, max, ndim):
     :return: Array. N-dimensional array
     """
     voxrange = np.linspace(min, max, voxel_size + 1)
-    voxgrid = np.array(np.meshgrid(*[voxrange] * ndim)).T.reshape(-1, ndim)
-    return voxgrid
-
-def generate_voxel(voxel_size, min, max, ndim):
-    """
-    Generates a 3D voxel space that represents regularly spaced intervals along a dimension.
-    Values represent each possible combination of values between the number of input axes.
-
-    :param voxel_size:
-    :param ndim: number of input variables (number of input files originally)
-    :return: Array. N-dimensional array
-    """
-    xx, yy = np.mgrid[min:max:10j, min:max:10j]
-    positions = np.vstack([xx.ravel(), yy.ravel()])
-    sample_grid = np.vstack([yy.ravel(), xx.ravel()]).T
-    return sample_grid
-
+    voxmesh = np.array(np.meshgrid(*[voxrange] * ndim))
+    voxgrid = voxmesh.T.reshape(-1, ndim)
+    return voxgrid, voxmesh
 
 def kernel_density(kernel, kernel_bandwidth, voxgrid):
     """
@@ -96,24 +83,7 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return holding_array
 
-def kernel_density_2d(x, y, bandwidth, xbins=100j, ybins=100j, **kwargs):
-    """Build 2D kernel density estimate (KDE)."""
-
-    # create grid of sample locations (default: 100x100)
-    xx, yy = np.mgrid[x.min():x.max():xbins,
-                      y.min():y.max():ybins]
-
-    xy_sample = np.vstack([yy.ravel(), xx.ravel()]).T
-    xy_train = np.vstack([y, x]).T
-
-    kde_skl = KernelDensity(bandwidth=bandwidth, **kwargs)
-    kde_skl.fit(xy_train)
-
-    # score_samples() returns the log-likelihood of the samples
-    z = np.exp(kde_skl.score_samples(xy_sample))
-    return xx, yy, np.reshape(z, xx.shape)
-
-def calculate_fric(density, prob):
+def calculate_kde_fric(density, prob):
     """
     Calculates the functional richness index
 
@@ -124,7 +94,7 @@ def calculate_fric(density, prob):
     fric = np.count_nonzero(density > prob, axis=0) / np.count_nonzero(density > 0, axis=0)
     return fric
 
-def calculate_frev(density, voxel_size):
+def calculate_kde_feve(density, voxel_size):
     """
     Calculatues functional evenness
     :param density: Array. Calculated kernel density estimate for a pixel given as a log density
@@ -143,7 +113,7 @@ def calculate_frev(density, voxel_size):
     return summed
 
 
-def calculate_fdiv(density, prob_threshold, voxel, kernel_dim):
+def calculate_kde_fdiv(density, prob_threshold, voxel, kernel_dim):
     """
     Wrapper function for calculating the functional diversity.
 
@@ -191,6 +161,57 @@ def diversity_calculator(density, prob_threshold, voxel, kernel_dim):
 '''
 
 # TODO add other metrics
+
+def convex_hull_fric(stack, colormap=None):
+    if colormap is None:
+        colormap = None
+
+    fig = plt.figure()
+
+    x = stack[:, :, 0].flatten()
+    y = stack[:, :, 1].flatten()
+    z = stack[:, :, 2].flatten()
+
+    array_tuple = (x, y, z)
+    traits_flatten = np.vstack(array_tuple).T
+
+    hull = ConvexHull(traits_flatten)
+    # find centroid
+    cx = np.mean(hull.points[hull.vertices, 0])
+    cy = np.mean(hull.points[hull.vertices, 1])
+    cz = np.mean(hull.points[hull.vertices, 2])
+
+def convex_hull_feve(stack, colormap=None):
+    if colormap is None:
+        colormap = None
+
+    fig = plt.figure()
+
+    x = stack[:, :, 0].flatten()
+    y = stack[:, :, 1].flatten()
+    z = stack[:, :, 2].flatten()
+
+    array_tuple = (x, y, z)
+    traits_flatten = np.vstack(array_tuple).T
+
+    hull = ConvexHull(traits_flatten)
+
+def convex_hull_fdiv(stack, colormap=None):
+    if colormap is None:
+        colormap = None
+
+    fig = plt.figure()
+
+    x = stack[:, :, 0].flatten()
+    y = stack[:, :, 1].flatten()
+    z = stack[:, :, 2].flatten()
+
+    array_tuple = (x, y, z)
+    traits_flatten = np.vstack(array_tuple).T
+
+    hull = ConvexHull(traits_flatten)
+
+
 
 if __name__ == '__main__':
     # set up an argument parser for the cmd line execution (sorry :()

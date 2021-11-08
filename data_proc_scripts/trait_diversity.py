@@ -15,7 +15,8 @@ import time
 import os
 from pathlib import Path
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import axes3d
+from mpl_toolkits.mplot3d import Axes3D
+
 from sklearn.neighbors import KernelDensity
 import matplotlib as mpl
 import seaborn as sns
@@ -71,9 +72,8 @@ norm_min = 0.
 norm_max = 1.
 kernel_size = int(6)
 kernel_type = 'gaussian'
-bandwidth = float(0.01)
+bandwidth = float(0.1)
 voxel_size = int(10)
-cont_voxel_size = int(100)
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
 binsize = (norm_max - norm_min)/voxel_size
@@ -95,171 +95,64 @@ voxgrid = generate_voxel(voxel_size, 0., 1., trait_array[0].shape[-1])
 # Plot trait maps & hist & scatter
 trait_rgb(rescaled_array)
 trait_composite(rescaled_array, r=0, g=1, b=2)
-trait_scatter(rescaled_array)
+trait_scatter(rescaled_array[500:560, 570:630, :])
 trait_hist(rescaled_array, 100)
 # TODO add stats normalized
 
 #%%
-pixel_1d = kernel[0, :, 3].T
-pixel_2d = kernel[0:2, :, 3].T
-pixel_3d = kernel[:, :, 3].T
-voxgrid_1d = np.linspace(norm_min, norm_max, voxel_size + 1)
-voxgrid_2d = generate_voxel(voxel_size, 0., 1., 2)
-voxgrid_3d = generate_voxel(voxel_size, 0., 1., 3)
+pixel_1d = kernel[0, :, 10].T
+pixel_2d = kernel[0:2, :, 10].T
+pixel_3d = kernel[:, :, 10].T
 
-#%% Plots of TPDs
+voxgrid_1d, voxmesh_1d = generate_voxel(voxel_size, 0., 1., 1)
+voxgrid_2d, voxmesh_2d = generate_voxel(voxel_size, 0., 1., 2)
+voxgrid_3d, voxmesh_3d = generate_voxel(voxel_size, 0., 1., 3)
 
-# Plot a 1D density example
-# Plot normal histogram of a pixel
-
-plt.hist(pixel_1d, bins=voxgrid_1d, align='left', histtype='bar', edgecolor='black')
-plt.xticks(voxgrid_1d)
-plt.plot(pixel_1d, np.full(pixel_1d.shape[0], -0.01), "+k")
-
-# Calculate the pixel KDE
-kde = KernelDensity(kernel= kernel_type, bandwidth= bandwidth).fit(pixel_1d.reshape(-1, 1))
-
-# Plot KDE
-cont_samples = np.linspace(0, 1, 1000)[:, np.newaxis]
-log_dens = kde.score_samples(cont_samples.reshape(-1, 1))
-plt.plot(cont_samples.reshape(-1, 1), np.exp(log_dens), color= 'darkorange', lw=2,
-            linestyle= '-', label= kernel_type)
-sns.kdeplot(pixel_1d)
-
-# Plot histogram of samples from KDE
-log_dens_pixels = kde.score_samples(voxgrid_1d.reshape(-1, 1))
-plt.plot(pixel_1d, np.full(pixel_1d.shape[0], -0.01), "+k")
-plt.fill(voxgrid_1d, np.exp(log_dens_pixels), c='cyan')
-plt.show()
-# %%
-# Plot a 2D density example
-
-# Plot normal histogram of a pixel
-plt.hist(pixel_2d, bins=voxgrid_1d, align='left', histtype='bar', edgecolor='black')
-plt.xticks(voxgrid_1d)
-plt.plot(pixel_2d, np.full(pixel_2d.shape[0], -0.01), "+k")
-
-#####################################################
-data = pixel_2d
-x = data[:, 0]
-y = data[:, 1]
 xmin, xmax = 0, 1
 ymin, ymax = 0, 1
-
-# Peform the kernel density estimate
-xx, yy = np.mgrid[xmin:xmax:1000j, ymin:ymax:1000j]
-positions = np.vstack([xx.ravel(), yy.ravel()])
-values = np.vstack([x, y])
-kernel = st.gaussian_kde(values)
-f = np.reshape(kernel(positions).T, xx.shape)
-
-xy_sample = np.vstack([yy.ravel(), xx.ravel()]).T
-
-
-#subsititute with kde from scikt-learn
-xx, yy = np.mgrid[xmin:xmax:1000j, ymin:ymax:1000j]
-
-xy_sample = np.vstack([yy.ravel(), xx.ravel()]).T
-xy_train = np.vstack([y, x]).T
-kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_2d)
-# z = np.exp(kde.score_samples(voxgrid_2d))
-# zz = np.reshape(z, voxgrid_2d.T.shape)
-
-z = np.exp(kde.score_samples(xy_sample))
-zz = np.reshape(z, xx.shape)
-
-# plot continuous
-fig = plt.figure()
-ax = fig.gca()
-ax.set_xlim(xmin, xmax)
-ax.set_ylim(ymin, ymax)
-# Contourf plot
-cfset = ax.contourf(xx, yy, zz, cmap='Blues')
-## Or kernel density estimate plot instead of the contourf plot
-#ax.imshow(np.rot90(f), cmap='Blues', extent=[xmin, xmax, ymin, ymax])
-# Contour plot
-cset = ax.contour(xx, yy, zz, colors='k')
-# Label plot
-ax.clabel(cset, inline=1, fontsize=10)
-ax.set_xlabel('Y1')
-ax.set_ylabel('Y0')
-
-
-
-# Calculate the pixel KDE
-
-# create grid of sample locations (default: 100x100)
-
-plt.contourf(voxgrid_2d[:, 0], voxgrid_2d[:, 1], np.exp(log_dens), color='darkorange', lw=2,
-            linestyle='-', label=kernel_type)
-
-sns.kdeplot(data=pixel_2d, x=pixel_2d[:, 0], y=pixel_2d[:, 1], shade= True)
-
-cm = plt.cm.get_cmap('RdYlBu')
-plt.scatter()
-
-
-# Plot histogram of samples from KDE discrete as in Schneider
-
-cm = plt.cm.get_cmap('RdYlBu')
-xy = range(20)
-z = xy
-sc = plt.scatter(xy, xy, c=z, vmin=0, vmax=20, s=35, cmap=cm)
-plt.colorbar(sc)
-plt.show()
-
-log_dens_pixels = kde.score_samples(bins_vector.reshape(-1, 1))
-plt.plot(pixel_2d[:, 0], np.full(pixel_2d.shape[0], -0.01), "+k")
-plt.fill(bins_vector, np.exp(log_dens_pixels), c='cyan')
-plt.show()
-pixel_2d
 
 # %%
 # Plot a 3D density example
 
 # Plot normal histogram of a pixel
-plt.hist(pixel_3d, bins=voxgrid_1d, align='left', histtype='bar', edgecolor='black')
-plt.xticks(voxgrid_1d)
+plt.hist(pixel_3d, bins=voxgrid_1d[:, 0], align='left', histtype='bar', edgecolor='black')
+plt.xticks(voxgrid_1d[:, 0])
 plt.plot(pixel_3d, np.full(pixel_3d.shape[0], -0.01), "+k")
-
 
 ################
 
-mu, sigma = 0, 0.1
-x = pixel_3d[:, 0]
-y = pixel_3d[:, 1]
-z = pixel_3d[:, 2]
+kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_3d)
+z = np.exp(kde.score_samples(voxgrid_3d))
+zz = np.reshape(z, (11, 11, 3))
 
-xyz = np.vstack([x,y,z])
-kde = st.gaussian_kde(xyz)
-density = kde(xyz)
+trait_scatter(zz)
 
-# Plot scatter with mayavi
-figure = mlab.figure('DensityPlot')
-pts = mlab.points3d(x, y, z, density, scale_mode='none', scale_factor=0.07)
-mlab.axes()
-mlab.show()
-
-# Calculate the pixel KDE
-kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_1d)
-
-# Plot KDE
-cont_samples = np.linspace(0, 1, 1000)[:, np.newaxis]
-log_dens = kde.score_samples(cont_samples.reshape(-1, 1))
-plt.plot(cont_samples.reshape(-1, 1), np.exp(log_dens), color='darkorange', lw=2,
-            linestyle='-', label=kernel_type)
-sns.kdeplot(pixel_1d[:, 0])
-
-# Plot histogram of samples from KDE
-log_dens_pixels = kde.score_samples(bins_vector.reshape(-1, 1))
-plt.plot(pixel_2d[:, 0], np.full(pixel_2d.shape[0], -0.01), "+k")
-plt.fill(bins_vector, np.exp(log_dens_pixels), c='cyan')
+# Plot histogram of samples from KDE discrete as in Schneider
+cm = plt.cm.get_cmap('RdYlBu')
+xy = range(20)
+z = xy
+sc = plt.scatter(voxmesh_3d[0, :, :, :], voxmesh_3d[1, :, :, :], z, c=zz, vmin=0, vmax=20, cmap=cm)
+plt.colorbar(sc)
 plt.show()
-pixel_2d
+
+
+fig = plt.figure()
+ax = plt.axes(projection='3d')
+# Data for a three-dimensional line
+zline = voxgrid_1d
+xline = voxgrid_1d
+yline = voxgrid_1d
+z, x, y = zz.nonzero()
+ax.scatter(x, y, z, c=z, alpha=1)
+
+# Data for three-dimensional scattered points
+zdata = 15 * np.random.random(100)
+xdata = np.sin(zdata) + 0.1 * np.random.randn(100)
+ydata = np.cos(zdata) + 0.1 * np.random.randn(100)
+ax.scatter3D(xdata, ydata, zdata, c=zdata, cmap='Greens');
 
 
 # %%
-
 
 chunk_array = split_arrays(kernel)  # TODO substitute this with a dask array or dask scikt learn
 
