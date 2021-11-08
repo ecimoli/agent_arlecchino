@@ -149,9 +149,7 @@ def trait_scatter(stack, hull=None, colormap=None):
     cbar = plt.colorbar(pnt3d)
     cbar.set_label("Values (units)")
     plt.show()
-    if hull is not None:
-
-
+    # if hull is not None:
 
 def trait_hist(stack, bins_size): # TODO improve , understand and complete
     # plot histogram
@@ -185,7 +183,6 @@ def kde_plot(trait_stack, kernels, pixel, minv, maxv, kernel_size, kernel_type =
      Plots kernel densities for different dimension up to three dimension of a selected pixel in the raveled
      (np.ravel) image
      """
-
     xmin, xmax = minv, maxv
     ymin, ymax = minv, maxv
 
@@ -196,9 +193,9 @@ def kde_plot(trait_stack, kernels, pixel, minv, maxv, kernel_size, kernel_type =
     pixel_2d = kernels[0:2, :, pixel].T
     pixel_3d = kernels[:, :, pixel].T
 
-    voxgrid_1d, voxmesh_1d = generate_voxel(voxel_size, min_value, max_value, 1)
-    voxgrid_2d, voxmesh_2d = generate_voxel(voxel_size, min_value, max_value, 2)
-    voxgrid_3d, voxmesh_3d = generate_voxel(voxel_size, min_value, max_value, 3)
+    voxgrid_1d, voxmesh_1d = generate_voxel(voxel_size, minv, maxv, 1)
+    voxgrid_2d, voxmesh_2d = generate_voxel(voxel_size, minv, maxv, 2)
+    voxgrid_3d, voxmesh_3d = generate_voxel(voxel_size, minv, maxv, 3)
 
     # Plot a 1D density
     # Plot normal histogram of a pixel
@@ -261,6 +258,28 @@ def kde_plot(trait_stack, kernels, pixel, minv, maxv, kernel_size, kernel_type =
 
     # Plot a 3D density
     # Plot normal histogram of a pixel across all dimensions
+    # Plot normal histogram of a pixel
+    plt.hist(pixel_3d, bins=voxgrid_1d[:, 0], align='left', histtype='bar', edgecolor='black')
+    plt.xticks(voxgrid_1d[:, 0])
+    plt.plot(pixel_3d, np.full(pixel_3d.shape[0], -0.01), "+k")
+
+    kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_3d)
+    z = np.exp(kde.score_samples(voxgrid_3d))
+    zz = np.reshape(z, (11, 11, 11))
+
+    zz[zz <= 0.1] = np.nan  # convert zeros to nans
+
+    fig = plt.figure()
+    ax = fig.add_subplot(111, projection='3d')
+    x, y, z = np.meshgrid(voxgrid_1d[:, 0], voxgrid_1d[:, 0], voxgrid_1d[:, 0])
+    ax.set_xlim([0., 1.])
+    ax.set_ylim([0., 1.])
+    ax.set_zlim([0., 1.])
+    sc = ax.scatter(x, y, z, c=zz.flat, cmap="viridis_r", s=40, alpha=0.5)
+    fig.colorbar(sc, ax=ax)
+    ax.set_xlabel('trait_1')
+    ax.set_ylabel('trait_2')
+    ax.set_zlabel('trait_3')
 
     ######################################################################################
 # TODO finish masking figure for vis module

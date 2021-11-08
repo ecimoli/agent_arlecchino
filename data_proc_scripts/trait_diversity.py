@@ -99,59 +99,6 @@ trait_scatter(rescaled_array[500:560, 570:630, :])
 trait_hist(rescaled_array, 100)
 # TODO add stats normalized
 
-#%%
-pixel_1d = kernel[0, :, 10].T
-pixel_2d = kernel[0:2, :, 10].T
-pixel_3d = kernel[:, :, 10].T
-
-voxgrid_1d, voxmesh_1d = generate_voxel(voxel_size, 0., 1., 1)
-voxgrid_2d, voxmesh_2d = generate_voxel(voxel_size, 0., 1., 2)
-voxgrid_3d, voxmesh_3d = generate_voxel(voxel_size, 0., 1., 3)
-
-xmin, xmax = 0, 1
-ymin, ymax = 0, 1
-
-# %%
-# Plot a 3D density example
-
-# Plot normal histogram of a pixel
-plt.hist(pixel_3d, bins=voxgrid_1d[:, 0], align='left', histtype='bar', edgecolor='black')
-plt.xticks(voxgrid_1d[:, 0])
-plt.plot(pixel_3d, np.full(pixel_3d.shape[0], -0.01), "+k")
-
-################
-
-kde = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_3d)
-z = np.exp(kde.score_samples(voxgrid_3d))
-zz = np.reshape(z, (11, 11, 3))
-
-trait_scatter(zz)
-
-# Plot histogram of samples from KDE discrete as in Schneider
-cm = plt.cm.get_cmap('RdYlBu')
-xy = range(20)
-z = xy
-sc = plt.scatter(voxmesh_3d[0, :, :, :], voxmesh_3d[1, :, :, :], z, c=zz, vmin=0, vmax=20, cmap=cm)
-plt.colorbar(sc)
-plt.show()
-
-
-fig = plt.figure()
-ax = plt.axes(projection='3d')
-# Data for a three-dimensional line
-zline = voxgrid_1d
-xline = voxgrid_1d
-yline = voxgrid_1d
-z, x, y = zz.nonzero()
-ax.scatter(x, y, z, c=z, alpha=1)
-
-# Data for three-dimensional scattered points
-zdata = 15 * np.random.random(100)
-xdata = np.sin(zdata) + 0.1 * np.random.randn(100)
-ydata = np.cos(zdata) + 0.1 * np.random.randn(100)
-ax.scatter3D(xdata, ydata, zdata, c=zdata, cmap='Greens');
-
-
 # %%
 
 chunk_array = split_arrays(kernel)  # TODO substitute this with a dask array or dask scikt learn

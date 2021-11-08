@@ -7,15 +7,16 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 @author: ecimoli
 """
 
+
 __version__ = '0.1'
 
+from pathlib import Path
 import time
-
+import sys
 import numpy as np
 import rasterio
 import rioxarray as rioxr
 import matplotlib.pyplot as plt
-import holoviews as hv
 import dask
 from dask.distributed import Client, progress
 from dask.distributed import performance_report
@@ -34,11 +35,11 @@ from modules.regression_stats import *
 
 # define folder and file of hyperspectral image
 data_folder_in = Path(r"D:\Swansea\FX17\ROI_test_subsets_Swansea_FX17")
-img_file = data_folder_in / "slope_site_arvo.bsq"  #
-hdr_file = data_folder_in / "slope_site_arvo.hdr"  #
+img_file = data_folder_in / "slope_site_morning.bsq"  #
+hdr_file = data_folder_in / "slope_site_morning.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"D:\Swansea\FX17\ROI_test_subsets_Swansea_FX17\indices_proc")
+data_folder_out = Path(r"D:\Swansea\FX17\ROI_test_subsets_Swansea_FX17\indices_proc_morning")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 
