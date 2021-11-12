@@ -12,7 +12,7 @@ Created on Wed Sep 30 17:34:12 2020
 ##############################################################################
 # IMPORT STATEMENTS
 
-# import standard library modules
+# import standard library modules_np
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib
@@ -25,12 +25,12 @@ import pandas as pd
 import spectral.io.envi as envi
 import scipy.io
 
-# %% import HSS modules
+# %% import HSS modules_np
 
-# select folder to import particular modules
+# select folder to import particular modules_np
 sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
 
-# import HSS modules
+# import HSS modules_np
 import spectral_indices as spi
 import imp_exp
 import visualization as vis

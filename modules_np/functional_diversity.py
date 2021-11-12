@@ -10,7 +10,7 @@ import sys
 import time
 
 
-# %% import HSS modules
+# %% import HSS modules_np
 
 # %%
 start = time.time()
@@ -81,7 +81,7 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
         kde.fit(sub_array)
         holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-    return holding_array
+    return holding_array, kde
 
 def calculate_kde_fric(density, prob):
     """
@@ -123,11 +123,11 @@ def calculate_kde_fdiv(density, prob_threshold, voxel, kernel_dim):
     :param kernel_dim: Integer. Size of the nxn kernel surrounding the pixel used to calculate the KDE
     :return: List of Floats. Functional diversity metric.
     """
-    valid_density = np.apply_along_axis(diversity_calculator, 0, density, prob_threshold, voxel, kernel_dim)
+    valid_density = np.apply_along_axis(divergence_calculator, 0, density, prob_threshold, voxel, kernel_dim)
     return valid_density
 
 
-def diversity_calculator(density, prob_threshold, voxel, kernel_dim):
+def divergence_calculator(density, prob_threshold, voxel, kernel_dim):
     """
     Calculates the functional diversity for a pixel based on the probability density function
     See calculate fde for description of parameters
@@ -142,6 +142,67 @@ def diversity_calculator(density, prob_threshold, voxel, kernel_dim):
     # final diversity metric
     diversity = mean_dist / (delta_diff + mean_dist)
     return diversity
+
+def divergence_calculator(density, prob_threshold, voxel, kernel_dim):
+    """
+    Calculates the functional divergence for a pixel based on the probability density function
+    See calculate fde for description of parameters
+    """
+    valid_density = np.where(density > prob_threshold)
+    # find the center of gravity for the voxel space
+    gravity = np.mean(voxel[valid_density], axis=0)
+    # calculate distance between the pixel and the center of gravity (Carmona 2019 eq 5)
+    eucdist = distance.cdist(voxel[valid_density], gravity.reshape(1, gravity.shape[0]))
+    # Carmona 2019 eq 6
+    mean_dist = np.mean(eucdist)
+    delta_diff = np.sum(np.abs(eucdist - mean_dist) / (kernel_dim ** 2))
+    # final divergence metric
+    divergence = mean_dist / (delta_diff + mean_dist)
+    return divergence
+
+def divergence_calculator_carmona(density, prob_threshold, voxel, voxel_size):
+    """
+    Calculates the functional divergence for a pixel based on the probability density function
+    See calculate fde for description of parameters
+    """
+    valid_density = np.where(density > prob_threshold)
+    # find the center of gravity for the voxel space
+    gravity = np.mean(voxel[valid_density], axis=0)
+    # calculate distance between the pixel and the center of gravity (Carmona 2019 eq 5)
+    eucdist = distance.cdist(voxel[valid_density], gravity.reshape(1, gravity.shape[0]))
+    # Carmona 2019 eq 6
+    mean_dist = np.mean(eucdist)
+    # Carmona 2019 eq 7
+    cell_dim = 1 / voxel_size
+    cell_density = cell_dim * density[valid_density]
+    delta_diff = np.sum(cell_density * (eucdist - mean_dist))
+    # Carmona 2019 eq 8
+    delta_diff_abs = np.sum(cell_density * np.abs((eucdist - mean_dist)))
+    # final divergence metric  Carmona 2019 eq 9
+    divergence = (delta_diff + mean_dist)/(delta_diff_abs + mean_dist)
+    return divergence
+
+def calculate_fre(density, prob_threshold, voxel_size):
+    """
+    Calculatues functional evenness
+    :param density: Array. Calculated kernel density estimate for a pixel given as a log density
+    :param prob_threshold: User defined probability threshold
+    :param voxel_size: Integer. number of dimensions in the voxel space
+    :return: Float. Function evenness estimate
+    """
+    # every pixel has a value in each of the 1331 combinations
+    cell_dim = 1 / voxel_size
+    valid_density = np.where(density > prob_threshold)
+    cell_density = cell_dim * density[valid_density].T  # This gives you a 2d array?
+
+    cell_non_zero = cell_dim * (np.count_nonzero(density.T > prob_threshold, axis=1).astype(float) ** -1)
+    cell_non_zero = cell_non_zero[:, np.newaxis]
+    # create an array with the values repeated from cell_non_zero along the y axis
+    cell_constants = np.repeat(cell_non_zero, cell_density.shape[-1], axis=1)
+    min_values = np.minimum(cell_density, cell_constants)
+    summed = np.sum(min_values, axis=1)
+    return summed
+
 
 # TODO add dissimilarity matrix
 '''

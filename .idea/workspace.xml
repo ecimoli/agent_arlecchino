@@ -5,10 +5,30 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
+      <change afterPath="$PROJECT_DIR$/modules_np_xr/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/modules_xr/filters_xr.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/modules_xr/utilities_xr.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/Swansea_FX17_Ryan.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/Swansea_FX17_Ryan.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/image_exploration_template.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/image_exploration_template.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/simple_refl_correction.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/simple_refl_correction.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/sea_ice_tests_script_.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/sea_ice_tests_script_.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/visualization.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/calibration_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/calibration_functions.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/classification_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/classification_stats.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/data_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/functional_diversity.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/import_export.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/import_export.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/mask_generator.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/regression_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/regression_stats.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spectral_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/spectral_functions.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np_xr/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/utilities.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/visualization.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_xr/xr_envi_import.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/import_export_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sensors_data_imp_scripts/ocean_insight_data_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/sensors_data_imp_scripts/ocean_insight_data_imp.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -64,10 +84,11 @@
       <recent name="C:\Users\ecimoli\gitlab\HSS\modules_xr" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules_np_xr" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules_xr" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts\rad_geo_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
-      <recent name="C:\Users\ecimoli\gitlab\HSS\modules" />
-      <recent name="C:\Users\ecimoli\gitlab\HSS\multiproc_threading_scripts" />
     </key>
   </component>
   <component name="RunManager">
@@ -212,7 +233,11 @@
       <workItem from="1636081153674" duration="11500000" />
       <workItem from="1636095760359" duration="5784000" />
       <workItem from="1636323988256" duration="12465000" />
-      <workItem from="1636343512641" duration="5596000" />
+      <workItem from="1636343512641" duration="9733000" />
+      <workItem from="1636410120321" duration="1767000" />
+      <workItem from="1636411924832" duration="4757000" />
+      <workItem from="1636496910247" duration="13272000" />
+      <workItem from="1636511768140" duration="14592000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -312,7 +337,14 @@
       <option name="project" value="LOCAL" />
       <updated>1636335718090</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="std upload">
+      <created>1636349554342</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1636349554342</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

@@ -15,20 +15,20 @@ import numpy as np
 import rasterio
 import rioxarray as rioxr
 import matplotlib.pyplot as plt
-import holoviews as hv
 import dask
 from dask.distributed import Client, progress
 from dask.distributed import performance_report
 
+#  import HSS modules_np
 
-#  import HSS modules
+from modules_np.import_export import *
+from modules_np_xr.spectral_indices import *
+from modules_np.visualization import *
+from modules_xr.import_export_xr import *
+from modules_xr.filters_xr import *
+from modules_np.spectral_functions import *
 
-from modules.import_export import *
-from modules.spectral_indices import *
-from modules.visualization import *
-from modules_xr.xr_envi_import import *
-from modules.spectral_functions import *
-from modules.regression_stats import *
+# from modules_np.regression_stats import *
 
 # %% import entire ENVI image data
 # define working folders and files
@@ -50,13 +50,12 @@ ndarray = False
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 daskreport_name = data_folder_in / 'dask-report.html'
 
-
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
               'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm']
 
-index_list = ['LWVI2', 'ANMB1450', 'ANMB1200', 'AUC1450', 'AUC1200', 'IOW2', 'NRI1', 'NRI2', 'CBD1200', 'CBD1450', 'SR1100']
+# index_list = ['LWVI2', 'ANMB1450', 'ANMB1200', 'AUC1450', 'AUC1200', 'IOW2', 'NRI1', 'NRI2', 'CBD1200', 'CBD1450', 'SR1100']
 
 
 # %% import data
@@ -87,7 +86,7 @@ if str(img_file).endswith(('.tif', '.TIFF')):  # TODO improve and verify
         # create or import bands vector for GeoTif
         img_bands = multi_bands
 
-if str(img_file).endswith('.csv'):   # TODO improve and verify
+if str(img_file).endswith('.csv'):  # TODO improve and verify
     img_array = pd.read_csv(img_file, sep=';', index_col=0)
     index_stack = pd.DataFrame()
 
@@ -99,7 +98,7 @@ print("It took %.3f second to read the file" % (tdiff))
 # %% apply mask / clear outliers / convert nans / negative noi
 # for xarray
 img_array.fillna(0)  # convert nans to zeros
-img_array = img_array.where(img_array != 0) # convert zeros to nans
+img_array = img_array.where(img_array != 0)  # convert zeros to nans
 
 # for ndarray
 img_array[np.isnan(img_array)] = 0  # convert nans to zeros
@@ -112,23 +111,39 @@ print("It took %.3f second for this code to run" % (tdiff))
 
 # %% NDVI mask
 #  preprocessing for xarray
-NDVI_proc = f_NDVI(spectral_array=img_array, w1=550, w2=800,
-                   client=client)  # 490:570  800:550  750:705
-NDVI_mask = (NDVI_proc >= 0.4) & (NDVI_proc <= 1)
-img_array = img_array.where(NDVI_mask)
+with performance_report(filename=daskreport_name):
+    NDVI_proc = f_NDVI(spectral_array=img_array, w1=550, w2=800,
+                       client=client)  # 490:570  800:550  750:705
+    NDVI_mask = (NDVI_proc >= 0.4) & (NDVI_proc <= 1)
+    img_array = img_array.where(NDVI_mask)
+
+    # crop spectral dimensions
+
+    # apply savgol
+
+    img_array_smooth = savgol_filter(img_array, window_length=5, polyorder=1, deriv=0, delta=None,
+                                     dim='wavelength', mode='interp', cval=0., dask_arg= 'allowed')
+
+    air1d = img_array_smooth.isel(latitude=10, longitude=10)
+    air1d.plot()
+
+    air1d = img_array.isel(latitude=10, longitude=10)
+    plt.ylabel("latitude")
+    air1d.plot()
+
 
 # %% preprocessing for ndarray
+# NDVI mask
 NDVI_proc = f_NDVI(spectral_array=img_array, bands=img_bands, w1=550, w2=800,
                    client=client)  # 490:570  800:550  750:705
 NDVI_mask = (NDVI_proc >= 0.4) & (NDVI_proc <= 1)
 _, NDVI_mask_multi = np.broadcast_arrays(img_array, NDVI_mask[..., None])
 img_array = np.where(NDVI_mask_multi, img_array, 0)
 
-# %%
 # crop array dimensions
 img_array, img_bands = spectra_crop(img_array, img_bands, 400, 850)
 
-# spectra pre-processing
+# apply savgol
 img_array = savgol(img_array, img_bands, 3, 1)
 
 # %% sanity check
@@ -139,7 +154,6 @@ stats_view(img_array, img_bands)
 
 # %% APPLY SPECTRAL INDICES
 with performance_report(filename=daskreport_name):
-
     if 'NDI' in index_list:
         # NDI
         NDI_proc = f_NDI(spectral_array=img_array, w1=587, w2=621, bands=img_bands, client=client)

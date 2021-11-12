@@ -273,6 +273,20 @@ def write_files_out(array, profile, kernel_size, name):
     with rio.open(name, 'w', **profile) as dst:
         dst.write(padded.astype(rio.float32), 1)
 
+def kernel_img_reshape(array, profile, kernel_size):
+    """
+    Saves file, basically what it says on the tin
+
+    :param array: Array. Result file to write out
+    :param profile: Dictionary. Profile of raster paramenters taken from original dataset
+    :param kernel_size: Integer. Kernel Size
+    :param name: String. File name to write out.
+    :return: None.
+    """
+    stacked = np.hstack(array)
+    reshaped = stacked.reshape(profile['height'] - kernel_size + 1, profile['width'] - kernel_size + 1)
+    padded = pad_extent(reshaped, kernel_size)
+    return padded
 
 def raster_stack(*args):
     """

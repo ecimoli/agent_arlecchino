@@ -141,6 +141,7 @@ def load_envi_rioxr(header_file, data_file=None, band=None, x=None, y=None) -> x
     cube.coords['wavelength'] = ('band', header['wavelength'])
     cube = cube.swap_dims({'band': 'wavelength'})
     cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
+    cube.attrs['long_name'] = 'reflectance'
     return cube
 
 def load_tif_rioxr(data_file, wavelength=None, band=None, x=None, y=None):
@@ -151,4 +152,5 @@ def load_tif_rioxr(data_file, wavelength=None, band=None, x=None, y=None):
     cube.coords['wavelength'] = ('band', wavelength)
     cube = cube.swap_dims({'band': 'wavelength'})
     cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
+    cube.attrs['long_name'] = 'reflectance'
     return cube

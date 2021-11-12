@@ -21,12 +21,12 @@ import dask
 from dask.distributed import Client, progress
 from dask.distributed import performance_report
 
-#  import HSS modules
+#  import HSS modules_np
 
 from modules.import_export import *
 from modules.spectral_indices import *
 from modules.visualization import *
-from modules_xr.xr_envi_import import *
+from modules_xr.import_export_xr import *
 from modules.spectral_functions import *
 from modules.regression_stats import *
 
