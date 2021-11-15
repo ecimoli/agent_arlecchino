@@ -316,7 +316,7 @@ def decimate(darray, q=None, target_fs=None, dim=None, **lowpass_kwargs):
     return ret
 
 
-def savgol_filter(darray, window_length, polyorder, deriv=0, delta=None,
+def savgol_filter_xr(darray, window_length, polyorder, deriv=0, delta=None,
                   dim=None, mode='interp', cval=0.0, dask_arg=None):
     """ Apply a Savitzky-Golay filter to an array.
     This is a 1-d filter.  If `darray` has dimension greater than 1, `dim`
