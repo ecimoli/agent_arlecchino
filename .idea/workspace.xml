@@ -6,10 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np_xr/spectral_indices.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_xr/filters_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/filters_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_xr/utilities_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/utilities_xr.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -220,7 +216,7 @@
       <workItem from="1636496910247" duration="13272000" />
       <workItem from="1636511768140" duration="15131000" />
       <workItem from="1636685911195" duration="1316000" />
-      <workItem from="1636931783043" duration="19008000" />
+      <workItem from="1636931783043" duration="19761000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -334,7 +330,14 @@
       <option name="project" value="LOCAL" />
       <updated>1636684857978</updated>
     </task>
-    <option name="localTasksCounter" value="17" />
+    <task id="LOCAL-00017" summary="std upload">
+      <created>1636955979570</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1636955979570</updated>
+    </task>
+    <option name="localTasksCounter" value="18" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
