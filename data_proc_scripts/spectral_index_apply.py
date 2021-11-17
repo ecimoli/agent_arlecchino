@@ -132,8 +132,8 @@ if isinstance(img_array, xr.DataArray):
 
         # shadow mask
         shadow_band = img_array.sel(wavelength=shadow_band, method='nearest')
-        shadow_mask = shadow_band < shadow_threshold
-        img_array_test = img_array.where(shadow_mask)
+        shadow_mask = shadow_band > shadow_threshold
+        img_array = img_array.where(shadow_mask)
 
         # crop spectral dimensions
         img_array = img_array.sel(wavelength=slice(w1_crop, w2_crop))
@@ -167,7 +167,6 @@ print("It took %.3f second for this code to run" % (tdiff))
 with performance_report(filename=daskreport_name):
     if 'NDI' in index_list:
         NDI_proc = f_NDI(spectral_array=img_array, w1=587, w2=621, bands=img_bands, client=client)
-
         file_out = data_folder_out / "NDI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             NDI_proc.rio.to_raster(file_out)
@@ -179,7 +178,6 @@ with performance_report(filename=daskreport_name):
     if 'NDVI' in index_list:
         NDVI_proc = f_NDVI(spectral_array=img_array, w1=680, w2=800, bands=img_bands,
                            client=client)  # 490:570  800:550  750:705
-
         file_out = data_folder_out / "NDVI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             NDVI_proc.rio.to_raster(file_out)
@@ -234,7 +232,6 @@ with performance_report(filename=daskreport_name):
 
     if 'CRI1' in index_list:
         CRI1_proc = f_CRI(img_array, w1=510, w2=550, bands=img_bands, client=client)
-
         file_out = data_folder_out / "CRI1_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             CRI1_proc.rio.to_raster(file_out)
@@ -245,7 +242,6 @@ with performance_report(filename=daskreport_name):
 
     if 'CRI2' in index_list:
         CRI2_proc = f_CRI(img_array, w1=510, w2=670, bands=img_bands, client=client)
-
         file_out = data_folder_out / "CRI2_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             CRI2_proc.rio.to_raster(file_out)
@@ -256,7 +252,6 @@ with performance_report(filename=daskreport_name):
 
     if 'TO' in index_list:
         TO_proc = f_TO(img_array, w1=550, w2=670, w3=700, w4=800, bands=img_bands, client=client)
-
         file_out = data_folder_out / "TO_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             TO_proc.rio.to_raster(file_out)
@@ -267,8 +262,7 @@ with performance_report(filename=daskreport_name):
 
     if 'AUC' in index_list:
         AUC_proc = f_AUC(img_array, w1=490, w2=545, bands=img_bands, client=client)
-
-        file_out = data_folder_out / "AUC_proc_n.TIFF"  #
+        file_out = data_folder_out / "AUC_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             AUC_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
@@ -278,7 +272,6 @@ with performance_report(filename=daskreport_name):
 
     if 'LAUC' in index_list:
         LAUC_proc = f_LAUC(img_array, w1=650, w2=700, bands=img_bands, client=client)
-
         file_out = data_folder_out / "LAUC_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             LAUC_proc.rio.to_raster(file_out)
@@ -289,7 +282,6 @@ with performance_report(filename=daskreport_name):
 
     if 'ANMB' in index_list:
         ANMB_proc = f_ANMB(img_array, w1=670, w2=720, bands=img_bands, client=client)
-
         file_out = data_folder_out / "ANMB_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ANMB_proc.rio.to_raster(file_out)
@@ -300,7 +292,6 @@ with performance_report(filename=daskreport_name):
 
     if 'ANCB' in index_list:
         ANCB_proc = f_ANCB(img_array, w1=670, w2=720, constant_band=681, bands=img_bands, client=client)
-
         file_out = data_folder_out / "ANCB_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ANCB_proc.rio.to_raster(file_out)
@@ -311,7 +302,6 @@ with performance_report(filename=daskreport_name):
 
     if 'PRI_canopy' in index_list:
         PRI_canopy_proc = f_PRI(img_array, w1=531, w2=550, bands=img_bands, client=client)
-
         file_out = data_folder_out / "PRI_canopy.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             PRI_canopy_proc.rio.to_raster(file_out)
@@ -322,7 +312,6 @@ with performance_report(filename=daskreport_name):
 
     if 'PRI_leaf' in index_list:
         PRI_leaf_proc = f_PRI(img_array, w1=531, w2=570, bands=img_bands, client=client)
-
         file_out = data_folder_out / "PRI_leaf_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             PRI_leaf_proc.rio.to_raster(file_out)
@@ -333,7 +322,6 @@ with performance_report(filename=daskreport_name):
 
     if 'triPRI' in index_list:
         triPRI_proc = f_triPRI(img_array, w1=490, w2=520, w3=545, bands=img_bands, client=client)
-
         file_out = data_folder_out / "triPRI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             triPRI_proc.rio.to_raster(file_out)
@@ -344,7 +332,6 @@ with performance_report(filename=daskreport_name):
 
     if 'CCI' in index_list:
         CCI_proc = f_CCI(img_array, w1=531, w2=645, bands=img_bands, client=client)
-
         file_out = data_folder_out / "CCI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             CCI_proc.rio.to_raster(file_out)
@@ -355,7 +342,6 @@ with performance_report(filename=daskreport_name):
 
     if 'ARI1' in index_list:
         ARI1_proc = f_ARI1(img_array, w1=550, w2=700, bands=img_bands, client=client)
-
         file_out = data_folder_out / "ARI1_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ARI1_proc.rio.to_raster(file_out)
@@ -366,7 +352,6 @@ with performance_report(filename=daskreport_name):
 
     if 'ARI2' in index_list:
         ARI2_proc = f_ARI2(img_array, w1=550, w2=700, w3=800, bands=img_bands, client=client)
-
         file_out = data_folder_out / "ARI2_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ARI2_proc.rio.to_raster(file_out)
@@ -377,7 +362,6 @@ with performance_report(filename=daskreport_name):
 
     if 'TVI' in index_list:
         TVI_proc = f_TVI(img_array, w1=650, w2=700, w3=675, bands=img_bands, client=client)
-
         file_out = data_folder_out / "TVI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             TVI_proc.rio.to_raster(file_out)
@@ -388,7 +372,6 @@ with performance_report(filename=daskreport_name):
 
     if 'TTVI' in index_list:
         TTVI_proc = f_TTVI(img_array, w1=740, w2=783, w3=865, bands=img_bands, client=client)
-
         file_out = data_folder_out / "TTVI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             TTVI_proc.rio.to_raster(file_out)
@@ -399,7 +382,6 @@ with performance_report(filename=daskreport_name):
 
     if 'MTVI2' or 'MCARI2' in index_list:
         MTVI2_proc = f_MTVI2(img_array, w1=550, w2=670, w3=800, bands=img_bands, client=client)
-
         file_out = data_folder_out / "MTVI2_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             MTVI2_proc.rio.to_raster(file_out)
@@ -410,7 +392,6 @@ with performance_report(filename=daskreport_name):
 
     if 'PSRI' in index_list:
         PSRI_proc = f_PSRI(img_array, w1=500, w2=678, w3=750, bands=img_bands, client=client)
-
         file_out = data_folder_out / "PSRI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             PSRI_proc.rio.to_raster(file_out)
@@ -421,7 +402,6 @@ with performance_report(filename=daskreport_name):
 
     if 'SIPI' in index_list:
         SIPI_proc = f_SIPI(img_array, w1=445, w2=680, w3=800, bands=img_bands, client=client)
-
         file_out = data_folder_out / "SIPI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             SIPI_proc.rio.to_raster(file_out)
@@ -432,7 +412,6 @@ with performance_report(filename=daskreport_name):
 
     if 'RGRI' in index_list:
         RGRI_proc = f_RGRI(img_array, w1=699, w2=599, bands=img_bands, client=client)
-
         file_out = data_folder_out / "RGRI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             RGRI_proc.rio.to_raster(file_out)
@@ -443,7 +422,6 @@ with performance_report(filename=daskreport_name):
 
     if 'PRI_norm' in index_list:
         PRI_norm_proc = f_PRI_norm(img_array, w1=531, w2=570, w3=670, w4=700, w5=800, bands=img_bands, client=client)
-
         file_out = data_folder_out / "PRI_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             PRI_norm_proc.rio.to_raster(file_out)
@@ -451,10 +429,8 @@ with performance_report(filename=daskreport_name):
             array2geotiff(PRI_norm_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(PRI_norm_proc, ignore_index=True)
-
     if 'PSSRb' in index_list:
         PSSRb_proc = f_SR(spectral_array=img_array, w1=652, w2=800, bands=img_bands, client=client)
-
         file_out = data_folder_out / "PSSR_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             PSSRb_proc.rio.to_raster(file_out)
@@ -465,7 +441,6 @@ with performance_report(filename=daskreport_name):
 
     if 'LWVI2' in index_list:
         LWVI2_proc = f_LWVI2(spectral_array=img_array, w1=1094, w2=1205, bands=img_bands, client=client)
-
         file_out = data_folder_out / "LWVI_2_proc.TIFF"  # OUTPUT GeoTIFF FILES
         if isinstance(img_array, xr.DataArray):
             LWVI2_proc.rio.to_raster(file_out)
@@ -476,7 +451,6 @@ with performance_report(filename=daskreport_name):
 
     if 'AUC1200' in index_list:
         AUC1200_proc = f_AUC(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-
         file_out = data_folder_out / "AUC1200_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             AUC1200_proc.rio.to_raster(file_out)
@@ -487,7 +461,6 @@ with performance_report(filename=daskreport_name):
 
     if 'AUC1450' in index_list:
         AUC1450_proc = f_AUC(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-
         file_out = data_folder_out / "AUC1450_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             AUC1450_proc.rio.to_raster(file_out)
@@ -498,7 +471,6 @@ with performance_report(filename=daskreport_name):
 
     if 'ANMB1200' in index_list:
         ANMB1200_proc = f_ANMB(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-
         file_out = data_folder_out / "ANMB1200_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             ANMB1200_proc.rio.to_raster(file_out)
@@ -509,7 +481,6 @@ with performance_report(filename=daskreport_name):
 
     if 'ANMB1450' in index_list:
         ANMB1450_proc = f_ANMB(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-
         file_out = data_folder_out / "ANMB1450_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             ANMB1450_proc.rio.to_raster(file_out)
@@ -520,7 +491,6 @@ with performance_report(filename=daskreport_name):
 
     if 'IOW2' in index_list:
         IOW2_proc = f_IOW2(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
-
         file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             IOW2_proc.rio.to_raster(file_out)
@@ -531,7 +501,6 @@ with performance_report(filename=daskreport_name):
 
     if 'NRI1' in index_list:
         NRI1_proc = f_NDI(spectral_array=img_array, w1=1567, w2=1584, bands=img_bands, client=client)
-
         file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             NRI1_proc.rio.to_raster(file_out)
@@ -542,7 +511,6 @@ with performance_report(filename=daskreport_name):
 
     if 'NRI2' in index_list:
         NRI2_proc = f_NDI(spectral_array=img_array, w1=1243, w2=1294, bands=img_bands, client=client)
-
         file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             NRI2_proc.rio.to_raster(file_out)
@@ -553,7 +521,6 @@ with performance_report(filename=daskreport_name):
 
     if 'CBD1200' in index_list:
         CBD1200_proc = f_CBD(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-
         file_out = data_folder_out / "CBD1200_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             CBD1200_proc.rio.to_raster(file_out)
@@ -575,7 +542,6 @@ with performance_report(filename=daskreport_name):
 
     if 'SR1100' in index_list:
         SR1100_proc = f_SR(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
-
         file_out = data_folder_out / "SR1100_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             SR1100_proc.rio.to_raster(file_out)
@@ -586,7 +552,6 @@ with performance_report(filename=daskreport_name):
 
     if 'REIP' in index_list:
         REIP_proc = f_REIP(img_array, w1=670, w2=700, w3=740, w4=780, bands=img_bands, client=client)
-
         file_out = data_folder_out / "REIP_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             REIP_proc.rio.to_raster(file_out)

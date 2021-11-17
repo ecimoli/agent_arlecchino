@@ -288,7 +288,7 @@ def f_MSAVI2(spectral_array, w1, w2, bands=None, client=None):
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
         MSAVI2 = 0.5 * (2 * w2 + 1 - np.sqrt((2 * w2 + 1) ** 2 - 8 * (w2 - w1)))
         MSAVI2_xda = client.compute(MSAVI2)
-        MSAVI2_xda = MSAVI2_xda.result()
+        # MSAVI2_xda = MSAVI2_xda.result()
         MSAVI2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         MSAVI2_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -1007,7 +1007,7 @@ def f_ARI1(spectral_array, w1, w2=None, bands=None, client=None):
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
         ARI1 = 1 / w1
         ARI1_xda = client.compute(ARI1)
-        ARI1_xda = ARI1_xda.result()
+        # ARI1_xda = ARI1_xda.result()
         ARI1_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         ARI1_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
