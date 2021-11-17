@@ -28,65 +28,53 @@ from modules_np.functional_diversity import *
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff\KDE_physio_1")
+in_dir = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff\KDE_physio_1\out")
+out_dir = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff\out")
 
 # select traits you are going to analyze
-trait_1_file = str(in_dir / "GIT_THREEBAND_CAR_proc.TIFF")  #
+trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
 trait_2_file = str(in_dir / "GIT_THREEBAND_CHL_proc.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_4_file = str(in_dir / "triPRI_proc.TIFF")  #
 # ... add more traits if needed
 
 # name output file for stack array of traits selected
 outfile = str(out_dir / 'stacked_traits.TIFF')
-
-# create a stack of the traits selected in gdal format and produce a GeoTIFF file in the output folder
-trait_stack, test = gdal_vrt_stack(trait_4_file, trait_2_file, trait_3_file, out_file=outfile)
-
-# import the traits sta
-trait_array, alpha, GeoTransform, geodata, Projection, driver = read_array(outfile)
-
-# %% deal with zeros and/or nans
-# for xarray
-trait_array.fillna(0) # convert nans to zeros
-trait_array = trait_array.where(trait_array != 0) # convert zeros to nans
-
-# for ndarray
-trait_array[np.isnan(trait_array)] = 0  # convert nans to zeros
-trait_array[trait_array == 0] = np.nan  # convert zeros to nans
-
-# %% Kernel density FD
+outfile_norm = str(out_dir / 'stacked_traits_norm.TIFF')
 
 # define variables
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(3)
+kernel_size = int(20)
 kernel_type = 'gaussian'
-bandwidth = float(0.1)
+bandwidth = float(0.05)
 voxel_size = int(10)
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
 
-list_files = [trait_4_file, trait_2_file, trait_3_file]  # creates a list of the raster files for each trait
+#%%
+
+# create a stack of the traits selected in gdal format and produce a GeoTIFF file in the output folder
+trait_stack, test = gdal_vrt_stack(trait_1_file, trait_2_file, trait_3_file, out_file=outfile)
+
+# import the traits sta
+trait_array, alpha, GeoTransform, geodata, Projection, driver = read_array(outfile)
+
+list_files = [trait_1_file, trait_2_file, trait_3_file]  # creates a list of the raster files for each trait
 
 [stack_mask, profile] = sanity_check_rasters(list_files)  # sanity check on raster inputs
 
 rescaled_array = rescale_datasets(scaling_method, cutoff_percentile, trait_array)  # rescales the array
 
-kernel = generate_strides(rescaled_array, kernel_size)  # generate strides
+export_gtif_stack(rescaled_array, outfile_norm, profile) #export normalised array
 
-# generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
-voxgrid, voxmesh = generate_voxel(voxel_size, norm_min, norm_max, trait_array[0].shape[-1])
-
-# %% PLOTS
+# %% PLOTS data
 # Plot trait maps & hist & scatter
 trait_rgb(rescaled_array)
 trait_composite(rescaled_array, r=0, g=1, b=2)
@@ -96,7 +84,26 @@ trait_stats = (rescaled_array[:, :, 0].mean(), rescaled_array[:, :, 0].std(), re
                rescaled_array[:, :, 1].std(), rescaled_array[:, :, 2].mean(), rescaled_array[:, :, 2].std())
 print(trait_stats)
 
+# %% deal with zeros and/or nans
+# for xarray
+# trait_array.fillna(0) # convert nans to zeros
+# trait_array = trait_array.where(trait_array != 0) # convert zeros to nans
+
+# for ndarray
+trait_array[np.isnan(trait_array)] = 0  # convert nans to zeros
+# trait_array[trait_array == 0] = np.nan  # convert zeros to nans
+
+# %% Kernel density FD
+
+kernel = generate_strides(rescaled_array, kernel_size)  # generate strides
+
+# generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
+voxgrid, voxmesh = generate_voxel(voxel_size, norm_min, norm_max, trait_array[0].shape[-1])
+
+# %% PLOTS
+
 kde_plot(kernel, voxel_size=voxel_size, pixel=11, minv=norm_min, maxv=norm_max, kernel_type= kernel_type, bandwidth= bandwidth, sel_trait_1=0, sel_trait_2=2)
+
 
 # %% heavy KDE compute
 # computes density per pixel using scikt-learn KDE

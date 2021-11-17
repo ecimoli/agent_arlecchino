@@ -15,9 +15,9 @@ import rasterio
 import rioxarray as rioxr
 import matplotlib.pyplot as plt
 import dask
+
 from dask.distributed import Client, progress
 from dask.distributed import performance_report
-
 from modules_np.import_export import *
 from modules_np_xr.spectral_indices import *
 from modules_np.visualization import *
@@ -29,14 +29,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
-img_file = data_folder_in / "Swansea_test_subset.bsq"  #
-hdr_file = data_folder_in / "Swansea_test_subset.hdr"  #
+data_folder_in = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba")
+img_file = data_folder_in / "Tumba1_pass3_refl_geo_crop_pi.bsq"  #
+hdr_file = data_folder_in / "Tumba1_pass3_refl_geo_crop_pi.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff")
-file_out = data_folder_out / "traits_indices.bsq"
-hdr_out = data_folder_out / "traits_indices.hdr"
+data_folder_out = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -47,10 +45,14 @@ nan2zero = True
 # define other things
 w1_NDVI = 550
 w2_NDVI = 800
+NDVI_thres = 0.7
 w1_crop = 400
 w2_crop = 850
 
-savgol_window = 7
+shadow_band = 600
+shadow_threshold = 0.01
+
+savgol_window = 10
 savgol_polyorder = 1
 
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
@@ -59,7 +61,7 @@ daskreport_name = data_folder_in / 'dask-report.html'
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm']
+              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP']
 
 # index_list = ['LWVI2', 'ANMB1450', 'ANMB1200', 'AUC1450', 'AUC1200', 'IOW2', 'NRI1', 'NRI2', 'CBD1200', 'CBD1450', 'SR1100']
 
@@ -125,8 +127,13 @@ if isinstance(img_array, xr.DataArray):
         # NDVI mask
         NDVI_proc = f_NDVI(spectral_array=img_array, w1=w1_NDVI, w2=w2_NDVI,
                            client=client)  # 490:570  800:550  750:705
-        NDVI_mask = (NDVI_proc >= 0.5) & (NDVI_proc <= 1)
+        NDVI_mask = (NDVI_proc >= NDVI_thres) & (NDVI_proc <= 1)
         img_array = img_array.where(NDVI_mask)
+
+        # shadow mask
+        shadow_band = img_array.sel(wavelength=shadow_band, method='nearest')
+        shadow_mask = shadow_band < shadow_threshold
+        img_array_test = img_array.where(shadow_mask)
 
         # crop spectral dimensions
         img_array = img_array.sel(wavelength=slice(w1_crop, w2_crop))
@@ -141,7 +148,7 @@ elif isinstance(img_array, np.ndarray):
     # NDVI mask
     NDVI_proc = f_NDVI(spectral_array=img_array, bands=img_bands, w1=w1_NDVI, w2=w2_NDVI,
                        client=client)  # 490:570  800:550  750:705
-    NDVI_mask = (NDVI_proc >= 0.4) & (NDVI_proc <= 1)
+    NDVI_mask = (NDVI_proc >= NDVI_thres) & (NDVI_proc <= 1)
     _, NDVI_mask_multi = np.broadcast_arrays(img_array, NDVI_mask[..., None])
     img_array = np.where(NDVI_mask_multi, img_array, 0)
 
@@ -159,9 +166,8 @@ print("It took %.3f second for this code to run" % (tdiff))
 # %% APPLY SPECTRAL INDICES
 with performance_report(filename=daskreport_name):
     if 'NDI' in index_list:
-        # NDI
         NDI_proc = f_NDI(spectral_array=img_array, w1=587, w2=621, bands=img_bands, client=client)
-        index_view(NDI_proc)
+
         file_out = data_folder_out / "NDI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             NDI_proc.rio.to_raster(file_out)
@@ -171,10 +177,9 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(NDI_proc, ignore_index=True)
 
     if 'NDVI' in index_list:
-        # NDVI
         NDVI_proc = f_NDVI(spectral_array=img_array, w1=680, w2=800, bands=img_bands,
                            client=client)  # 490:570  800:550  750:705
-        index_view(NDVI_proc)
+
         file_out = data_folder_out / "NDVI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             NDVI_proc.rio.to_raster(file_out)
@@ -184,9 +189,7 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(NDVI_proc, ignore_index=True)
 
     if 'MSAVI2' in index_list:
-        # MSAVI2
         MSAVI2_proc = f_MSAVI2(img_array, w1=670, w2=800, bands=img_bands, client=client)
-        index_view(MSAVI2_proc)
         file_out = data_folder_out / "MSAVI2_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             MSAVI2_proc.rio.to_raster(file_out)
@@ -196,10 +199,9 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(MSAVI2_proc, ignore_index=True)
 
     if 'GIT_THREEBAND_CHL' in index_list:
-        # THREE_Band_CHL
         GIT_THREEBAND_CHL_proc = f_GIT_THREE_BAND(img_array, bands=img_bands, w1a=540, w1b=560, w2a=760, w2b=800,
                                                   w3a=760, w3b=800, client=client)
-        index_view(GIT_THREEBAND_CHL_proc)
+
         file_out = data_folder_out / "GIT_THREEBAND_CHL_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             GIT_THREEBAND_CHL_proc.rio.to_raster(file_out)
@@ -209,10 +211,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(GIT_THREEBAND_CHL_proc, ignore_index=True)
 
     if 'GIT_THREEBAND_CAR' in index_list:
-        # THREE_Band_CAR
         GIT_THREEBAND_CAR_proc = f_GIT_THREE_BAND(img_array, bands=img_bands, w1a=510, w1b=520, w2a=690, w2b=710,
                                                   w3a=760, w3b=800, client=client)
-        index_view(GIT_THREEBAND_CAR_proc)
         file_out = data_folder_out / "GIT_THREEBAND_CAR_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             GIT_THREEBAND_CAR_proc.rio.to_raster(file_out)
@@ -222,10 +222,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(GIT_THREEBAND_CAR_proc, ignore_index=True)
 
     if 'GIT_THREEBAND_ANT' in index_list:
-        # THREE_Band_ANT
         GIT_THREEBAND_ANT_proc = f_GIT_THREE_BAND(img_array, w1a=530, w1b=570, w2a=690, w2b=710, w3a=760, w3b=800,
                                                   bands=img_bands, client=client)
-        index_view(GIT_THREEBAND_ANT_proc)
         file_out = data_folder_out / "GIT_THREEBAND_ANT_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             GIT_THREEBAND_ANT_proc.rio.to_raster(file_out)
@@ -235,9 +233,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(GIT_THREEBAND_ANT_proc, ignore_index=True)
 
     if 'CRI1' in index_list:
-        # CRI1
         CRI1_proc = f_CRI(img_array, w1=510, w2=550, bands=img_bands, client=client)
-        index_view(CRI1_proc)
+
         file_out = data_folder_out / "CRI1_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             CRI1_proc.rio.to_raster(file_out)
@@ -247,9 +244,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(CRI1_proc, ignore_index=True)
 
     if 'CRI2' in index_list:
-        # CRI2
         CRI2_proc = f_CRI(img_array, w1=510, w2=670, bands=img_bands, client=client)
-        index_view(CRI2_proc)
+
         file_out = data_folder_out / "CRI2_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             CRI2_proc.rio.to_raster(file_out)
@@ -259,9 +255,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(CRI2_proc, ignore_index=True)
 
     if 'TO' in index_list:
-        # TO
         TO_proc = f_TO(img_array, w1=550, w2=670, w3=700, w4=800, bands=img_bands, client=client)
-        index_view(TO_proc)
+
         file_out = data_folder_out / "TO_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             TO_proc.rio.to_raster(file_out)
@@ -271,9 +266,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(TO_proc, ignore_index=True)
 
     if 'AUC' in index_list:
-        # AUC
-        AUC_proc = f_AUC(img_array, w1=650, w2=725, bands=img_bands, client=client)
-        index_view(AUC_proc)
+        AUC_proc = f_AUC(img_array, w1=490, w2=545, bands=img_bands, client=client)
+
         file_out = data_folder_out / "AUC_proc_n.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             AUC_proc.rio.to_raster(file_out)
@@ -283,9 +277,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(AUC_proc, ignore_index=True)
 
     if 'LAUC' in index_list:
-        # LAUC
         LAUC_proc = f_LAUC(img_array, w1=650, w2=700, bands=img_bands, client=client)
-        index_view(LAUC_proc)
+
         file_out = data_folder_out / "LAUC_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             LAUC_proc.rio.to_raster(file_out)
@@ -295,9 +288,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(LAUC_proc, ignore_index=True)
 
     if 'ANMB' in index_list:
-        # ANMB
-        ANMB_proc = f_ANMB(img_array, w1=650, w2=725, bands=img_bands, client=client)
-        index_view(ANMB_proc)
+        ANMB_proc = f_ANMB(img_array, w1=670, w2=720, bands=img_bands, client=client)
+
         file_out = data_folder_out / "ANMB_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ANMB_proc.rio.to_raster(file_out)
@@ -306,10 +298,9 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(ANMB_proc, ignore_index=True)
 
-    if 'ANCB' in index_list: #TODO to check validity issue with numbers
-        # ANCB
-        ANCB_proc = f_ANCB(img_array, w1=650, w2=700, constant_band=675, bands=img_bands, client=client)
-        index_view(ANCB_proc)
+    if 'ANCB' in index_list:
+        ANCB_proc = f_ANCB(img_array, w1=670, w2=720, constant_band=681, bands=img_bands, client=client)
+
         file_out = data_folder_out / "ANCB_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ANCB_proc.rio.to_raster(file_out)
@@ -319,9 +310,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(ANCB_proc, ignore_index=True)
 
     if 'PRI_canopy' in index_list:
-        # PRI_canopy
         PRI_canopy_proc = f_PRI(img_array, w1=531, w2=550, bands=img_bands, client=client)
-        index_view(PRI_canopy_proc)
+
         file_out = data_folder_out / "PRI_canopy.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             PRI_canopy_proc.rio.to_raster(file_out)
@@ -331,9 +321,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(PRI_canopy_proc, ignore_index=True)
 
     if 'PRI_leaf' in index_list:
-        # PRI_leaf
         PRI_leaf_proc = f_PRI(img_array, w1=531, w2=570, bands=img_bands, client=client)
-        index_view(PRI_leaf_proc)
+
         file_out = data_folder_out / "PRI_leaf_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             PRI_leaf_proc.rio.to_raster(file_out)
@@ -343,9 +332,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(PRI_leaf_proc, ignore_index=True)
 
     if 'triPRI' in index_list:
-        # triPRI
         triPRI_proc = f_triPRI(img_array, w1=490, w2=520, w3=545, bands=img_bands, client=client)
-        index_view(triPRI_proc)
+
         file_out = data_folder_out / "triPRI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             triPRI_proc.rio.to_raster(file_out)
@@ -355,9 +343,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(triPRI_proc, ignore_index=True)
 
     if 'CCI' in index_list:
-        # CCI_leaf ALSO 532 AND 630
         CCI_proc = f_CCI(img_array, w1=531, w2=645, bands=img_bands, client=client)
-        index_view(CCI_proc)
+
         file_out = data_folder_out / "CCI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             CCI_proc.rio.to_raster(file_out)
@@ -367,9 +354,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(CCI_proc, ignore_index=True)
 
     if 'ARI1' in index_list:
-        # ARI1
         ARI1_proc = f_ARI1(img_array, w1=550, w2=700, bands=img_bands, client=client)
-        index_view(ARI1_proc)
+
         file_out = data_folder_out / "ARI1_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ARI1_proc.rio.to_raster(file_out)
@@ -379,9 +365,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(NDI_proc, ignore_index=True)
 
     if 'ARI2' in index_list:
-        # AR12
         ARI2_proc = f_ARI2(img_array, w1=550, w2=700, w3=800, bands=img_bands, client=client)
-        index_view(ARI2_proc)
+
         file_out = data_folder_out / "ARI2_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             ARI2_proc.rio.to_raster(file_out)
@@ -391,9 +376,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(ARI2_proc, ignore_index=True)
 
     if 'TVI' in index_list:
-        # TVI
         TVI_proc = f_TVI(img_array, w1=650, w2=700, w3=675, bands=img_bands, client=client)
-        index_view(TVI_proc)
+
         file_out = data_folder_out / "TVI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             TVI_proc.rio.to_raster(file_out)
@@ -403,9 +387,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(TVI_proc, ignore_index=True)
 
     if 'TTVI' in index_list:
-        # TTVI
         TTVI_proc = f_TTVI(img_array, w1=740, w2=783, w3=865, bands=img_bands, client=client)
-        index_view(TTVI_proc)
+
         file_out = data_folder_out / "TTVI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             TTVI_proc.rio.to_raster(file_out)
@@ -414,10 +397,9 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(TTVI_proc, ignore_index=True)
 
-    if 'MTVI2' in index_list: #TODO to check validity
-        # MTVI2 (or MCARI2)
+    if 'MTVI2' or 'MCARI2' in index_list:
         MTVI2_proc = f_MTVI2(img_array, w1=550, w2=670, w3=800, bands=img_bands, client=client)
-        index_view(MTVI2_proc)
+
         file_out = data_folder_out / "MTVI2_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             MTVI2_proc.rio.to_raster(file_out)
@@ -427,9 +409,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(MTVI2_proc, ignore_index=True)
 
     if 'PSRI' in index_list:
-        # PSRI
         PSRI_proc = f_PSRI(img_array, w1=500, w2=678, w3=750, bands=img_bands, client=client)
-        index_view(PSRI_proc)
+
         file_out = data_folder_out / "PSRI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             PSRI_proc.rio.to_raster(file_out)
@@ -439,9 +420,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(PSRI_proc, ignore_index=True)
 
     if 'SIPI' in index_list:
-        # SIPI
         SIPI_proc = f_SIPI(img_array, w1=445, w2=680, w3=800, bands=img_bands, client=client)
-        index_view(SIPI_proc)
+
         file_out = data_folder_out / "SIPI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             SIPI_proc.rio.to_raster(file_out)
@@ -451,9 +431,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(SIPI_proc, ignore_index=True)
 
     if 'RGRI' in index_list:
-        # RGRI
         RGRI_proc = f_RGRI(img_array, w1=699, w2=599, bands=img_bands, client=client)
-        index_view(RGRI_proc)
+
         file_out = data_folder_out / "RGRI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             RGRI_proc.rio.to_raster(file_out)
@@ -463,9 +442,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(RGRI_proc, ignore_index=True)
 
     if 'PRI_norm' in index_list:
-        # PRI_norm
         PRI_norm_proc = f_PRI_norm(img_array, w1=531, w2=570, w3=670, w4=700, w5=800, bands=img_bands, client=client)
-        index_view(PRI_norm_proc)
+
         file_out = data_folder_out / "PRI_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             PRI_norm_proc.rio.to_raster(file_out)
@@ -475,9 +453,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(PRI_norm_proc, ignore_index=True)
 
     if 'PSSRb' in index_list:
-        # PSSRb
         PSSRb_proc = f_SR(spectral_array=img_array, w1=652, w2=800, bands=img_bands, client=client)
-        index_view(PSSRb_proc)
+
         file_out = data_folder_out / "PSSR_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             PSSRb_proc.rio.to_raster(file_out)
@@ -487,9 +464,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(PSSRb_proc, ignore_index=True)
 
     if 'LWVI2' in index_list:
-        # LWVI2
         LWVI2_proc = f_LWVI2(spectral_array=img_array, w1=1094, w2=1205, bands=img_bands, client=client)
-        index_view(LWVI2_proc)
+
         file_out = data_folder_out / "LWVI_2_proc.TIFF"  # OUTPUT GeoTIFF FILES
         if isinstance(img_array, xr.DataArray):
             LWVI2_proc.rio.to_raster(file_out)
@@ -499,9 +475,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(LWVI2_proc, ignore_index=True)
 
     if 'AUC1200' in index_list:
-        # AUC1200
         AUC1200_proc = f_AUC(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-        index_view(AUC1200_proc)
+
         file_out = data_folder_out / "AUC1200_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             AUC1200_proc.rio.to_raster(file_out)
@@ -511,9 +486,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(AUC1200_proc, ignore_index=True)
 
     if 'AUC1450' in index_list:
-        # AUC1450
         AUC1450_proc = f_AUC(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-        index_view(AUC1450_proc)
+
         file_out = data_folder_out / "AUC1450_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             AUC1450_proc.rio.to_raster(file_out)
@@ -523,9 +497,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(AUC1450_proc, ignore_index=True)
 
     if 'ANMB1200' in index_list:
-        # ANMB1200
         ANMB1200_proc = f_ANMB(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-        index_view(ANMB1200_proc)
+
         file_out = data_folder_out / "ANMB1200_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             ANMB1200_proc.rio.to_raster(file_out)
@@ -535,9 +508,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(ANMB1200_proc, ignore_index=True)
 
     if 'ANMB1450' in index_list:
-        # ANMB1450
         ANMB1450_proc = f_ANMB(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-        index_view(ANMB1450_proc)
+
         file_out = data_folder_out / "ANMB1450_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             ANMB1450_proc.rio.to_raster(file_out)
@@ -547,9 +519,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(ANMB1450_proc, ignore_index=True)
 
     if 'IOW2' in index_list:
-        # IOW2
         IOW2_proc = f_IOW2(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
-        index_view(IOW2_proc)
+
         file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             IOW2_proc.rio.to_raster(file_out)
@@ -559,9 +530,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(IOW2_proc, ignore_index=True)
 
     if 'NRI1' in index_list:
-        # NRI1
         NRI1_proc = f_NDI(spectral_array=img_array, w1=1567, w2=1584, bands=img_bands, client=client)
-        index_view(NRI1_proc)
+
         file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             NRI1_proc.rio.to_raster(file_out)
@@ -571,9 +541,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(NRI1_proc, ignore_index=True)
 
     if 'NRI2' in index_list:
-        # NRI2
         NRI2_proc = f_NDI(spectral_array=img_array, w1=1243, w2=1294, bands=img_bands, client=client)
-        index_view(NRI2_proc)
+
         file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             NRI2_proc.rio.to_raster(file_out)
@@ -583,9 +552,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(NRI2_proc, ignore_index=True)
 
     if 'CBD1200' in index_list:
-        # CBD1200
         CBD1200_proc = f_CBD(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-        index_view(CBD1200_proc)
+
         file_out = data_folder_out / "CBD1200_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             CBD1200_proc.rio.to_raster(file_out)
@@ -595,9 +563,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(CBD1200_proc, ignore_index=True)
 
     if 'CBD1450' in index_list:
-        # CBD1450
         CBD1450_proc = f_CBD(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-        index_view(CBD1450_proc)
+
         file_out = data_folder_out / "CBD1450_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             CBD1450_proc.rio.to_raster(file_out)
@@ -607,9 +574,8 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(CBD1450_proc, ignore_index=True)
 
     if 'SR1100' in index_list:
-        # SR1100
         SR1100_proc = f_SR(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
-        index_view(SR1100_proc)
+
         file_out = data_folder_out / "SR1100_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             SR1100_proc.rio.to_raster(file_out)
@@ -617,3 +583,54 @@ with performance_report(filename=daskreport_name):
             array2geotiff(SR1100_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(SR1100_proc, ignore_index=True)
+
+    if 'REIP' in index_list:
+        REIP_proc = f_REIP(img_array, w1=670, w2=700, w3=740, w4=780, bands=img_bands, client=client)
+
+        file_out = data_folder_out / "REIP_proc.TIFF"  #
+        if isinstance(img_array, xr.DataArray):
+            REIP_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(REIP_proc, geodata, str(file_out), gdal_driver='GTiff')
+        elif isinstance(img_array, pd.DataFrame):
+            index_stack = index_stack.append(REIP_proc, ignore_index=True)
+
+        # %% Plotting
+        index_view(SR1100_proc)
+        index_view(CBD1450_proc)
+        index_view(CBD1200_proc)
+        index_view(NRI2_proc)
+        index_view(NRI1_proc)
+        index_view(IOW2_proc)
+        index_view(ANMB1450_proc)
+        index_view(ANMB1200_proc)
+        index_view(AUC1450_proc)
+        index_view(AUC1200_proc)
+        index_view(LWVI2_proc)
+        index_view(PSSRb_proc)
+        index_view(PRI_norm_proc)
+        index_view(RGRI_proc)
+        index_view(SIPI_proc)
+        index_view(PSRI_proc)
+        index_view(MTVI2_proc)
+        index_view(TTVI_proc)
+        index_view(TVI_proc)
+        index_view(ARI2_proc)
+        index_view(ARI1_proc)
+        index_view(CCI_proc)
+        index_view(PRI_canopy_proc)
+        index_view(triPRI_proc)
+        index_view(PRI_leaf_proc)
+        index_view(ANCB_proc)
+        index_view(ANMB_proc)
+        index_view(LAUC_proc)
+        index_view(AUC_proc)
+        index_view(TO_proc)
+        index_view(CRI2_proc)
+        index_view(CRI1_proc)
+        index_view(GIT_THREEBAND_ANT_proc)
+        index_view(GIT_THREEBAND_CAR_proc)
+        index_view(GIT_THREEBAND_CHL_proc)
+        index_view(MSAVI2_proc)
+        index_view(NDVI_proc)
+        index_view(NDI_proc)

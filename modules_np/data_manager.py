@@ -335,3 +335,17 @@ def gdal_vrt_stack(*args, out_file):
     outds_test = gdal.BuildVRT(outvrt, file_list, separate=True)
     outds = gdal.Translate(out_file, outds_test)
     return outds, outds_test
+
+def export_gtif_stack(array, out_file, profile):
+    array = array.transpose(2, 0, 1)
+    with rio.open(out_file,
+                   'w',
+                   driver='GTiff',
+                   height=array.shape[1],
+                   width=array.shape[2],
+                   count=array.shape[0],
+                   dtype=array.dtype,
+                   crs=profile['crs'],
+                   nodata=None,  # change if data has nodata value
+                   transform=profile['transform']) as dst:
+        dst.write(array)

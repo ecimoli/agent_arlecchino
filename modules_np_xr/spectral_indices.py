@@ -88,6 +88,7 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
     Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
     The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
     Higher NDVI values indicate more green vegetation. Valid results fall between -1 and +1.
+    Range: − 1 to 1
     """
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
@@ -220,10 +221,11 @@ def f_MTVI2(spectral_array, w1, w2, w3, bands=None, client=None):
         w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
         w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
         nominator = 1.5 * (1.2 * (w3_refl - w1_refl) - 2.5 * (w2_refl - w1_refl))
-        denominator = (((2 * w3_refl + 1) ** 2)**0.5 - (6 * w3 - 5 * (w2_refl)**0.5) - 0.5)
+        denominator = (((2 * w3_refl + 1) ** 2) - (6 * w3_refl - 5 * w2_refl**0.5) - 0.5)
 
         MTVI2 = nominator / denominator
         MTVI2_xda = client.compute(MTVI2)
+        MTVI2_xda = MTVI2_xda.result()
         MTVI2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         MTVI2_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -618,7 +620,7 @@ def f_ANCB(spectral_array, w1, w2, constant_band, bands=None, client=None):
         crs = 1 - (peak / continuum).clip(1e-8, 1)
         # crs = crs.where((crs < 0) | crs.isnull(), 1e-8)
         constant_band_crs = crs.sel(wavelength=constant_band, method='nearest')
-        ANCB = crs.integrate('wavelength') / constant_band_crs
+        ANCB = crs.integrate('wavelength') / constant_band_crs.clip(0.1, 1)
         ANCB_xda = client.compute(ANCB)
         ANCB_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
@@ -820,6 +822,7 @@ def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
         PSRI = (w2 - w1) / w3
         PSRI_xda = client.compute(PSRI)
+        PSRI_xda = PSRI_xda.result()
         PSRI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         PSRI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -867,6 +870,7 @@ def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
 
 def f_CCI(spectral_array, w1, w2, bands=None, client=None):
     """
+    # CCI_leaf ALSO 532 AND 630 or 531 abd 645
     Chlorophyll Carotenoid Index CCI (r531  r645)/(r531 + r645) Gamon et al. (2016)
     correspondence between seasonally changing foliar
     pigment levels, expressed as chlorophyll/carotenoid ratios, and evergreen photosynthetic activity,
@@ -1299,7 +1303,7 @@ def f_SR(spectral_array, w1, w2, bands=None, client=None):
 
 def f_SIPI(spectral_array, w1, w2, w3, bands=None, client=None):
     """
-    Structure Insensitive Pigment Index (SIPI)
+    Structure Insensitive Pigment Index (SIPI) Range: 0–2
     This index is a reflectance measurement designed to maximize the sensitivity of the index to the ratio of
     bulk carotenoids (for example, alpha-carotene and beta-carotene) to chlorophyll while decreasing sensitivity
     to variation in canopy structure (for example, leaf area index). Increases in SIPI are thought to indicate increased
@@ -1308,7 +1312,7 @@ def f_SIPI(spectral_array, w1, w2, w3, bands=None, client=None):
     Semi-Empirical Indices to Assess Carotenoids/Chlorophyll-a Ratio from Leaf Spectral Reflectance. " Photosynthetica 31 (1995): 221-230.
     """
     if isinstance(spectral_array, xr.DataArray):
-        w3_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w3_refl = spectral_array.sel(wavelength=w3, method='nearest')
         w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
         w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
         SIPI = (w3_refl - w1_refl) / (w3_refl - w2_refl)
@@ -1495,12 +1499,22 @@ def f_LWVI2(spectral_array, w1, w2, bands=None, client=None):
     """
     LWVI_2: (R1094 − R1205)/(R1094 + R1205)
     """
+    if isinstance(spectral_array, xr.DataArray):
+        w2 = spectral_array.sel(wavelength=w2, method='nearest')
+        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        NDI = (w2 - w1) / (w2 + w1)
+        NDI_xda = client.compute(NDI)
+        NDI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        NDI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return NDI_xda
 
     if isinstance(spectral_array, xr.DataArray):
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
         LWVI2 = (w1 - w2) / (w1 + w2)
         LWVI2_xda = client.compute(LWVI2)
+        LWVI2_xda = LWVI2_xda.result()
         LWVI2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         LWVI2_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -1587,6 +1601,75 @@ def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
     else:
         pd.DataFrame(data=IOW2, index='IOW2', columns=samples)  # 1st row as the column names
         return IOW2
+
+def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
+    """
+    # Red-Edge Inflection Point 1
+      Wavelengths	670,700,740,780
+      Red-Edge Inflection Point 2
+      Wavelengths	667,702,742,782
+
+    same as triPRI if specific bands are used The general idea behind this index is to describe the radiative energy
+    absorbed by the pigments as a function of the
+    relative difference between red and NIR reflectance in conjunction with the magnitude of reflectance
+    in the green region, where the light absorption by chlorophylls is relatively insignificant (Hall & Rao, 1987).
+    The index is calculated as the area of the triangle defined by the green peak, the chlorophyll absorption minimum, and
+    the NIR shoulder in spectral space. It is based on the fact that both chlorophyll absorption causing a decrease of red reflectance
+    and leaf tissue abundance causing increased NIR reflectance will increase the total area of the triangle. The TVI index is thus defined
+    as the area spanned by the triangle ABC with the coordinates given in spectral space (Eq. (14)):
+    """
+    if isinstance(spectral_array, xr.DataArray):
+        w4_refl = spectral_array.sel(wavelength=w4, method='nearest')
+        w3_refl = spectral_array.sel(wavelength=w3, method='nearest')
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        REIP1 = 700 + 40 * ((((w1_refl + w4_refl) / 2) - w2_refl) / (w3_refl - w2_refl))
+        REIP1_xda = client.compute(REIP1)
+        REIP1_xda = REIP1_xda.result()
+        REIP1_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        REIP1_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return REIP1_xda
+    else:
+        # unfold data cube 3D to 2D
+        if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.index.values)
+            samples = list(spectral_array.columns.values)
+
+        # find array index of selected target bands
+        temp = [abs(x - w1) for x in bands]
+        w1_index = temp.index(min(temp))
+        temp = [abs(x - w2) for x in bands]
+        w2_index = temp.index(min(temp))
+        temp = [abs(x - w3) for x in bands]
+        w3_index = temp.index(min(temp))
+        temp = [abs(x - w4) for x in bands]
+        w4_index = temp.index(min(temp))
+
+        # calculate number of pixels to process
+        rows = unfold_spec.shape[0]
+        REIP1 = np.zeros(rows, dtype=float)
+        REIP1[:] = -1
+
+        # perform index computation formula for each row (pixel)
+        for r in range(rows):
+            w1_refl = unfold_spec[r, w1_index]
+            w2_refl = unfold_spec[r, w2_index]
+            w3_refl = unfold_spec[r, w3_index]
+            w4_refl = unfold_spec[r, w4_index]
+            if w1_refl != 0 and w2_refl != 0 and w3_refl != 0 and w4_refl != 0:
+                REIP1[r] = 700 + 40 * ((((w1_refl + w4_refl) / 2) - w2_refl) / (w3_refl - w2_refl))
+
+    if spectral_array.ndim == 3:
+        REIP1 = np.reshape(REIP1, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return REIP1
+    else:
+        pd.DataFrame(data=REIP1, index='TVI', columns=samples)  # 1st row as the column names
+        return REIP1
 
 # # %% ##########################################################################
 # normalized difference nitrogen index (NDNI, Serrano et al., 2002), normalized difference
