@@ -15,7 +15,7 @@ import time
 import os
 from pathlib import Path
 import dask.array as da
-
+import pandas as pd
 from dask.distributed import Client, progress
 from dask import delayed
 from dask.distributed import performance_report
@@ -84,7 +84,14 @@ export_gtif_stack(rescaled_array, outfile_norm, profile) # export normalised/res
 cell_size = (norm_max-norm_min)/n_cells
 ndim = trait_array.shape[2]  # define number of dimensions or number of traits
 
+# create dataframes of the trait maps
+trait_flatten = []
+trait_flatten.append(trait_array[:,:,0].flatten())
+trait_flatten.append(trait_array[:,:,1].flatten())
+trait_flatten.append(trait_array[:,:,2].flatten())
 
+pd.scatter_matrix(df, figsize=(6, 6))
+plt.show()
 # %% Deal with zeros and/or nans
 
 # # for nparray
@@ -101,6 +108,8 @@ trait_composite(rescaled_array, r=0, g=1, b=2)
 trait_scatter(rescaled_array[500:560, 570:630, :]) # select range of pixels in the image to plot the scatter
 trait_hist(rescaled_array, 100)
 
+
+
 # Print stats of traits
 trait_stats = (rescaled_array[:, :, 0].mean(), rescaled_array[:, :, 0].std(), rescaled_array[:, :, 1].mean(),
                rescaled_array[:, :, 1].std(), rescaled_array[:, :, 2].mean(), rescaled_array[:, :, 2].std())
@@ -109,15 +118,15 @@ print(trait_stats)
 # %% Solve NANs issue,
 # TODO need to improve and verify imputation
 
-rescaled_array_fill = fill_ndnan(rescaled_array, n_neigh=3, weights='uniform')
+rescaled_array = fill_ndnan(rescaled_array, n_neigh=3, weights='uniform')
 
-trait_rgb(rescaled_array_fill)
-trait_composite(rescaled_array_fill, r=0, g=1, b=2)
+trait_rgb(rescaled_array)
+trait_composite(rescaled_array, r=0, g=1, b=2)
 
-export_gtif_stack(rescaled_array_fill, outfile_norm, profile) # export normalised/rescaled and filled array in TIFF format
+export_gtif_stack(rescaled_array, outfile_norm, profile) # export normalised/rescaled and filled array in TIFF format
 
 # %% Kernel density FD
-kernel = generate_strides(rescaled_array_fill, kernel_size)  # generate strides split kernels
+kernel = generate_strides(rescaled_array, kernel_size)  # generate strides split kernels
 
 # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
 voxgrid, voxmesh = generate_voxel(n_cells, norm_min, norm_max, trait_array[0].shape[-1])
