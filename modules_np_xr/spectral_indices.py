@@ -28,7 +28,7 @@ from modules_np.spectral_functions import spectra_crop, continuum_removal
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
 
-# TODO add a wrapper function to avoid code repetition and add xarrays
+# TODO add a wrapper function to avoid code repetition
 
 def f_NDI(spectral_array, w1, w2, bands=None, client=None):
     """
@@ -225,7 +225,7 @@ def f_MTVI2(spectral_array, w1, w2, w3, bands=None, client=None):
 
         MTVI2 = nominator / denominator
         MTVI2_xda = client.compute(MTVI2)
-        MTVI2_xda = MTVI2_xda.result()
+        # MTVI2_xda = MTVI2_xda.result()
         MTVI2_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         MTVI2_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -822,7 +822,7 @@ def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
         PSRI = (w2 - w1) / w3
         PSRI_xda = client.compute(PSRI)
-        PSRI_xda = PSRI_xda.result()
+        # PSRI_xda = PSRI_xda.result()
         PSRI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         PSRI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -1625,7 +1625,7 @@ def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
         REIP1 = 700 + 40 * ((((w1_refl + w4_refl) / 2) - w2_refl) / (w3_refl - w2_refl))
         REIP1_xda = client.compute(REIP1)
-        REIP1_xda = REIP1_xda.result()
+        # REIP1_xda = REIP1_xda.result()
         REIP1_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         REIP1_xda.rio.update_encoding(spectral_array.encoding, inplace=True)

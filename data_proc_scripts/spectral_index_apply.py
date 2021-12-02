@@ -40,23 +40,24 @@ data_folder_out = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
 xarray = True
 ndarray = False
 # define if nan are converted to zeroes or viceversa
-zero2nan = False
-nan2zero = True
+zero2nan = True
+nan2zero = False
 # define other things
 w1_NDVI = 550
 w2_NDVI = 800
-NDVI_thres = 0.7
+NDVI_thres = 0.6
 w1_crop = 400
 w2_crop = 850
 
 shadow_band = 600
 shadow_threshold = 0.01
 
-savgol_window = 10
+savgol_window = 9
 savgol_polyorder = 1
 
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 daskreport_name = data_folder_in / 'dask-report.html'
+
 
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
@@ -561,6 +562,7 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(REIP_proc, ignore_index=True)
 
         # %% Plotting
+        index_view(REIP_proc)
         index_view(SR1100_proc)
         index_view(CBD1450_proc)
         index_view(CBD1200_proc)

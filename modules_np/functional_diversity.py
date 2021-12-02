@@ -1,5 +1,7 @@
 import multiprocessing as mp
 import argparse
+
+import dask.array
 import numpy as np
 from sklearn.neighbors import KernelDensity
 from scipy.spatial import ConvexHull
@@ -9,12 +11,12 @@ import subprocess
 import sys
 import time
 
-
 # %% import HSS modules_np
 
 # %%
 start = time.time()
 np.set_printoptions(suppress=True)
+
 
 def calculate_kde(rescale_option="normalise", cutoff_percentile=(0.5, 99.5), kernel_size=3, bandwidth=0.05,
                   prob_thresh=2, voxel_size=10, in_dir=None):
@@ -64,7 +66,8 @@ def generate_voxel(voxel_size, min, max, ndim):
     voxgrid = voxmesh.T.reshape(-1, ndim)
     return voxgrid, voxmesh
 
-def kernel_density(kernel, kernel_bandwidth, voxgrid):
+
+def kernel_density(kernel, kernel_bandwidth, voxgrid):  # TODO make it work with nans and ignore them
     """
     Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
 
@@ -81,9 +84,10 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
         kde.fit(sub_array)
         holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-    return holding_array, kde
+    return holding_array
 
-def calculate_kde_fric(density, prob):
+
+def calculate_kde_fric(density, prob_thresh=None):
     """
     Calculates the functional richness index
 
@@ -91,117 +95,93 @@ def calculate_kde_fric(density, prob):
     :param prob: User defined probability threshold
     :return: Float. Functional Richness value for pixel
     """
-    fric = np.count_nonzero(density > prob, axis=0) / np.count_nonzero(density > 0, axis=0)
-    return fric
+    if prob_thresh is None:
+        prob_thresh = 0
 
-def calculate_kde_feve(density, voxel_size):
+    fric = np.count_nonzero(density > prob_thresh, axis=0)
+    fric_cell = np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)
+    fric_perc = (np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
+    return fric, fric_cell, fric_perc
+
+
+def calculate_kde_feve(density, n_cells, ndim, prob_thresh=None):
     """
     Calculatues functional evenness
     :param density: Array. Calculated kernel density estimate for a pixel given as a log density
-    :param voxel_size: Integer. number of dimensions in the voxel space
+    :param n_cells: Integer. number of dimensions in the voxel space
     :return: Float. Function evenness estimate
     """
+    if prob_thresh is None:
+        prob_thresh = 0
+
+    # convert to nan any
+
+    density[density < prob_thresh] = np.nan  # TODO verify if this makes sense
+
     # every pixel has a value in each of the 1331 combination s
-    cell_dim = 1 / voxel_size
-    cell_density = cell_dim * density.T  # This gives you a 2d array?
-    cell_non_zero = cell_dim * (np.count_nonzero(density.T > 0, axis=1).astype(float) ** -1)
+    cell_dim = 1 / n_cells
+    cell_density = cell_dim ** ndim * density.T  # TODO verify if cell_dim needs to account for dimensionality
+
+    # create an imaginary trait distribution occupying the same functional volume with uniform probabilities throughout.
+    cell_non_zero = cell_dim ** ndim * (np.count_nonzero(density.T > prob_thresh, axis=1).astype(float) ** -1)
     cell_non_zero = cell_non_zero[:, np.newaxis]
     # create an array with the values repeated from cell_non_zero along the y axis
     cell_constants = np.repeat(cell_non_zero, cell_density.shape[-1], axis=1)
+    # overlap between the TPD of the considered unit and the imaginary trait distribution
     min_values = np.minimum(cell_density, cell_constants)
     summed = np.sum(min_values, axis=1)
     return summed
 
 
-def calculate_kde_fdiv(density, prob_threshold, voxel, kernel_dim):
-    """
-    Wrapper function for calculating the functional diversity.
+# def calculate_kde_fdiv(density, prob_threshold, voxel, kernel_dim):
+#     """
+#     Wrapper function for calculating the functional diversity.
+#
+#     :param density: Array. Probability density function for the nxn kernel around a pixel
+#     :param prob_threshold: Integer or Float, User defined threshold for 'valid' pixels
+#     :param voxel: Array. n dimensional voxel space sampled from the KDE function
+#     :param kernel_dim: Integer. Size of the nxn kernel surrounding the pixel used to calculate the KDE
+#     :return: List of Floats. Functional diversity metric.
+#     """
+#     valid_density = np.apply_along_axis(divergence_calculator, 0, density, prob_threshold, voxel, kernel_dim)
+#     return valid_density
 
-    :param density: Array. Probability density function for the nxn kernel around a pixel
-    :param prob_threshold: Integer or Float, User defined threshold for 'valid' pixels
-    :param voxel: Array. n dimensional voxel space sampled from the KDE function
-    :param kernel_dim: Integer. Size of the nxn kernel surrounding the pixel used to calculate the KDE
-    :return: List of Floats. Functional diversity metric.
-    """
-    valid_density = np.apply_along_axis(divergence_calculator, 0, density, prob_threshold, voxel, kernel_dim)
-    return valid_density
 
-
-def divergence_calculator(density, prob_threshold, voxel, kernel_dim):
+def calculate_kde_fdiv(density, ndim, n_cells, voxgrid, prob_thresh=None):
     """
     Calculates the functional diversity for a pixel based on the probability density function
     See calculate fde for description of parameters
     """
-    valid_density = np.where(density >= prob_threshold)
-    # find the center of gravity for the voxel space
-    gravity = np.mean(voxel[valid_density], axis=0)
-    # calculate distance between the pixel and the center of gravity
-    eucdist = distance.cdist(voxel[valid_density], gravity.reshape(1, gravity.shape[0]))
-    mean_dist = np.mean(eucdist)
-    delta_diff = np.sum(np.abs(eucdist - mean_dist) / (kernel_dim ** 2))
-    # final diversity metric
-    diversity = mean_dist / (delta_diff + mean_dist)
-    return diversity
+    if prob_thresh is None:
+        prob_thresh = 0
 
-def divergence_calculator(density, prob_threshold, voxel, kernel_dim):
-    """
-    Calculates the functional divergence for a pixel based on the probability density function
-    See calculate fde for description of parameters
-    """
-    valid_density = np.where(density > prob_threshold)
-    # find the center of gravity for the voxel space
-    gravity = np.mean(voxel[valid_density], axis=0)
-    # calculate distance between the pixel and the center of gravity (Carmona 2019 eq 5)
-    eucdist = distance.cdist(voxel[valid_density], gravity.reshape(1, gravity.shape[0]))
-    # Carmona 2019 eq 6
-    mean_dist = np.mean(eucdist)
-    delta_diff = np.sum(np.abs(eucdist - mean_dist) / (kernel_dim ** 2))
-    # final divergence metric
-    divergence = mean_dist / (delta_diff + mean_dist)
+    density[density < float(prob_thresh)] = 0
+    mask = density != 0
+
+    cell_dim = 1 / n_cells
+    cell_density = cell_dim**ndim * density
+
+    # find the center of gravity for the hypervolume grid space
+    gravity = np.zeros((ndim, density.shape[-1]))
+    mean_dist = []
+    divergence = []
+    # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
+    for pix in list(range(density.shape[-1])):
+        gravity[:, pix] = np.average(voxgrid[mask[:, pix]], axis=0) # TODO check if weights needed
+        # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
+        # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
+        # that are above the threshold
+        eucdist_pix_kernel = distance.cdist(voxgrid[mask[:, pix]], np.tile(gravity[:, pix], (voxgrid[mask[:, pix]].shape[0], 1)))
+        # Carmona 2019 eq 6
+        mean_dist_pix_kernel = np.mean(eucdist_pix_kernel[:, 0])
+        # Carmona 2019 eq 7
+        delta_diff = np.sum(cell_density[mask[:, pix], pix] * (eucdist_pix_kernel[:, 0] - mean_dist_pix_kernel))
+        # Carmona 2019 eq 8
+        delta_diff_abs = np.sum(cell_density[mask[:, pix], pix] * np.abs((eucdist_pix_kernel[:, 0] - mean_dist_pix_kernel)))
+        # final divergence metric  Carmona 2019 eq 9
+        divergence_pix = (delta_diff + mean_dist_pix_kernel) / (delta_diff_abs + mean_dist_pix_kernel)
+        divergence.append(divergence_pix)
     return divergence
-
-def divergence_calculator_carmona(density, prob_threshold, voxel, voxel_size):
-    """
-    Calculates the functional divergence for a pixel based on the probability density function
-    See calculate fde for description of parameters
-    """
-    valid_density = np.where(density > prob_threshold)
-    # find the center of gravity for the voxel space
-    gravity = np.mean(voxel[valid_density], axis=0)
-    # calculate distance between the pixel and the center of gravity (Carmona 2019 eq 5)
-    eucdist = distance.cdist(voxel[valid_density], gravity.reshape(1, gravity.shape[0]))
-    # Carmona 2019 eq 6
-    mean_dist = np.mean(eucdist)
-    # Carmona 2019 eq 7
-    cell_dim = 1 / voxel_size
-    cell_density = cell_dim * density[valid_density]
-    delta_diff = np.sum(cell_density * (eucdist - mean_dist))
-    # Carmona 2019 eq 8
-    delta_diff_abs = np.sum(cell_density * np.abs((eucdist - mean_dist)))
-    # final divergence metric  Carmona 2019 eq 9
-    divergence = (delta_diff + mean_dist)/(delta_diff_abs + mean_dist)
-    return divergence
-
-def calculate_fre(density, prob_threshold, voxel_size):
-    """
-    Calculatues functional evenness
-    :param density: Array. Calculated kernel density estimate for a pixel given as a log density
-    :param prob_threshold: User defined probability threshold
-    :param voxel_size: Integer. number of dimensions in the voxel space
-    :return: Float. Function evenness estimate
-    """
-    # every pixel has a value in each of the 1331 combinations
-    cell_dim = 1 / voxel_size
-    valid_density = np.where(density > prob_threshold)
-    cell_density = cell_dim * density[valid_density].T  # This gives you a 2d array?
-
-    cell_non_zero = cell_dim * (np.count_nonzero(density.T > prob_threshold, axis=1).astype(float) ** -1)
-    cell_non_zero = cell_non_zero[:, np.newaxis]
-    # create an array with the values repeated from cell_non_zero along the y axis
-    cell_constants = np.repeat(cell_non_zero, cell_density.shape[-1], axis=1)
-    min_values = np.minimum(cell_density, cell_constants)
-    summed = np.sum(min_values, axis=1)
-    return summed
 
 
 # TODO add dissimilarity matrix
@@ -220,6 +200,7 @@ def calculate_fre(density, prob_threshold, voxel_size):
 # pixels) based on the number of units, the regularity (evenness) and dispersion
 # of their distribution in mathematical space (see below).I shall make it
 '''
+
 
 # TODO add other metrics
 
@@ -242,6 +223,7 @@ def convex_hull_fric(stack, colormap=None):
     cy = np.mean(hull.points[hull.vertices, 1])
     cz = np.mean(hull.points[hull.vertices, 2])
 
+
 def convex_hull_feve(stack, colormap=None):
     if colormap is None:
         colormap = None
@@ -257,6 +239,7 @@ def convex_hull_feve(stack, colormap=None):
 
     hull = ConvexHull(traits_flatten)
 
+
 def convex_hull_fdiv(stack, colormap=None):
     if colormap is None:
         colormap = None
@@ -271,7 +254,6 @@ def convex_hull_fdiv(stack, colormap=None):
     traits_flatten = np.vstack(array_tuple).T
 
     hull = ConvexHull(traits_flatten)
-
 
 
 if __name__ == '__main__':
@@ -310,13 +292,13 @@ if __name__ == '__main__':
     # calculate the key functional traits and write to raster files
     functional_richness = pool.starmap(calculate_fric, [(x, prob_thresh) for x in log_density])
     data_manager.write_files_out(functional_richness, profile, kernel_size,
-                                os.path.join(in_dir, 'out', 'functional_richness.tif'))
+                                 os.path.join(in_dir, 'out', 'functional_richness.tif'))
     functional_evenness = pool.starmap(calculate_fre, [(x, voxel_size) for x in log_density])
     data_manager.write_files_out(functional_evenness, profile, kernel_size,
-                                os.path.join(in_dir, 'out', 'functional_evenness.tif'))
+                                 os.path.join(in_dir, 'out', 'functional_evenness.tif'))
     functional_diversity = pool.starmap(calculate_fdev, [(x, prob_thresh, voxel, kernel_size) for x in log_density])
     data_manager.write_files_out(functional_diversity, profile, kernel_size,
-                                os.path.join(in_dir, 'out', 'functional_diversity.tif'))
+                                 os.path.join(in_dir, 'out', 'functional_diversity.tif'))
     print("Completed processing in %.3f seconds" % (time.time() - start))
     # close off multiprocessing pool
     pool.close()

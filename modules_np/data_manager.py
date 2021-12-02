@@ -79,7 +79,7 @@ def sanity_check_rasters(input_files, base_projection=None):
     return [stack_mask, base_mtd.profile]
 
 
-def rescale_datasets(method, percentiles, input_array):
+def rescale_datasets(input_array, method, percentiles):
     """
     Rescales an array using a user-defined methodology.
 
@@ -275,12 +275,11 @@ def write_files_out(array, profile, kernel_size, name):
 
 def kernel_img_reshape(array, profile, kernel_size):
     """
-    Saves file, basically what it says on the tin
+    reshapes the kernel np array to the original trait image shape
 
     :param array: Array. Result file to write out
     :param profile: Dictionary. Profile of raster paramenters taken from original dataset
     :param kernel_size: Integer. Kernel Size
-    :param name: String. File name to write out.
     :return: None.
     """
     stacked = np.hstack(array)

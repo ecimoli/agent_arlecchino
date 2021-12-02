@@ -17,7 +17,6 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from modules_np.functional_diversity import *
 
-
 # %% visualization
 
 # visualise a spectral image with at least one band
@@ -189,7 +188,7 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     xmin, xmax = minv, maxv
     ymin, ymax = minv, maxv
 
-    ndim = kernel.shape[0]  # define number of dimensions or number of traits
+    cell_size = (maxv - minv) / voxel_size
 
     # selects a pixel out of the bunch
     pixel_1d = kernel[sel_trait_1, :, pixel].T
@@ -226,6 +225,7 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     # Plot histogram of samples from KDE
     plt.figure()
     dens_pixel = np.exp(kde_1d.score_samples(voxgrid_1d.reshape(-1, 1)))
+    dens_pixel = cell_size * dens_pixel
     plt.ylabel('TPD')
     plt.xlabel('trait_1')
     my_cmap = plt.get_cmap("viridis_r")
@@ -243,6 +243,7 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     # Perform the kernel density estimate
     z = np.exp(kde_2d.score_samples(voxgrid_2d))
     zz = np.reshape(z, voxmesh_2d[0].shape)
+    zz = cell_size**2 * zz # multiply by cell size to plot TPD per cells [with (hyper)volume V (0.1 or kernel size)
 
     # plot continuous
     fig = plt.figure()
@@ -272,6 +273,7 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     z = np.exp(kde_3d.score_samples(voxgrid_3d))
     zz = np.reshape(z, (11, 11, 11))
     zz[zz <= 0.1] = np.nan  # convert zeros to nans
+    zz = cell_size**3 * zz # multiply by cell size to plot TPD per cells [with (hyper)volume V (0.1 or kernel size)
 
     fig = plt.figure()
     ax = fig.add_subplot(111, projection='3d')

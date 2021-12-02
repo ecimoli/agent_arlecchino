@@ -5,9 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
+      <change afterPath="$PROJECT_DIR$/data_proc_scripts/func_div_map_np.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/Swansea_FX17_Ryan.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/dask_indices.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/image_exploration_template.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/trait_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_np/data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/data_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_np/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/functional_diversity.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_np/spectral_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/spectral_functions.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_np/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/visualization.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules_np_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np_xr/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_xr/import_export_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/import_export_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_xr/utilities_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/utilities_xr.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -57,8 +68,16 @@
     <property name="run.code.analysis.last.selected.profile" value="aDefault" />
     <property name="settings.editor.selected.configurable" value="com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable" />
   </component>
+  <component name="PyConsoleOptionsProvider">
+    <option name="myPythonConsoleState">
+      <console-settings>
+        <option name="useSoftWraps" value="true" />
+      </console-settings>
+    </option>
+  </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\modules_xr" />
     </key>
@@ -245,7 +264,13 @@
       <workItem from="1636962531153" duration="2755000" />
       <workItem from="1637023282934" duration="5701000" />
       <workItem from="1637031091856" duration="22225000" />
-      <workItem from="1637121140041" duration="831000" />
+      <workItem from="1637121140041" duration="5251000" />
+      <workItem from="1637556331515" duration="43911000" />
+      <workItem from="1637724528758" duration="15941000" />
+      <workItem from="1637888464145" duration="10600000" />
+      <workItem from="1638153073177" duration="7323000" />
+      <workItem from="1638307673355" duration="20779000" />
+      <workItem from="1638336923794" duration="15510000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -380,7 +405,14 @@
       <option name="project" value="LOCAL" />
       <updated>1637119803510</updated>
     </task>
-    <option name="localTasksCounter" value="20" />
+    <task id="LOCAL-00020" summary="std upload">
+      <created>1637122011346</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1637122011346</updated>
+    </task>
+    <option name="localTasksCounter" value="21" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

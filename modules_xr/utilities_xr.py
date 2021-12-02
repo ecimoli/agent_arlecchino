@@ -51,5 +51,11 @@ def get_sampling_step(darray, dim=None, rtol=1e-3):
             dt_avg, dt_first), UnevenSamplingWarning, stacklevel=2)
     return dt_avg  # should be more precise
 
-
+def norm_array_xr(darray, dim=None):
+    if dim is None:
+        axis = darray.ndim - 1
+        dim = darray.dims[axis]
+    else:
+        axis = darray.get_axis_num(dim)
+    return dim, axis
 

@@ -103,7 +103,7 @@ def rad_ratio(spectral_array, bands, rad_array):
     else:
         unfold_spec = spectral_array
 
-        norm_spec = np.divide(unfold_spec.T, rad_array).T
+    norm_spec = np.divide(unfold_spec.T, rad_array).T
 
     if spectral_array.ndim == 3:
         norm_spec = np.reshape(norm_spec, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1]), len(bands)))
