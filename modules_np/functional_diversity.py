@@ -10,6 +10,7 @@ from scipy.spatial import distance
 import subprocess
 import sys
 import time
+from dask import delayed
 
 # %% import HSS modules_np
 
@@ -67,7 +68,41 @@ def generate_voxel(voxel_size, min, max, ndim):
     return voxgrid, voxmesh
 
 
-def kernel_density(kernel, kernel_bandwidth, voxgrid):  # TODO make it work with nans and ignore them
+def kernel_density(kernel, kernel_bandwidth, voxgrid):
+    """
+    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
+
+    :param kernel: Array. Kernel to calculate the density for
+    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
+    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
+    :return: Array. Log density for each pixel in each voxel interval
+    """
+    kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
+    holding_array = np.zeros((voxgrid.shape[0], kernel.shape[-1]))
+    # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
+    for pix in list(range(kernel.shape[-1])):
+        sub_array = kernel[:, :, pix].T
+        kde.fit(sub_array)
+        holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
+    # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
+    return holding_array
+
+def kernel_density_pixel(kernel_pix, kernel_bandwidth, voxgrid):
+    """
+    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
+
+    :param kernel: Array. Kernel to calculate the density for
+    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
+    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
+    :return: Array. Log density for each pixel in each voxel interval
+    """
+    kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
+    kde.fit(kernel_pix.T)
+    density_pix = np.exp(kde.score_samples(voxgrid))
+    # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
+    return density_pix
+
+def kernel_density_dask(kernel, kernel_bandwidth, voxgrid, client=None):
     """
     Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
 
@@ -104,7 +139,7 @@ def calculate_kde_fric(density, prob_thresh=None):
     return fric, fric_cell, fric_perc
 
 
-def calculate_kde_feve(density, n_cells, ndim, prob_thresh=None):
+def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
     """
     Calculatues functional evenness
     :param density: Array. Calculated kernel density estimate for a pixel given as a log density

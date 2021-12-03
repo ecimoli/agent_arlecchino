@@ -26,6 +26,7 @@ import matplotlib as mpl
 import seaborn as sns
 import scipy.stats as st
 import numpy as np
+import multiprocessing as mp
 from modules_np.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot, index_view
 from modules_np.data_manager import *
 from modules_np.import_export import read_array
@@ -86,9 +87,9 @@ ndim = trait_array.shape[2]  # define number of dimensions or number of traits
 
 # create dataframes of the trait maps
 trait_flatten = []
-trait_flatten.append(trait_array[:,:,0].flatten())
-trait_flatten.append(trait_array[:,:,1].flatten())
-trait_flatten.append(trait_array[:,:,2].flatten())
+trait_flatten.append(trait_array[:, :, 0].flatten())
+trait_flatten.append(trait_array[:, :, 1].flatten())
+trait_flatten.append(trait_array[:, :, 2].flatten())
 
 pd.scatter_matrix(df, figsize=(6, 6))
 plt.show()
@@ -107,8 +108,6 @@ trait_rgb(rescaled_array)
 trait_composite(rescaled_array, r=0, g=1, b=2)
 trait_scatter(rescaled_array[500:560, 570:630, :]) # select range of pixels in the image to plot the scatter
 trait_hist(rescaled_array, 100)
-
-
 
 # Print stats of traits
 trait_stats = (rescaled_array[:, :, 0].mean(), rescaled_array[:, :, 0].std(), rescaled_array[:, :, 1].mean(),
@@ -139,9 +138,47 @@ kde_plot(kernel, voxel_size=n_cells, pixel=550, minv=norm_min, maxv=norm_max, ke
 
 # %% heavy KDE compute
 # computes density per pixel using scikt-learn KDE
+
+da_kernel = da.from_array(kernel, chunks=(3, 36, 1000))
+
 density = kernel_density(kernel, bandwidth, voxgrid)
 
-# int_test = np.trapz(density, x=None, dx=0.001, axis=0)
+# dask web interface: http://distributed.dask.org/en/latest/web.html
+client = Client(processes=False)
+print(client)
+print("Open browser and enter the following URL for Dask dashboard: " + str(client.dashboard_link))
+input("Press Enter to continue...")
+t0 = time.perf_counter()
+
+kernel_density_pixel(da_kernel[:,:,1], bandwidth, kernel)
+
+results = []
+for pix in list(range(kernel.shape[-1])):
+    delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, pix], bandwidth, voxgrid)
+    results.append(delayed_pix)
+
+computed= client.compute(results)
+
+plt.figure()
+delayed_pix.visualize()
+
+# Create a pool to run process
+pool = mp.Pool(processes = mp.cpu_count())  # this pool will have the same number of processes as we have threads
+# this notation unpacks the list and sends the tuple of arguments to a subprocess operating on a thread node
+density = pool.starmap(kernel_density, [(x, bandwidth, voxgrid) for x in kernel])
+# calculate the key functional traits and write to raster files
+functional_richness = pool.starmap(calculate_kde_fric, [(x, prob_thresh) for x in density])
+
+functional_evenness = pool.starmap(calculate_kde_feve, [(x, ndim, n_cells, prob_thresh) for x in density])
+
+functional_divergence = pool.starmap(calculate_kde_fdiv, [(x, ndim, n_cells, voxgrid, prob_thresh) for x in density])
+
+print("Completed processing in %.3f seconds" % (time.time() - start))
+# close off multiprocessing pool
+pool.close()
+
+
+# int_test = np.trapz(density, x=None, dx=0.001, axis=0) # tests if integral equal to one for every kernel in every pixel
 # print(int_test)
 # print(int_test.shape)
 #%% compute metrics
