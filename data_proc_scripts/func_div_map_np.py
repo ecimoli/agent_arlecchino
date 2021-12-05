@@ -36,14 +36,14 @@ from modules_xr.import_export_xr import *
 
 # Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
+in_dir = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba\traits_tiff")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff\out")
+out_dir = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba\traits_tiff\out")
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -116,18 +116,18 @@ trait_hist(rescaled_array, 100)
 trait_stats = (rescaled_array[:, :, 0].mean(), rescaled_array[:, :, 0].std(), rescaled_array[:, :, 1].mean(),
                rescaled_array[:, :, 1].std(), rescaled_array[:, :, 2].mean(), rescaled_array[:, :, 2].std())
 print(trait_stats)
+# Plot rescaled stuff
+trait_rgb(rescaled_array)
+trait_composite(rescaled_array, r=0, g=1, b=2)
 
 # %% Solve NANs issue,
 # TODO need to improve and verify imputation
 
 rescaled_array = fill_ndnan(rescaled_array, n_neigh=3, weights='uniform')
 
-trait_rgb(rescaled_array)
-trait_composite(rescaled_array, r=0, g=1, b=2)
-
 export_gtif_stack(rescaled_array, outfile_norm, profile)  # export normalised/rescaled and filled array in TIFF format
 
-# %% Kernel density FD
+# Kernel density FD
 kernel = generate_strides(rescaled_array, kernel_size)  # generate strides split kernels
 
 # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
@@ -171,12 +171,12 @@ type(test)
 
 kde_feve_pix(density[:, 800], ndim, n_cells, prob_thresh)
 
+#%%
 # full parallelize test
-results = []
 delayed_fric_results = []
 delayed_feve_results = []
 delayed_fdiv_results = []
-for pix in list(range(0, 1000)):  # kernel.shape[-1]
+for pix in list(range(kernel.shape[-1])):  # kernel.shape[-1]
     delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, pix], bandwidth, voxgrid)
     delayed_fric_pix = delayed(kde_fric_pix)(delayed_pix, prob_thresh)
     delayed_fric_results.append(delayed_fric_pix)
@@ -185,7 +185,9 @@ for pix in list(range(0, 1000)):  # kernel.shape[-1]
     delayed_fdiv_pix = delayed(kde_fdiv_pix)(delayed_pix, ndim, n_cells, voxgrid, prob_thresh)
     delayed_fdiv_results.append(delayed_fdiv_pix)
 
-results = client.gather(client.compute(results))
+results_ric = client.gather(client.compute(delayed_fric_results))
+results_eve = client.gather(client.compute(delayed_feve_results))
+results_div = client.gather(client.compute(delayed_fdiv_results))
 
 
 # int_test = np.trapz(density, x=None, dx=0.001, axis=0) # tests if integral equal to one for every kernel in every pixel

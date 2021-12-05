@@ -29,12 +29,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba")
-img_file = data_folder_in / "Tumba1_pass3_refl_geo_crop_pi.bsq"  #
-hdr_file = data_folder_in / "Tumba1_pass3_refl_geo_crop_pi.hdr"  #
+data_folder_in = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba")
+img_file = data_folder_in / "subset_tumba_F1_refl_pi.bsq"  #
+hdr_file = data_folder_in / "subset_tumba_F1_refl_pi.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
+data_folder_out = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba\traits_tiff")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -71,7 +71,6 @@ index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR',
 client = Client(processes=False)
 print(client)
 print("Open browser and enter the following URL for Dask dashboard: " + str(client.dashboard_link))
-input("Press Enter to continue...")
 t0 = time.perf_counter()
 
 if str(img_file).endswith(('.bsq', '.bil', '.dat')):
