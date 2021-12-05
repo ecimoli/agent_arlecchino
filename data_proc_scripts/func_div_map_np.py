@@ -34,7 +34,7 @@ from modules_np.functional_diversity import *
 from modules_xr.import_export_xr import *
 
 
-# %% Set directories prepare file
+# Set directories prepare file
 # select folder with traits GeoTIFF data
 in_dir = Path(r"D:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
 
@@ -59,7 +59,7 @@ outfile_norm = str(out_dir / 'stacked_traits_norm.TIFF')
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(6)
+kernel_size = int(9)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
 n_cells = int(10)
@@ -67,7 +67,9 @@ n_cells = int(10)
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
 
-#%%
+# data, profile = data_manager.prepare_datasets(in_dir, scaling_method, cutoff_percentile, kernel_size)
+
+#
 # create a stack of the traits selected in gdal format and produce a GeoTIFF file in the output folder
 trait_stack, test = gdal_vrt_stack(trait_1_file, trait_2_file, trait_3_file, out_file=outfile)
 
@@ -80,9 +82,9 @@ list_files = [trait_1_file, trait_2_file, trait_3_file]  # creates a list of the
 
 rescaled_array = rescale_datasets(trait_array, scaling_method, cutoff_percentile)  # rescales the array
 
-export_gtif_stack(rescaled_array, outfile_norm, profile) # export normalised/rescaled array in TIFF format
+export_gtif_stack(rescaled_array, outfile_norm, profile)  # export normalised/rescaled array in TIFF format
 
-cell_size = (norm_max-norm_min)/n_cells
+cell_size = (norm_max - norm_min) / n_cells
 ndim = trait_array.shape[2]  # define number of dimensions or number of traits
 
 # create dataframes of the trait maps
@@ -91,7 +93,8 @@ trait_flatten.append(trait_array[:, :, 0].flatten())
 trait_flatten.append(trait_array[:, :, 1].flatten())
 trait_flatten.append(trait_array[:, :, 2].flatten())
 
-pd.scatter_matrix(df, figsize=(6, 6))
+trait_df = pd.DataFrame(np.array(trait_flatten).T, columns=['trait_1', 'trait_2', 'trait_3'])
+pd.plotting.scatter_matrix(trait_df, figsize=(6, 6))
 plt.show()
 # %% Deal with zeros and/or nans
 
@@ -100,13 +103,13 @@ plt.show()
 # # rescaled_array[rescaled_array == 0] = np.nan  # convert zeros to nans
 
 # create a mask for nans
-rescaled_array = np.ma.array(rescaled_array, mask=np.isnan(rescaled_array)) # Use a mask to mark the NaNs
+rescaled_array = np.ma.array(rescaled_array, mask=np.isnan(rescaled_array))  # Use a mask to mark the NaNs
 
 # %% PLOTS data
 # Plot trait maps & hist & scatter
 trait_rgb(rescaled_array)
 trait_composite(rescaled_array, r=0, g=1, b=2)
-trait_scatter(rescaled_array[500:560, 570:630, :]) # select range of pixels in the image to plot the scatter
+trait_scatter(rescaled_array[500:560, 570:630, :])  # select range of pixels in the image to plot the scatter
 trait_hist(rescaled_array, 100)
 
 # Print stats of traits
@@ -122,7 +125,7 @@ rescaled_array = fill_ndnan(rescaled_array, n_neigh=3, weights='uniform')
 trait_rgb(rescaled_array)
 trait_composite(rescaled_array, r=0, g=1, b=2)
 
-export_gtif_stack(rescaled_array, outfile_norm, profile) # export normalised/rescaled and filled array in TIFF format
+export_gtif_stack(rescaled_array, outfile_norm, profile)  # export normalised/rescaled and filled array in TIFF format
 
 # %% Kernel density FD
 kernel = generate_strides(rescaled_array, kernel_size)  # generate strides split kernels
@@ -132,56 +135,63 @@ voxgrid, voxmesh = generate_voxel(n_cells, norm_min, norm_max, trait_array[0].sh
 
 # %% PLOTS
 
-kde_plot(kernel, voxel_size=n_cells, pixel=550, minv=norm_min, maxv=norm_max, kernel_type=kernel_type, bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
+kde_plot(kernel, voxel_size=n_cells, pixel=550, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
+         bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
 
 # mini_kernel = kernel[:, :, 0:1000]
 
 # %% heavy KDE compute
 # computes density per pixel using scikt-learn KDE
 
-da_kernel = da.from_array(kernel, chunks=(3, 36, 1000))
-
-density = kernel_density(kernel, bandwidth, voxgrid)
+density = kernel_density(kernel[:, :, 1:1000], bandwidth, voxgrid)
+density_pix = density[:, 1]
+# da_kernel = da.from_array(kernel, chunks=(3, 36, 1000))
 
 # dask web interface: http://distributed.dask.org/en/latest/web.html
 client = Client(processes=False)
 print(client)
 print("Open browser and enter the following URL for Dask dashboard: " + str(client.dashboard_link))
-input("Press Enter to continue...")
-t0 = time.perf_counter()
 
-kernel_density_pixel(da_kernel[:,:,1], bandwidth, kernel)
+# one pixel example
+delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, 1], bandwidth, voxgrid)
+delayed_fric_pix = delayed(kde_fric_pix)(delayed_pix, prob_thresh)
+delayed_feve_pix = delayed(kde_feve_pix)(delayed_pix, ndim, n_cells, prob_thresh)
+delayed_fdiv_pix = delayed(kde_fdiv_pix)(delayed_pix, ndim, n_cells, voxgrid, prob_thresh)
 
+result_fric_pix = client.compute(delayed_fric_pix)
+results = client.gather(delayed_fric_pix)
+
+result_feve_pix = client.compute(delayed_feve_pix)
+results_feve_pix = client.gather(delayed_feve_pix)
+
+
+fdiv_result = client.gather(client.compute(delayed_fdiv_pix))
+
+type(test)
+
+kde_feve_pix(density[:, 800], ndim, n_cells, prob_thresh)
+
+# full parallelize test
 results = []
-for pix in list(range(kernel.shape[-1])):
+delayed_fric_results = []
+delayed_feve_results = []
+delayed_fdiv_results = []
+for pix in list(range(0, 1000)):  # kernel.shape[-1]
     delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, pix], bandwidth, voxgrid)
-    results.append(delayed_pix)
+    delayed_fric_pix = delayed(kde_fric_pix)(delayed_pix, prob_thresh)
+    delayed_fric_results.append(delayed_fric_pix)
+    delayed_feve_pix = delayed(kde_feve_pix)(delayed_pix, ndim, n_cells, prob_thresh)
+    delayed_feve_results.append(delayed_feve_pix)
+    delayed_fdiv_pix = delayed(kde_fdiv_pix)(delayed_pix, ndim, n_cells, voxgrid, prob_thresh)
+    delayed_fdiv_results.append(delayed_fdiv_pix)
 
-computed= client.compute(results)
-
-plt.figure()
-delayed_pix.visualize()
-
-# Create a pool to run process
-pool = mp.Pool(processes = mp.cpu_count())  # this pool will have the same number of processes as we have threads
-# this notation unpacks the list and sends the tuple of arguments to a subprocess operating on a thread node
-density = pool.starmap(kernel_density, [(x, bandwidth, voxgrid) for x in kernel])
-# calculate the key functional traits and write to raster files
-functional_richness = pool.starmap(calculate_kde_fric, [(x, prob_thresh) for x in density])
-
-functional_evenness = pool.starmap(calculate_kde_feve, [(x, ndim, n_cells, prob_thresh) for x in density])
-
-functional_divergence = pool.starmap(calculate_kde_fdiv, [(x, ndim, n_cells, voxgrid, prob_thresh) for x in density])
-
-print("Completed processing in %.3f seconds" % (time.time() - start))
-# close off multiprocessing pool
-pool.close()
+results = client.gather(client.compute(results))
 
 
 # int_test = np.trapz(density, x=None, dx=0.001, axis=0) # tests if integral equal to one for every kernel in every pixel
 # print(int_test)
 # print(int_test.shape)
-#%% compute metrics
+# %% compute metrics
 
 # calculates functional diversity metrics based on KDE
 kde_fric, kde_fric_cell, kde_fric_perc = calculate_kde_fric(density, prob_thresh=2)

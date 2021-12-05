@@ -99,27 +99,85 @@ def kernel_density_pixel(kernel_pix, kernel_bandwidth, voxgrid):
     kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
     kde.fit(kernel_pix.T)
     density_pix = np.exp(kde.score_samples(voxgrid))
+
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
 
-def kernel_density_dask(kernel, kernel_bandwidth, voxgrid, client=None):
+def kde_fric_pix(density_pix, prob_thresh=None):
     """
-    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
+    Calculates the functional richness index
 
-    :param kernel: Array. Kernel to calculate the density for
-    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
-    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
-    :return: Array. Log density for each pixel in each voxel interval
+    :param density: Array. Calculated kernel density estimate for a pixel given as a log density
+    :param prob: User defined probability threshold
+    :return: Float. Functional Richness value for pixel
     """
-    kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
-    holding_array = np.zeros((voxgrid.shape[0], kernel.shape[-1]))
+    if prob_thresh is None:
+        prob_thresh = 0
+
+    richness_pix = np.count_nonzero(density_pix > prob_thresh)
+    # fric_cell = np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)
+    # fric_perc = (np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
+    return richness_pix
+
+def kde_feve_pix(density_pix, ndim, n_cells,  prob_thresh=None):
+    """
+    Calculatues functional evenness
+    :param density: Array. Calculated kernel density estimate for a pixel given as a log density
+    :param n_cells: Integer. number of dimensions in the voxel space
+    :return: Float. Function evenness estimate
+    """
+    if prob_thresh is None:
+        prob_thresh = 0
+
+    # convert to nan any
+
+    density_pix[density_pix < prob_thresh] = 0  # TODO verify if this makes sense
+
+    # every pixel has a value in each of the 1331 combination s
+    cell_dim = 1 / n_cells
+    cell_density = cell_dim ** ndim * density_pix.T  # TODO verify if cell_dim needs to account for dimensionality
+
+    # create an imaginary trait distribution occupying the same functional volume with uniform probabilities throughout.
+    cell_non_zero = cell_dim ** ndim * (np.count_nonzero(density_pix.T > prob_thresh, axis=0).astype(float) ** -1)
+    cell_non_zero = cell_non_zero[np.newaxis]
+    # create an array with the values repeated from cell_non_zero along the y axis
+    cell_constants = np.repeat(cell_non_zero, cell_density.shape[-1], axis=0)
+    # overlap between the TPD of the considered unit and the imaginary trait distribution
+    min_values = np.minimum(cell_density, cell_constants)
+    evenness_pix = np.sum(min_values, axis=0)
+    return evenness_pix
+
+def kde_fdiv_pix(density_pix, ndim, n_cells, voxgrid, prob_thresh=None):
+    """
+    Calculates the functional diversity for a pixel based on the probability density function
+    See calculate fde for description of parameters
+    """
+    if prob_thresh is None:
+        prob_thresh = 0
+
+    density_pix[density_pix < float(prob_thresh)] = 0
+    mask = density_pix != 0
+
+    cell_dim = 1 / n_cells
+    cell_density = cell_dim**ndim * density_pix
+
+    # find the center of gravity for the hypervolume grid space
+    gravity = np.zeros((ndim, density_pix.shape[-1]))
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
-    for pix in list(range(kernel.shape[-1])):
-        sub_array = kernel[:, :, pix].T
-        kde.fit(sub_array)
-        holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
-    # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-    return holding_array
+    gravity = np.average(voxgrid[mask], axis=0) # TODO check if weights needed
+    # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
+    # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
+    # that are above the threshold
+    eucdist_pix_kernel = distance.cdist(voxgrid[mask], np.tile(gravity, (voxgrid[mask].shape[0], 1)))
+    # Carmona 2019 eq 6
+    mean_dist_pix_kernel = np.mean(eucdist_pix_kernel[:, 0])
+    # Carmona 2019 eq 7
+    delta_diff = np.sum(cell_density[mask] * (eucdist_pix_kernel[:, 0] - mean_dist_pix_kernel))
+    # Carmona 2019 eq 8
+    delta_diff_abs = np.sum(cell_density[mask] * np.abs((eucdist_pix_kernel[:, 0] - mean_dist_pix_kernel)))
+    # final divergence metric  Carmona 2019 eq 9
+    divergence_pix = (delta_diff + mean_dist_pix_kernel) / (delta_diff_abs + mean_dist_pix_kernel)
+    return divergence_pix
 
 
 def calculate_kde_fric(density, prob_thresh=None):
@@ -151,7 +209,7 @@ def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
 
     # convert to nan any
 
-    density[density < prob_thresh] = np.nan  # TODO verify if this makes sense
+    density[density < prob_thresh] = 0 # TODO verify if this makes sense
 
     # every pixel has a value in each of the 1331 combination s
     cell_dim = 1 / n_cells
@@ -168,18 +226,6 @@ def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
     return summed
 
 
-# def calculate_kde_fdiv(density, prob_threshold, voxel, kernel_dim):
-#     """
-#     Wrapper function for calculating the functional diversity.
-#
-#     :param density: Array. Probability density function for the nxn kernel around a pixel
-#     :param prob_threshold: Integer or Float, User defined threshold for 'valid' pixels
-#     :param voxel: Array. n dimensional voxel space sampled from the KDE function
-#     :param kernel_dim: Integer. Size of the nxn kernel surrounding the pixel used to calculate the KDE
-#     :return: List of Floats. Functional diversity metric.
-#     """
-#     valid_density = np.apply_along_axis(divergence_calculator, 0, density, prob_threshold, voxel, kernel_dim)
-#     return valid_density
 
 
 def calculate_kde_fdiv(density, ndim, n_cells, voxgrid, prob_thresh=None):
@@ -316,6 +362,7 @@ if __name__ == '__main__':
     if not os.path.exists(os.path.join(in_dir, 'out')):
         os.mkdir(os.path.join(in_dir, 'out'))
     # run the data management subroutine to get the data ready to process
+    from modules_np import data_manager
     data, profile = data_manager.prepare_datasets(in_dir, scaling_method, cutoff, kernel_size)
 
     # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
