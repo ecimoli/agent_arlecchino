@@ -29,12 +29,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba")
-img_file = data_folder_in / "subset_tumba_F1_refl_pi.bsq"  #
-hdr_file = data_folder_in / "subset_tumba_F1_refl_pi.hdr"  #
+data_folder_in = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
+img_file = data_folder_in / "Swansea_test_subset_XXXS.bsq"  #
+hdr_file = data_folder_in / "Swansea_test_subset_XXXS.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba\traits_tiff")
+data_folder_out = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -531,7 +531,6 @@ with performance_report(filename=daskreport_name):
 
     if 'CBD1450' in index_list:
         CBD1450_proc = f_CBD(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-
         file_out = data_folder_out / "CBD1450_proc.TIFF"  # OUTPUT GeoTIFF FILE
         if isinstance(img_array, xr.DataArray):
             CBD1450_proc.rio.to_raster(file_out)

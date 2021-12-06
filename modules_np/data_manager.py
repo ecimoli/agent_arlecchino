@@ -284,7 +284,7 @@ def kernel_img_reshape(array, profile, kernel_size):
     """
     stacked = np.hstack(array)
     reshaped = stacked.reshape(profile['height'] - kernel_size + 1, profile['width'] - kernel_size + 1)
-    padded = pad_extent(reshaped, kernel_size)
+    # padded = pad_extent(reshaped, kernel_size)
     return padded
 
 def raster_stack(*args):

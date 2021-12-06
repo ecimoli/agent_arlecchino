@@ -33,17 +33,16 @@ from modules_np.import_export import read_array
 from modules_np.functional_diversity import *
 from modules_xr.import_export_xr import *
 
-
 # Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba\traits_tiff")
+in_dir = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"D:\Tumba\hyperspec\ROI_test_subset_Tumba\traits_tiff\out")
+out_dir = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS\out")
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -62,7 +61,7 @@ norm_max = 1.
 kernel_size = int(9)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-n_cells = int(10)
+n_cells = int(5)
 
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
@@ -109,7 +108,7 @@ rescaled_array = np.ma.array(rescaled_array, mask=np.isnan(rescaled_array))  # U
 # Plot trait maps & hist & scatter
 trait_rgb(rescaled_array)
 trait_composite(rescaled_array, r=0, g=1, b=2)
-trait_scatter(rescaled_array[500:560, 570:630, :])  # select range of pixels in the image to plot the scatter
+trait_scatter(rescaled_array[:, :, :])  # select range of pixels in the image to plot the scatter
 trait_hist(rescaled_array, 100)
 
 # Print stats of traits
@@ -135,7 +134,7 @@ voxgrid, voxmesh = generate_voxel(n_cells, norm_min, norm_max, trait_array[0].sh
 
 # %% PLOTS
 
-kde_plot(kernel, voxel_size=n_cells, pixel=550, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
+kde_plot(kernel, n_cells=n_cells, pixel=550, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
          bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
 
 # mini_kernel = kernel[:, :, 0:1000]
@@ -147,47 +146,45 @@ density = kernel_density(kernel[:, :, 1:1000], bandwidth, voxgrid)
 density_pix = density[:, 1]
 # da_kernel = da.from_array(kernel, chunks=(3, 36, 1000))
 
+# # one pixel example
+# delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, 1], bandwidth, voxgrid)
+# delayed_fric_pix = delayed(kde_fric_pix)(delayed_pix, prob_thresh)
+# delayed_feve_pix = delayed(kde_feve_pix)(delayed_pix, ndim, n_cells, prob_thresh)
+# delayed_fdiv_pix = delayed(kde_fdiv_pix)(delayed_pix, ndim, n_cells, voxgrid, prob_thresh)
+#
+# result_fric_pix = client.compute(delayed_fric_pix)
+# results = client.gather(delayed_fric_pix)
+#
+# result_feve_pix = client.compute(delayed_feve_pix)
+# results_feve_pix = client.gather(delayed_feve_pix)
+#
+#
+# fdiv_result = client.gather(client.compute(delayed_fdiv_pix))
+#
+# type(test)
+#
+# kde_feve_pix(density[:, 800], ndim, n_cells, prob_thresh)
+
+#%%
+# full parallelize test
+
 # dask web interface: http://distributed.dask.org/en/latest/web.html
 client = Client(processes=False)
 print(client)
 print("Open browser and enter the following URL for Dask dashboard: " + str(client.dashboard_link))
 
-# one pixel example
-delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, 1], bandwidth, voxgrid)
-delayed_fric_pix = delayed(kde_fric_pix)(delayed_pix, prob_thresh)
-delayed_feve_pix = delayed(kde_feve_pix)(delayed_pix, ndim, n_cells, prob_thresh)
-delayed_fdiv_pix = delayed(kde_fdiv_pix)(delayed_pix, ndim, n_cells, voxgrid, prob_thresh)
+results = []
 
-result_fric_pix = client.compute(delayed_fric_pix)
-results = client.gather(delayed_fric_pix)
-
-result_feve_pix = client.compute(delayed_feve_pix)
-results_feve_pix = client.gather(delayed_feve_pix)
-
-
-fdiv_result = client.gather(client.compute(delayed_fdiv_pix))
-
-type(test)
-
-kde_feve_pix(density[:, 800], ndim, n_cells, prob_thresh)
-
-#%%
-# full parallelize test
-delayed_fric_results = []
-delayed_feve_results = []
-delayed_fdiv_results = []
 for pix in list(range(kernel.shape[-1])):  # kernel.shape[-1]
     delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, pix], bandwidth, voxgrid)
     delayed_fric_pix = delayed(kde_fric_pix)(delayed_pix, prob_thresh)
-    delayed_fric_results.append(delayed_fric_pix)
     delayed_feve_pix = delayed(kde_feve_pix)(delayed_pix, ndim, n_cells, prob_thresh)
-    delayed_feve_results.append(delayed_feve_pix)
     delayed_fdiv_pix = delayed(kde_fdiv_pix)(delayed_pix, ndim, n_cells, voxgrid, prob_thresh)
-    delayed_fdiv_results.append(delayed_fdiv_pix)
+    results.append(delayed_fric_pix)
+    results.append(delayed_feve_pix)
+    results.append(delayed_fdiv_pix)
 
-results_ric = client.gather(client.compute(delayed_fric_results))
-results_eve = client.gather(client.compute(delayed_feve_results))
-results_div = client.gather(client.compute(delayed_fdiv_results))
+results = client.gather(client.compute(results))
 
 
 # int_test = np.trapz(density, x=None, dx=0.001, axis=0) # tests if integral equal to one for every kernel in every pixel
@@ -196,15 +193,16 @@ results_div = client.gather(client.compute(delayed_fdiv_results))
 # %% compute metrics
 
 # calculates functional diversity metrics based on KDE
-kde_fric, kde_fric_cell, kde_fric_perc = calculate_kde_fric(density, prob_thresh=2)
+
+kde_fric = results[0::1]
 kde_fric_img = kernel_img_reshape(kde_fric, profile, n_cells)
 index_view(kde_fric_img)
 
-kde_feve = calculate_kde_feve(density, ndim=3, n_cells=10, prob_thresh=2)
+kde_feve = results[0::2]
 kde_feve_img = kernel_img_reshape(kde_feve, profile, n_cells)
 index_view(kde_feve_img)
 
-kde_fdiv = calculate_kde_fdiv(density, ndim=3, n_cells=10, voxgrid=voxgrid, prob_thresh=2)
+kde_fdiv = results[0::3]
 kde_fdiv = np.asarray(kde_fdiv, dtype=np.float64)
 kde_fdiv_img = kernel_img_reshape(kde_fdiv, profile, n_cells)
 index_view(kde_fdiv_img)

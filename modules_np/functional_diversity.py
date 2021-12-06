@@ -226,8 +226,6 @@ def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
     return summed
 
 
-
-
 def calculate_kde_fdiv(density, ndim, n_cells, voxgrid, prob_thresh=None):
     """
     Calculates the functional diversity for a pixel based on the probability density function

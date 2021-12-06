@@ -179,7 +179,7 @@ def index_view(index_array):  # TODO improve index visualization figure, add tit
     color_bar.minorticks_on()
 
 
-def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, kernel_type='gaussian', bandwidth=0.1,
+def kde_plot(kernel, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2, kernel_type='gaussian', bandwidth=0.1,
              ):
     """
      Plots kernel densities for different dimension up to three dimension of a selected pixel in the raveled
@@ -188,7 +188,7 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     xmin, xmax = minv, maxv
     ymin, ymax = minv, maxv
 
-    cell_size = (maxv - minv) / voxel_size
+    cell_size = (maxv - minv) / n_cells
 
     # selects a pixel out of the bunch
     pixel_1d = kernel[sel_trait_1, :, pixel].T
@@ -196,9 +196,9 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     pixel_3d = kernel[:, :, pixel].T
 
     # creates the kde sample values and plot grids between the specified ranges
-    voxgrid_1d, voxmesh_1d = generate_voxel(voxel_size, minv, maxv, 1)
-    voxgrid_2d, voxmesh_2d = generate_voxel(voxel_size, minv, maxv, 2)
-    voxgrid_3d, voxmesh_3d = generate_voxel(voxel_size, minv, maxv, 3)
+    voxgrid_1d, voxmesh_1d = generate_voxel(n_cells, minv, maxv, 1)
+    voxgrid_2d, voxmesh_2d = generate_voxel(n_cells, minv, maxv, 2)
+    voxgrid_3d, voxmesh_3d = generate_voxel(n_cells, minv, maxv, 3)
 
     # Calculate the pixel KDE
     kde_1d = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_1d.reshape(-1, 1))
@@ -245,14 +245,14 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     zz = np.reshape(z, voxmesh_2d[0].shape)
     zz = cell_size**2 * zz # multiply by cell size to plot TPD per cells [with (hyper)volume V (0.1 or kernel size)
 
-    # plot continuous
-    fig = plt.figure()
-    ax = fig.gca()
-    ax.set_xlim(xmin, xmax)
-    ax.set_ylim(ymin, ymax)
-
-    # use seaborn function to plot over the custom function for comparison
-    sns.kdeplot(data=pixel_2d, x=pixel_2d[:, 1], y=pixel_2d[:, 0], shade=True)
+    # # plot continuous
+    # fig = plt.figure()
+    # ax = fig.gca()
+    # ax.set_xlim(xmin, xmax)
+    # ax.set_ylim(ymin, ymax)
+    #
+    # # use seaborn function to plot over the custom function for comparison
+    # sns.kdeplot(data=pixel_2d, x=pixel_2d[:, 1], y=pixel_2d[:, 0], shade=True)
 
     # Plot histogram of samples from KDE discrete as in Schneider
     plt.figure()
@@ -271,7 +271,7 @@ def kde_plot(kernel, voxel_size, pixel, minv, maxv, sel_trait_1, sel_trait_2, ke
     plt.plot(pixel_3d, np.full(pixel_3d.shape[0], -0.01), "+k")
 
     z = np.exp(kde_3d.score_samples(voxgrid_3d))
-    zz = np.reshape(z, (11, 11, 11))
+    zz = np.reshape(z, (n_cells + 1, n_cells + 1, n_cells + 1))
     zz[zz <= 0.1] = np.nan  # convert zeros to nans
     zz = cell_size**3 * zz # multiply by cell size to plot TPD per cells [with (hyper)volume V (0.1 or kernel size)
 
