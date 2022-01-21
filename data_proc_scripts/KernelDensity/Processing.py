@@ -137,6 +137,7 @@ if __name__ == '__main__':
 
     # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
     voxel = generate_voxel(voxel_size, data[0].shape[0])
+
     # Create a pool to run process
     pool = mp.Pool(processes=mp.cpu_count())  # this pool will have the same number of processes as we have CPUs
     # this notation unpacks the list and sends the tuple of arguments to a subprocess operating on a CPU node
@@ -145,7 +146,7 @@ if __name__ == '__main__':
     functional_richness = pool.starmap(calculate_fric, [(x, prob_thresh) for x in log_density])
     DataManager.write_files_out(functional_richness, profile, kernel_size,
                                 os.path.join(in_dir, 'out', 'functional_richness.tif'))
-    functional_evenness = pool.starmap(calculate_fre, [(x, voxel_size) for x in log_density])
+    functional_evenness = pool.starmap(calculate_fre, [(x, voxel_size, ) for x in log_density])
     DataManager.write_files_out(functional_evenness, profile, kernel_size,
                                 os.path.join(in_dir, 'out', 'functional_evenness.tif'))
     functional_diversity = pool.starmap(calculate_fdev, [(x, prob_thresh, voxel, kernel_size) for x in log_density])

@@ -127,6 +127,16 @@ def normalise_array(array, percentiles):
     return normalised
 
 
+def normalise_traits_xr(array, percentiles):
+    """
+    Calculates percentiles of an array based on a lower and upper bounding tuple
+    """
+    lower, upper = np.nanpercentile(array, percentiles)
+    normalised = (array - lower) / (upper - lower)
+    normalised = np.clip(normalised, 0., 1.)
+    return normalised
+
+
 def normalise_ndarray(ndarray, percentiles):
     """
     Calculates percentiles of an array based on a lower and upper bounding tuple
@@ -181,7 +191,7 @@ def fill_nan(in_array, n_neigh=None, weights=None):
     if n_neigh and weights is None:
         n_neigh = 3
         weights = "uniform"
-    imputer = KNNImputer(n_neighbors=3, weights="uniform")
+    imputer = KNNImputer(n_neighbors=n_neigh, weights=weights)
     filled = imputer.fit_transform(in_array)
     return filled
 

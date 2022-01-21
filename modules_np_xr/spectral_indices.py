@@ -95,6 +95,7 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
         NDVI = (w2 - w1) / (w2 + w1)
         NDVI_xda = client.compute(NDVI)
+        NDVI_xda = NDVI_xda.result()
         NDVI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         NDVI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)

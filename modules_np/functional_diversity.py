@@ -10,6 +10,7 @@ from scipy.spatial import distance
 import subprocess
 import sys
 import time
+import xarray as xr
 from dask import delayed
 
 # %% import HSS modules_np
@@ -67,6 +68,22 @@ def generate_voxel(voxel_size, min, max, ndim):
     voxgrid = voxmesh.T.reshape(-1, ndim)
     return voxgrid, voxmesh
 
+def generate_ndcell_xr(n_cells, min, max, ndim, trait_names):
+    """
+    Generates a 3D voxel space that represents regularly spaced intervals along a dimension.
+    Values represent each possible combination of values between the number of input axes.
+
+    :param voxel_size:
+    :param ndim: number of input variables (number of input files originally)
+    :return: Array. N-dimensional array
+    """
+    cells_range = np.linspace(min, max, n_cells + 1)
+    cells_label = np.linspace(min, (n_cells + 1)**ndim, (n_cells + 1)**ndim)
+    gridmesh = np.array(np.meshgrid(*[cells_range] * ndim))
+    cells = gridmesh.T.reshape(-1, ndim)
+    cells_xr = xr.DataArray(cells, dims=['nd_cell', 'traits'],
+                              coords={'nd_cell': cells_label, 'traits': trait_names})
+    return cells_xr
 
 def kernel_density(kernel, kernel_bandwidth, voxgrid):
     """
@@ -87,7 +104,7 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return holding_array
 
-def kernel_density_pixel(kernel_pix, kernel_bandwidth, voxgrid):
+def kernel_density_xr(kernels_xr, cells_xr, bandwidth):
     """
     Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
 
@@ -96,10 +113,28 @@ def kernel_density_pixel(kernel_pix, kernel_bandwidth, voxgrid):
     :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
     :return: Array. Log density for each pixel in each voxel interval
     """
-    kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
-    kde.fit(kernel_pix.T)
-    density_pix = np.exp(kde.score_samples(voxgrid))
+    kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
+    kernel_group = kernels_xr.groupby('gridcell', squeeze=True)
+    kernel_pix = kernel_group.map(kde.fit)
+    kde.fit(kernel_pix)
+    density_pix = np.exp(kde.score_samples(cells_xr))
 
+    # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
+    return density_pix
+
+
+def kernel_density_pix(kernel_group, cells_xr, bandwidth):
+    """
+    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
+
+    :param kernel: Array. Kernel to calculate the density for
+    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
+    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
+    :return: Array. Log density for each pixel in each voxel interval
+    """
+    kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
+    kde.fit(kernel_group)
+    density_pix = np.exp(kde.score_samples(cells_xr))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
 

@@ -142,6 +142,7 @@ def load_envi_rioxr(header_file, data_file=None, band=None, x=None, y=None) -> x
     cube = cube.swap_dims({'band': 'wavelength'})
     cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
     cube.attrs['long_name'] = 'reflectance'
+    # cube = cube.reset_coords(names=['band', 'spatial_ref'], drop=True) # to drop non needed coordinates in case needed
     return cube
 
 def load_tif_rioxr(data_file, wavelength=None, band=None, x=None, y=None):
@@ -153,6 +154,7 @@ def load_tif_rioxr(data_file, wavelength=None, band=None, x=None, y=None):
     cube = cube.swap_dims({'band': 'wavelength'})
     cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
     cube.attrs['long_name'] = 'reflectance'
+    # cube = cube.reset_coords(names=['band', 'spatial_ref'], drop=True) # to drop non needed coordinates in case needed
     return cube
 
 def load_traits_rioxr(data_file, traits=None, band=None, x=None, y=None):
@@ -164,4 +166,7 @@ def load_traits_rioxr(data_file, traits=None, band=None, x=None, y=None):
     cube = cube.swap_dims({'band': 'traits'})
     cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
     # cube.attrs['long_name'] = 'units'
+
+    # cube = cube.reset_coords(names=['band', 'spatial_ref'], drop=True) # to drop non needed coordinates in case needed
+
     return cube

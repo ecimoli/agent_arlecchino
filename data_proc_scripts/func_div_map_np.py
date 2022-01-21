@@ -35,14 +35,14 @@ from modules_xr.import_export_xr import *
 
 # Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
+in_dir = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS\out")
+out_dir = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS\out")
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -58,10 +58,10 @@ outfile_norm = str(out_dir / 'stacked_traits_norm.TIFF')
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(9)
+kernel_size = int(3)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-n_cells = int(5)
+n_cells = int(10)
 
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
@@ -82,6 +82,7 @@ list_files = [trait_1_file, trait_2_file, trait_3_file]  # creates a list of the
 rescaled_array = rescale_datasets(trait_array, scaling_method, cutoff_percentile)  # rescales the array
 
 export_gtif_stack(rescaled_array, outfile_norm, profile)  # export normalised/rescaled array in TIFF format
+
 
 cell_size = (norm_max - norm_min) / n_cells
 ndim = trait_array.shape[2]  # define number of dimensions or number of traits
@@ -176,7 +177,7 @@ print("Open browser and enter the following URL for Dask dashboard: " + str(clie
 results = []
 
 for pix in list(range(kernel.shape[-1])):  # kernel.shape[-1]
-    delayed_pix = delayed(kernel_density_pixel)(kernel[:, :, pix], bandwidth, voxgrid)
+    delayed_pix = delayed(kernel_density_pix)(kernel[:, :, pix], bandwidth, voxgrid)
     delayed_fric_pix = delayed(kde_fric_pix)(delayed_pix, prob_thresh)
     delayed_feve_pix = delayed(kde_feve_pix)(delayed_pix, ndim, n_cells, prob_thresh)
     delayed_fdiv_pix = delayed(kde_fdiv_pix)(delayed_pix, ndim, n_cells, voxgrid, prob_thresh)
