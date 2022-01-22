@@ -138,7 +138,7 @@ def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
 
-def kde_fric_pix(density_pix, prob_thresh=None):
+def kde_fric_pix(density_pix, axis, prob_thresh=None):
     """
     Calculates the functional richness index
 
@@ -164,9 +164,6 @@ def kde_feve_pix(density_pix, ndim, n_cells,  prob_thresh=None):
     if prob_thresh is None:
         prob_thresh = 0
 
-    # convert to nan any
-
-    density_pix[density_pix < prob_thresh] = 0  # TODO verify if this makes sense
 
     # every pixel has a value in each of the 1331 combination s
     cell_dim = 1 / n_cells
@@ -182,7 +179,7 @@ def kde_feve_pix(density_pix, ndim, n_cells,  prob_thresh=None):
     evenness_pix = np.sum(min_values, axis=0)
     return evenness_pix
 
-def kde_fdiv_pix(density_pix, ndim, n_cells, voxgrid, prob_thresh=None):
+def kde_fdiv_pix(density_pix, ndim, n_cells, cells_xr, prob_thresh=None):
     """
     Calculates the functional diversity for a pixel based on the probability density function
     See calculate fde for description of parameters
@@ -190,7 +187,7 @@ def kde_fdiv_pix(density_pix, ndim, n_cells, voxgrid, prob_thresh=None):
     if prob_thresh is None:
         prob_thresh = 0
 
-    density_pix[density_pix < float(prob_thresh)] = 0
+    # density_pix[density_pix < float(prob_thresh)] = 0
     mask = density_pix != 0
 
     cell_dim = 1 / n_cells
@@ -199,11 +196,11 @@ def kde_fdiv_pix(density_pix, ndim, n_cells, voxgrid, prob_thresh=None):
     # find the center of gravity for the hypervolume grid space
     gravity = np.zeros((ndim, density_pix.shape[-1]))
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
-    gravity = np.average(voxgrid[mask], axis=0) # TODO check if weights needed
+    gravity = np.average(cells_xr[mask], axis=0) # TODO check if weights needed
     # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
     # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
     # that are above the threshold
-    eucdist_pix_kernel = distance.cdist(voxgrid[mask], np.tile(gravity, (voxgrid[mask].shape[0], 1)))
+    eucdist_pix_kernel = distance.cdist(cells_xr[mask], np.tile(gravity, (cells_xr[mask].shape[0], 1)))
     # Carmona 2019 eq 6
     mean_dist_pix_kernel = np.mean(eucdist_pix_kernel[:, 0])
     # Carmona 2019 eq 7
@@ -226,9 +223,14 @@ def calculate_kde_fric(density, prob_thresh=None):
     if prob_thresh is None:
         prob_thresh = 0
 
-    fric = np.count_nonzero(density > prob_thresh, axis=0)
-    fric_cell = np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)
-    fric_perc = (np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
+    fric = density.where(density > prob_thresh).count(axis=0)
+    fric_cell = density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)
+    fric_perc = (density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
+
+    # only for numpy arrays
+    # fric = np.count_nonzero(density > prob_thresh, axis=0)
+    # fric_cell = np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)
+    # fric_perc = (np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
     return fric, fric_cell, fric_perc
 
 
@@ -244,7 +246,7 @@ def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
 
     # convert to nan any
 
-    density[density < prob_thresh] = 0 # TODO verify if this makes sense
+    # density[density < prob_thresh] = 0 # TODO verify if this makes sense
 
     # every pixel has a value in each of the 1331 combination s
     cell_dim = 1 / n_cells
@@ -261,7 +263,7 @@ def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
     return summed
 
 
-def calculate_kde_fdiv(density, ndim, n_cells, voxgrid, prob_thresh=None):
+def calculate_kde_fdiv(density, ndim, n_cells, cells_xr, prob_thresh=None, old_dim=None):
     """
     Calculates the functional diversity for a pixel based on the probability density function
     See calculate fde for description of parameters
@@ -269,7 +271,7 @@ def calculate_kde_fdiv(density, ndim, n_cells, voxgrid, prob_thresh=None):
     if prob_thresh is None:
         prob_thresh = 0
 
-    density[density < float(prob_thresh)] = 0
+    # density[density < float(prob_thresh)] = 0
     mask = density != 0
 
     cell_dim = 1 / n_cells
@@ -281,11 +283,11 @@ def calculate_kde_fdiv(density, ndim, n_cells, voxgrid, prob_thresh=None):
     divergence = []
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
     for pix in list(range(density.shape[-1])):
-        gravity[:, pix] = np.average(voxgrid[mask[:, pix]], axis=0) # TODO check if weights needed
+        gravity[:, pix] = np.average(cells_xr[mask[:, pix]], axis=0) # TODO check if weights needed
         # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
         # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
         # that are above the threshold
-        eucdist_pix_kernel = distance.cdist(voxgrid[mask[:, pix]], np.tile(gravity[:, pix], (voxgrid[mask[:, pix]].shape[0], 1)))
+        eucdist_pix_kernel = distance.cdist(cells_xr[mask[:, pix]], np.tile(gravity[:, pix], (cells_xr[mask[:, pix]].shape[0], 1)))
         # Carmona 2019 eq 6
         mean_dist_pix_kernel = np.mean(eucdist_pix_kernel[:, 0])
         # Carmona 2019 eq 7
@@ -295,7 +297,13 @@ def calculate_kde_fdiv(density, ndim, n_cells, voxgrid, prob_thresh=None):
         # final divergence metric  Carmona 2019 eq 9
         divergence_pix = (delta_diff + mean_dist_pix_kernel) / (delta_diff_abs + mean_dist_pix_kernel)
         divergence.append(divergence_pix)
-    return divergence
+    if old_dim is None:
+        combined = xr.concat(divergence, dim='gridcell')
+    else:
+        combined = xr.concat(divergence, dim='gridcell')
+        combined = combined.assign_coords(gridcell=old_dim.set_names(["latitude", "longitude"]))
+
+    return combined
 
 
 # TODO add dissimilarity matrix
@@ -368,6 +376,37 @@ def convex_hull_fdiv(stack, colormap=None):
     traits_flatten = np.vstack(array_tuple).T
 
     hull = ConvexHull(traits_flatten)
+
+# Rossi et all
+# Convex hull
+# volume
+# (CHV)
+# CHV calculates the volume of
+# pixels forming a convex hull,
+# using the first three principal
+# components of the reflectance
+# data.
+# Dahlin (2016)
+#
+# Coefficient
+# of variation
+# (CV)
+# CV calculates the ratio between
+# the standard deviation and the
+# mean of the reflectance value
+# at a specific wavelength,
+# averaged over all wavelengths.
+# Wang, Gamon,
+# Cavender-Bares,
+# et al. (2018)
+#
+# Spectral
+# species
+# richness
+# Defines the number of spectral
+# species based on clustering of
+# the reflectance signal.Feret and Asner
+# (2014)
 
 
 if __name__ == '__main__':

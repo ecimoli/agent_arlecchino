@@ -12,25 +12,9 @@ by ec_lambda with adaptations from Bethany
 '''
 
 import time
-import os
-from pathlib import Path
-import dask.array as da
 
 from dask.distributed import Client, progress
-from dask.diagnostics import ProgressBar
-import rioxarray as rioxr
-from dask import delayed
-from dask.distributed import performance_report
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
-from sklearn.neighbors import KernelDensity
-import matplotlib as mpl
-import seaborn as sns
-import scipy.stats as st
-import numpy as np
-from modules_np.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot, index_view
 from modules_np.data_manager import *
-from modules_np.import_export import read_array
 from modules_np.functional_diversity import *
 from modules_xr.import_export_xr import *
 
@@ -114,9 +98,9 @@ traits_xr.isel(traits=1).plot()
 
 # 2d rolling window test
 
-rolling_window = traits_xr.rolling(latitude=9, longitude=9, center={'latitude': True, 'longitude': True}, min_periods=1)
+rolling_window = traits_xr.rolling(latitude=12, longitude=12, center={'latitude': True, 'longitude': True}, min_periods=1)
 
-window_construct = rolling_window.construct(latitude='x_window', longitude='y_window', stride={'latitude': 30, 'longitude': 30})
+window_construct = rolling_window.construct(latitude='x_window', longitude='y_window', stride={'latitude': 10, 'longitude': 10})
 
 kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose('gridcell', 'window', 'traits')
 
@@ -127,7 +111,7 @@ kernels_xr = kernels_xr.fillna(0.1) # convert nans to zeros
 
 # grouping
 
-mi = kernels_xr.indexes["gridcell"]
+sav_gridcell_dim = kernels_xr.indexes["gridcell"]
 
 kernels_xr = kernels_xr.set_index(gridcell='gridcell', append=True)
 
@@ -157,43 +141,67 @@ t1 = time.perf_counter()
 tdiff = t1 - t0
 print("It took %.3f second to run the kernel" % (tdiff))
 
-kernel_density = kernel_density.assign_coords(gridcell=mi.set_names(["latitude", "longitude"]))
+kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_names(["latitude", "longitude"]))
 
+# %% apply functional metric
+
+# per entire array
+kde_fric, kde_fric_cell, kde_fric_perc = calculate_kde_fric(kernel_density.transpose(), prob_thresh=2)
+
+kde_feve = calculate_kde_feve(kernel_density.transpose(), ndim=kernels_xr.shape[2], n_cells=n_cells, prob_thresh=None)
+
+kde_fdiv = calculate_kde_fdiv(kernel_density.transpose(), ndim=kernels_xr.shape[2], cells_xr= cells_xr,
+                              n_cells=n_cells, prob_thresh=None,
+                              old_dim=sav_gridcell_dim)
+
+# via apply_ufunc per pixel operation
+pixel_density = kernel_density.groupby('gridcell', squeeze=True, restore_coord_dims=True)
+
+test_1 = kde_fric_pix(pixel_density[(6053618.149999999, 604262.05)], prob_thresh=None)
+test_1 = kde_feve_pix(pixel_density[(6053618.149999999, 604262.05)], ndim=kernels_xr.shape[2], n_cells=n_cells, prob_thresh=None)
+test_1 = kde_fdiv_pix(pixel_density[(6053618.149999999, 604262.05)], ndim=kernels_xr.shape[2], cells_xr= cells_xr, n_cells=n_cells, prob_thresh=None)
+
+
+
+kde_fric = xr.apply_ufunc(kde_fric_pix,
+                                kernel_density.groupby('gridcell'),
+                                input_core_dims=[['nd_cell', 'gridcell']],
+                                exclude_dims=set(('nd_cell',)),
+                                join='exact',
+                                dask='allowed',
+                                keep_attrs=True,
+                                kwargs={'prob_thresh': 2},
+                                vectorize=False)
+
+kde_feve = xr.apply_ufunc(kde_feve_pix,
+                                kernel_density.groupby('gridcell'),
+                                input_core_dims=[['nd_cell', 'gridcell']],
+                                exclude_dims=set(('nd_cell',)),
+                                join='exact',
+                                dask='allowed',
+                                keep_attrs=True,
+                                kwargs={'ndim': kernels_xr.shape[2], "n_cells": n_cells, 'prob_thresh': prob_thresh},
+                                vectorize=False)
+
+kde_fdiv = xr.apply_ufunc(kde_fdiv_pix,
+                                cells_xr,
+                                kernel_density.groupby('gridcell'),
+                                input_core_dims=[['nd_cell', 'gridcell'], []],
+                                exclude_dims=set(('nd_cell',)),
+                                join='exact',
+                                dask='allowed',
+                                keep_attrs=True,
+                                kwargs={'ndim': kernels_xr.shape[2], "n_cells": n_cells, 'prob_thresh': prob_thresh},
+                                vectorize=False)
 # %% unstack
-kernel[np.isnan(kernel)] = 0  # convert nans to zeros, temporary solution
 
-# TODO need to impute nan valus for kernels that imputes missing values in kernels with > 80 % non-nan and set to all zero the rest
+fric = kde_fric.unstack('gridcell')
+feve = kde_feve.unstack('gridcell')
+fdiv = kde_fdiv.unstack('gridcell')
 
-kde_plot(kernel, voxel_size=n_cells, pixel=11, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
-         bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
-
-
-# %% heavy KDE compute
-# computes density per pixel using scikt-learn KDE
-density, trait_kde = kernel_density(kernel, bandwidth, voxgrid)
-
-#%% compute metrics
-
-density[density <= 2] = np.nan
-
-# calculates functional diversity metrics based on KDE
-kde_fric = calculate_kde_fric(density, prob_thresh)
-kde_fric_img = kernel_img_reshape(kde_fric, profile, kernel_size)
-index_view(kde_fric_img)
-
-kde_feve = calculate_kde_feve(density, n_cells)
-kde_feve_img = kernel_img_reshape(kde_feve, profile, kernel_size)
-index_view(kde_feve_img)
-
-kde_fdiv = calculate_kde_fdiv(density, n_cells)
-kde_fdiv_img = kernel_img_reshape(kde_fdiv, profile, kernel_size)
-index_view(kde_fdiv_img)
-
-# calculates functional diversity metrics based on convex hull
-
-
-# calculates functional diversity metrics based on dissimilarity matrix
-
+fric.plot()
+feve.plot()
+fdiv.plot()
 
 # %% export images
 write_files_out(kde_fric, profile, kernel_size, str(out_dir / 'fric.TIFF'))
