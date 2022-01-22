@@ -138,7 +138,7 @@ def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
 
-def kde_fric_pix(density_pix, axis, prob_thresh=None):
+def kde_fric_pix(density_pix, prob_thresh=None):
     """
     Calculates the functional richness index
 
@@ -150,11 +150,11 @@ def kde_fric_pix(density_pix, axis, prob_thresh=None):
         prob_thresh = 0
 
     richness_pix = np.count_nonzero(density_pix > prob_thresh)
-    # fric_cell = np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)
-    # fric_perc = (np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
-    return richness_pix
+    fric_cell = richness_pix / np.count_nonzero(density_pix > 0, axis=0)
+    fric_perc = (richness_pix / np.count_nonzero(density_pix > 0, axis=0)) * 100
+    return richness_pix, fric_cell, fric_perc
 
-def kde_feve_pix(density_pix, ndim, n_cells,  prob_thresh=None):
+def kde_feve_pix(density_pix, ndim, n_cells, prob_thresh=None):
     """
     Calculatues functional evenness
     :param density: Array. Calculated kernel density estimate for a pixel given as a log density
@@ -164,10 +164,9 @@ def kde_feve_pix(density_pix, ndim, n_cells,  prob_thresh=None):
     if prob_thresh is None:
         prob_thresh = 0
 
-
     # every pixel has a value in each of the 1331 combination s
     cell_dim = 1 / n_cells
-    cell_density = cell_dim ** ndim * density_pix.T  # TODO verify if cell_dim needs to account for dimensionality
+    cell_density = (cell_dim ** ndim * density_pix.T)
 
     # create an imaginary trait distribution occupying the same functional volume with uniform probabilities throughout.
     cell_non_zero = cell_dim ** ndim * (np.count_nonzero(density_pix.T > prob_thresh, axis=0).astype(float) ** -1)
@@ -179,7 +178,7 @@ def kde_feve_pix(density_pix, ndim, n_cells,  prob_thresh=None):
     evenness_pix = np.sum(min_values, axis=0)
     return evenness_pix
 
-def kde_fdiv_pix(density_pix, ndim, n_cells, cells_xr, prob_thresh=None):
+def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells,  prob_thresh=None):
     """
     Calculates the functional diversity for a pixel based on the probability density function
     See calculate fde for description of parameters
@@ -187,7 +186,7 @@ def kde_fdiv_pix(density_pix, ndim, n_cells, cells_xr, prob_thresh=None):
     if prob_thresh is None:
         prob_thresh = 0
 
-    # density_pix[density_pix < float(prob_thresh)] = 0
+    # density_pix[density_pix < float(prob_thresh)] = 0 # TODO check if this makes sense or remove
     mask = density_pix != 0
 
     cell_dim = 1 / n_cells
@@ -196,11 +195,11 @@ def kde_fdiv_pix(density_pix, ndim, n_cells, cells_xr, prob_thresh=None):
     # find the center of gravity for the hypervolume grid space
     gravity = np.zeros((ndim, density_pix.shape[-1]))
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
-    gravity = np.average(cells_xr[mask], axis=0) # TODO check if weights needed
+    gravity = np.average(cells_xr[mask[0, :], :], axis=0) # TODO check if weights needed
     # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
     # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
     # that are above the threshold
-    eucdist_pix_kernel = distance.cdist(cells_xr[mask], np.tile(gravity, (cells_xr[mask].shape[0], 1)))
+    eucdist_pix_kernel = distance.cdist(cells_xr[mask[0, :], :], np.tile(gravity, (cells_xr[mask[0, :], :].shape[0], 1)))
     # Carmona 2019 eq 6
     mean_dist_pix_kernel = np.mean(eucdist_pix_kernel[:, 0])
     # Carmona 2019 eq 7

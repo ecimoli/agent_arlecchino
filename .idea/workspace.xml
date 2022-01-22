@@ -7,7 +7,6 @@
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/data_manager.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules_np/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/functional_diversity.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -289,6 +288,9 @@
       <workItem from="1642803315268" duration="15792000" />
       <workItem from="1642831633542" duration="950000" />
       <workItem from="1642833106350" duration="118000" />
+      <workItem from="1642833240067" duration="2124000" />
+      <workItem from="1642835535832" duration="5583000" />
+      <workItem from="1642884297672" duration="10598000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -479,7 +481,14 @@
       <option name="project" value="LOCAL" />
       <updated>1642730239929</updated>
     </task>
-    <option name="localTasksCounter" value="28" />
+    <task id="LOCAL-00028" summary="std upload">
+      <created>1642833280894</created>
+      <option name="number" value="00028" />
+      <option name="presentableId" value="LOCAL-00028" />
+      <option name="project" value="LOCAL" />
+      <updated>1642833280894</updated>
+    </task>
+    <option name="localTasksCounter" value="29" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
