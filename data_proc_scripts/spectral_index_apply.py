@@ -29,12 +29,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
+data_folder_in = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
 img_file = data_folder_in / "Swansea_test_subset_XXXS.bsq"  #
 hdr_file = data_folder_in / "Swansea_test_subset_XXXS.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"D:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
+data_folder_out = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True

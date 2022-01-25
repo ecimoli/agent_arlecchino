@@ -138,7 +138,7 @@ def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
 
-def kde_fric_pix(density_pix, prob_thresh=None):
+def kde_fric_pix(density_pix, norm=None, prob_thresh=None):
     """
     Calculates the functional richness index
 
@@ -152,7 +152,14 @@ def kde_fric_pix(density_pix, prob_thresh=None):
     richness_pix = np.count_nonzero(density_pix > prob_thresh)
     fric_cell = richness_pix / np.count_nonzero(density_pix > 0, axis=0)
     fric_perc = (richness_pix / np.count_nonzero(density_pix > 0, axis=0)) * 100
-    return richness_pix, fric_cell, fric_perc
+
+    if norm is None:
+        return richness_pix
+    elif norm == 1:
+        return fric_cell
+    elif norm == 100:
+        return fric_perc
+
 
 def kde_feve_pix(density_pix, ndim, n_cells, prob_thresh=None):
     """
@@ -193,9 +200,7 @@ def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells,  prob_thresh=None):
     cell_density = cell_dim**ndim * density_pix
 
     # find the center of gravity for the hypervolume grid space
-    gravity = np.zeros((ndim, density_pix.shape[-1]))
-    # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
-    gravity = np.average(cells_xr[mask[0, :], :], axis=0) # TODO check if weights needed
+    gravity = np.average(cells_xr[mask[0, :], :], axis=0, weights=density_pix[mask]) # TODO check if weights are ok, density or cell density?
     # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
     # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
     # that are above the threshold
@@ -211,7 +216,7 @@ def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells,  prob_thresh=None):
     return divergence_pix
 
 
-def calculate_kde_fric(density, prob_thresh=None):
+def calculate_kde_fric(density, norm=None, prob_thresh=None):
     """
     Calculates the functional richness index
 
@@ -222,15 +227,14 @@ def calculate_kde_fric(density, prob_thresh=None):
     if prob_thresh is None:
         prob_thresh = 0
 
-    fric = density.where(density > prob_thresh).count(axis=0)
-    fric_cell = density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)
-    fric_perc = (density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
+    if norm is None:
+        fric = density.where(density > prob_thresh).count(axis=0)
+    elif norm == 1:
+        fric = density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)
+    elif norm == 100:
+        fric= (density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
 
-    # only for numpy arrays
-    # fric = np.count_nonzero(density > prob_thresh, axis=0)
-    # fric_cell = np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)
-    # fric_perc = (np.count_nonzero(density > prob_thresh, axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
-    return fric, fric_cell, fric_perc
+    return fric
 
 
 def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
@@ -270,7 +274,7 @@ def calculate_kde_fdiv(density, ndim, n_cells, cells_xr, prob_thresh=None, old_d
     if prob_thresh is None:
         prob_thresh = 0
 
-    # density[density < float(prob_thresh)] = 0
+    # density[density < float(prob_thresh)] = 0 # TODO check this makes sense
     mask = density != 0
 
     cell_dim = 1 / n_cells
@@ -282,7 +286,7 @@ def calculate_kde_fdiv(density, ndim, n_cells, cells_xr, prob_thresh=None, old_d
     divergence = []
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
     for pix in list(range(density.shape[-1])):
-        gravity[:, pix] = np.average(cells_xr[mask[:, pix]], axis=0) # TODO check if weights needed
+        gravity[:, pix] = np.average(cells_xr[mask[:, pix]], axis=0, weights=density[mask[:, pix], pix]) # TODO check if weights are ok, density or cell density?
         # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
         # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
         # that are above the threshold
