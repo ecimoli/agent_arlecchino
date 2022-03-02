@@ -50,7 +50,6 @@ kernel_size = int(100)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
 n_cells = int(10)
-
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
 
@@ -212,8 +211,6 @@ kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
 kde_fric_map.plot()
 kde_feve_map.plot()
 kde_fdiv_map.plot()
-
-
 
 # %% export images
 # rename rio xarray dimensions for it to work

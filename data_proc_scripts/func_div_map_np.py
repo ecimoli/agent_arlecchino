@@ -35,47 +35,48 @@ from modules_xr.import_export_xr import *
 
 # Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
+in_dir = Path(r"F:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\no_shadows")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS\out")
+out_dir = Path(r"F:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\no_shadows\out")
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
 trait_2_file = str(in_dir / "GIT_THREEBAND_CHL_proc.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
+trait_4_file = str(in_dir / "GIT_THREEBAND_CAR_proc.TIFF")  #
+
 # ... add more traits if needed
 
 # name output file for stack array of traits selected
 outfile = str(out_dir / 'stacked_traits.TIFF')
-outfile_norm = str(out_dir / 'stacked_traits_norm.TIFF')
+outfile_norm = str(out_dir / 'stacked_traits_test.TIFF')
 
 # define variables
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(3)
+kernel_size = int(100)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
 n_cells = int(10)
+percentiles = (0.5, 99.5)
+prob_thresh = float(2)
 
 cutoff_percentile = (0.5, 99.5)
 prob_thresh = float(2)
 
-# data, profile = data_manager.prepare_datasets(in_dir, scaling_method, cutoff_percentile, kernel_size)
-
-#
 # create a stack of the traits selected in gdal format and produce a GeoTIFF file in the output folder
-trait_stack, test = gdal_vrt_stack(trait_1_file, trait_2_file, trait_3_file, out_file=outfile)
+trait_stack, test = gdal_vrt_stack(trait_1_file, trait_2_file, trait_3_file, trait_4_file, out_file=outfile)
 
 # import the traits stack
 trait_array, alpha, GeoTransform, geodata, Projection, driver = read_array(outfile)
 
-list_files = [trait_1_file, trait_2_file, trait_3_file]  # creates a list of the raster files for each trait
+list_files = [trait_1_file, trait_2_file, trait_3_file, trait_4_file]  # creates a list of the raster files for each trait
 
 [stack_mask, profile] = sanity_check_rasters(list_files)  # sanity check on raster inputs
 
@@ -92,8 +93,9 @@ trait_flatten = []
 trait_flatten.append(trait_array[:, :, 0].flatten())
 trait_flatten.append(trait_array[:, :, 1].flatten())
 trait_flatten.append(trait_array[:, :, 2].flatten())
+trait_flatten.append(trait_array[:, :, 3].flatten())
 
-trait_df = pd.DataFrame(np.array(trait_flatten).T, columns=['trait_1', 'trait_2', 'trait_3'])
+trait_df = pd.DataFrame(np.array(trait_flatten).T, columns=['trait_1', 'trait_2', 'trait_3', 'trait_4'])
 pd.plotting.scatter_matrix(trait_df, figsize=(6, 6))
 plt.show()
 # %% Deal with zeros and/or nans
