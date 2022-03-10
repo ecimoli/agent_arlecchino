@@ -13,30 +13,39 @@ by ec_lambda with adaptations from Bethany
 
 import time
 import dask
+import numpy as np
 import xarray as xr
 import rioxarray as rioxr
 import rasterio
+import seaborn as sns
+import pandas as pd
+import matplotlib.pyplot as plt
 from dask.distributed import Client
 from modules_np.data_manager import *
 from modules_np.functional_diversity import *
 from modules_xr.import_export_xr import *
+from modules_np.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot, index_view
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_slope")
+in_dir = Path(r"F:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_slope\out")
+out_dir = Path(r"F:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff\out")
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
 trait_2_file = str(in_dir / "GIT_THREEBAND_CHL_proc.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
+trait_4_file = str(in_dir / "GIT_THREEBAND_CAR_proc.TIFF")  #
 # ... add more traits if needed
+
+# name the traits for plotting and analysis in the same order as above
+trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # name output file for stack array of traits selected
 outfile = str(out_dir / 'stacked_traits.TIFF')
@@ -46,42 +55,83 @@ outfile_norm = str(out_dir / 'stacked_traits_norm.TIFF')
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(100)
+kernel_size = int(60)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
+cell_size = (norm_max - norm_min) / n_cells
+ndim = 4
 
 # load trait stack as xarray
 client = Client(processes=False)
 print(client)
 print("Open browser and enter the following URL for Dask dashboard: " + str(client.dashboard_link))
+# %% stacks traits tiffs together and normalize, also produces file in the outfile folder
+GTiff_stack(trait_1_file, trait_2_file, trait_3_file, outfile=outfile, model=trait_1_file)
+
+traits_xr = load_traits_rioxr(outfile, traits=trait_names)
+
+traits_xr_norm = xr.apply_ufunc(normalise_traits_xr, traits_xr.groupby('traits'), dask='parallelized', keep_attrs=True,
+                                kwargs={"percentiles": percentiles})
+
+traits_xr_norm.rio.to_raster(outfile_norm)
 
 # %% xarray workflow
 
-trait_names = ['trait_1', 'trait_2', 'trait_3']
+# import in dask array format
+traits_xr = load_traits_rioxr(outfile_norm, traits=trait_names, band=3, x=300, y=300)
 
-traits_xr = load_traits_rioxr(outfile, traits=trait_names, band=3, x=300, y=300)
-
-traits_xr = xr.apply_ufunc(normalise_traits_xr, traits_xr.groupby('traits'), dask='parallelized', keep_attrs=True,
-                           kwargs={"percentiles": percentiles})
-
-traits_xr = traits_xr.chunk({'traits': 3})
-
-traits_xr.isel(traits=2).plot()
+# re-chunk to fit all dimensions
+traits_xr = traits_xr.chunk({'traits': len(trait_names)})
 
 # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
 cells_xr = generate_ndcell_xr(n_cells, norm_min, norm_max, ndim=traits_xr.shape[0], trait_names=trait_names)
+
+# %% plotting
+traits_np = traits_xr_norm.values.T
+traits_np = np.transpose(traits_xr_norm.values, (1, 0, 2))
+
+# plot check per trait
+traits_xr_norm.isel(traits=1).plot()
+
+# plot scatter of image (max 3d)
+trait_scatter(traits_np[:, :, :])  # select range of pixels in the image
+
+# Plot trait maps & hist & scatter
+trait_rgb(traits_np[:, :, :])
+trait_composite(traits_np, r=0, g=1, b=2)  # to plot the scatter
+trait_hist(traits_np, 100)
+
+# traits scatter matrix
+
+pixel_stack = traits_xr.stack(gridcell=("latitude", "longitude"))
+
+trait_df_area_1 = pd.DataFrame(np.array(pixel_stack.T.squeeze()), columns=trait_names)
+pd.plotting.scatter_matrix(trait_df_area_1, figsize=(6, 6), alpha=0.005)
+plt.show()
+
+# Print stats of traits
+trait_stats = (np.nanmean(traits_np[:, :, 0]), np.nanstd(traits_np[:, :, 0]), np.nanmean(traits_np[:, :, 1]),
+               np.nanstd(traits_np[:, :, 1]), np.nanmean(traits_np[:, :, 2]), np.nanstd(traits_np[:, :, 2]))
+print(trait_stats)
+
+# plot kernels info
+
+kernels_xr_plot = kernels_xr[:, :, [0, 1, 3]]
+
+kde_plot(kernels_xr_plot, n_cells=n_cells, pixel=550, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
+         bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
 
 # %% Deal with zeros and/or nans
 # rescaled_array = rescaled_array.where(trait_array != 0) # convert zeros to nans
 
 # apply ufunc method with fill_nan function, creates problems
 traits_xr = xr.apply_ufunc(fill_nan, traits_xr.groupby('traits'),
-                                dask='parallelized',
-                                kwargs={"n_neigh": 9, 'weights': 'uniform'},
-                                keep_attrs=True)
+                           dask='parallelized',
+                           kwargs={"n_neigh": 9, 'weights': 'uniform'},
+                           keep_attrs=True)
 
 traits_xrw = traits_xr.groupby('traits').map
 
@@ -95,8 +145,6 @@ traits_xr_fill = traits_xr_fill.rio.interpolate_na()
 traits_xr_fill.isel(traits=1).plot()
 
 # %% Stack and Rolling approach
-# nd rolling approach
-
 # 2d rolling window test
 
 rolling_window = traits_xr.rolling(latitude=kernel_size, longitude=kernel_size,
@@ -108,7 +156,7 @@ window_construct = rolling_window.construct(latitude='x_window', longitude='y_wi
 kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose(
     'gridcell', 'window', 'traits')
 
-kernels_xr = kernels_xr.fillna(0.01)  # convert nans to zeros
+kernels_xr = kernels_xr.fillna(0.01)  # convert nans to zeros, temporary solution to interpolate nans
 
 # kernels_xr = kernels_xr.interpolate_na(dim='traits')
 
@@ -204,9 +252,9 @@ kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
                              vectorize=False)
 # %% unstack
 
-kde_fric_map = kde_fric_uf.unstack('gridcell')
-kde_feve_map = kde_feve_uf.unstack('gridcell')
-kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
+kde_fric_map = kde_fric.unstack('gridcell')
+kde_feve_map = kde_feve.unstack('gridcell')
+kde_fdiv_map = kde_fdiv.unstack('gridcell')
 
 kde_fric_map.plot()
 kde_feve_map.plot()
@@ -214,13 +262,13 @@ kde_fdiv_map.plot()
 
 # %% export images
 # rename rio xarray dimensions for it to work
-kde_fric_map = kde_fric_map.rename({'gridcell_level_0': 'longitude','gridcell_level_1':'latitude'})
+kde_fric_map = kde_fric_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
 kde_fric_map = kde_fric_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 
-kde_feve_map = kde_feve_map.rename({'gridcell_level_0': 'longitude','gridcell_level_1':'latitude'})
+kde_feve_map = kde_feve_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
 kde_feve_map = kde_feve_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 
-kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'longitude','gridcell_level_1':'latitude'})
+kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
 kde_fdiv_map = kde_fdiv_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 
 # set output folders
@@ -231,5 +279,3 @@ file_out_fdiv = out_dir / "kde_fdiv.TIFF"  #
 kde_fric_map.rio.to_raster(file_out_fric)
 kde_feve_map.rio.to_raster(file_out_feve)
 kde_fdiv_map.rio.to_raster(file_out_fdiv)
-
-

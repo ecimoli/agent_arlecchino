@@ -18,7 +18,6 @@ __version__ = '0.1'
 
 import numpy as np
 import math
-
 import pandas as pd
 import xarray as xr
 from dask.distributed import Client, progress
@@ -1672,6 +1671,120 @@ def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         pd.DataFrame(data=REIP1, index='TVI', columns=samples)  # 1st row as the column names
         return REIP1
 
+def f_Datt_Cab(spectral_array, w1, w2, bands=None, client=None):
+    """
+    # Datt (R850 − R710)/(R850 − R680) Datt (1999b)
+    # Datt2 R850/R710 Datt (1999b)
+    # Datt3 D754/D704 Datt (1999b)
+    # Datt4 R672/(R550 · R708) Datt (1998)
+    # Datt5 R672/R550 Datt (1998)
+    # Datt6 (R860)/(R550 · R708) Datt (1998)
+    # Datt7 (R860 − R2218)/(R860 − R1928) Datt (1999a)
+    # Datt8 (R860 − R1788)/(R860 − R1928) Datt (1999a)
+    """
+    if isinstance(spectral_array, xr.DataArray):
+        w2 = spectral_array.sel(wavelength=w2, method='nearest')
+        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        Datt_Cab = (w2 - w1) / (w2 + w1)
+        Datt_Cab_xda = client.compute(Datt_Cab)
+        Datt_Cab_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        Datt_Cab_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return Datt_Cab_xda
+    else:
+        # unfold data cube 3D to 2D
+        if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.index.values)
+            samples = list(spectral_array.columns.values)
+
+        # find array index of selected target bands
+        temp = [abs(x - w1) for x in bands]
+        w1_index = temp.index(min(temp))
+        temp = [abs(x - w2) for x in bands]
+        w2_index = temp.index(min(temp))
+
+        # calculate number of pixels to process
+        rows = unfold_spec.shape[0]
+        Datt_Cab = np.zeros(rows, dtype=float)
+        Datt_Cab[:] = -1
+
+        # perform index computation formula for each row (pixel)
+        for r in range(rows):
+            w1 = unfold_spec[r, w1_index]
+            w2 = unfold_spec[r, w2_index]
+            if w1 != 0 and w2 != 0:
+                Datt_Cab[r] = (w2 - w1) / (w2 + w1)
+
+    if spectral_array.ndim == 3:
+        Datt_Cab = np.reshape(Datt_Cab, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return Datt_Cab
+    else:
+        pd.DataFrame(data=Datt_Cab, index='Datt_Cab', columns=samples)  # 1st row as the column names
+        return Datt_Cab
+
+def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
+    """
+    # Datt (R850 − R710)/(R850 − R680) Datt (1999b)
+    # Datt2 R850/R710 Datt (1999b)
+    # Datt3 D754/D704 Datt (1999b)
+    # Datt4 R672/(R550 · R708) Datt (1998)
+    # Datt5 R672/R550 Datt (1998)
+    # Datt6 (R860)/(R550 · R708) Datt (1998)
+    # Datt7 (R860 − R2218)/(R860 − R1928) Datt (1999a)
+    # Datt8 (R860 − R1788)/(R860 − R1928) Datt (1999a)
+    """
+    if isinstance(spectral_array, xr.DataArray):
+        w3 = spectral_array.sel(wavelength=w3, method='nearest')
+        w2 = spectral_array.sel(wavelength=w2, method='nearest')
+        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        Datt_Car = w3 / (w1 * w2)
+        Datt_Car_xda = client.compute(Datt_Car)
+        Datt_Car_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        Datt_Car_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return Datt_Car_xda
+    else:
+        # unfold data cube 3D to 2D
+        if spectral_array.ndim == 3:
+            # unfold data cube 3D to 2D
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.index.values)
+            samples = list(spectral_array.columns.values)
+
+        # find array index of selected target bands
+        temp = [abs(x - w1) for x in bands]
+        w1_index = temp.index(min(temp))
+        temp = [abs(x - w2) for x in bands]
+        w2_index = temp.index(min(temp))
+        temp = [abs(x - w3) for x in bands]
+        w3_index = temp.index(min(temp))
+
+        # calculate number of pixels to process
+        rows = unfold_spec.shape[0]
+        Datt_Car = np.zeros(rows, dtype=float)
+        Datt_Car[:] = -1
+
+        # perform index computation formula for each row (pixel)
+        for r in range(rows):
+            w1 = unfold_spec[r, w1_index]
+            w2 = unfold_spec[r, w2_index]
+            w3 = unfold_spec[r, w3_index]
+            if w1 != 0 and w2 != 0 and w3 != 0:
+                Datt_Car[r] = w3 / (w1 * w2)
+
+    if spectral_array.ndim == 3:
+        Datt_Car = np.reshape(Datt_Car, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return Datt_Car
+    else:
+        pd.DataFrame(data=Datt_Car, index='Datt_Cab', columns=samples)  # 1st row as the column names
+        return Datt_Car
+
 # # %% ##########################################################################
 # normalized difference nitrogen index (NDNI, Serrano et al., 2002), normalized difference
 # NDNI = [log(1/R1520) 􀀀 log(1/R1680) ]/[log(1/R1520)+log(1/R1680)]
@@ -1712,14 +1825,7 @@ def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
 # (2003)
 # D2 D705/D722 Zarco-Tejada et al.
 # (2003)
-# Datt (R850 − R710)/(R850 − R680) Datt (1999b)
-# Datt2 R850/R710 Datt (1999b)
-# Datt3 D754/D704 Datt (1999b)
-# Datt4 R672/(R550 · R708) Datt (1998)
-# Datt5 R672/R550 Datt (1998)
-# Datt6 (R860)/(R550 · R708) Datt (1998)
-# Datt7 (R860 − R2218)/(R860 − R1928) Datt (1999a)
-# Datt8 (R860 − R1788)/(R860 − R1928) Datt (1999a)
+
 # DD (R749 − R720) − (R701 − R672) le Maire et al. (2004)
 # DDn 2 · (R710 − R660 − R760) le Maire et al. (2008)
 # DPI (D688 · D710)/D2

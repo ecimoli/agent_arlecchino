@@ -341,9 +341,9 @@ def gdal_vrt_stack(*args, out_file):
 
     outvrt = '/vsimem/stacked.vrt'  # /vsimem is special in-memory virtual "directory"
 
-    outds_test = gdal.BuildVRT(outvrt, file_list, separate=True)
-    outds = gdal.Translate(out_file, outds_test)
-    return outds, outds_test
+    outds_gg = gdal.BuildVRT(outvrt, file_list, separate=True)
+    outds = gdal.Translate(out_file, outds_gg)
+    return outds, outds_gg
 
 def export_gtif_stack(array, out_file, profile):
     array = array.transpose(2, 0, 1)
@@ -358,3 +358,26 @@ def export_gtif_stack(array, out_file, profile):
                    nodata=None,  # change if data has nodata value
                    transform=profile['transform']) as dst:
         dst.write(array)
+
+def GTiff_stack(*args, outfile, model):
+    """
+    Stacks multiple GeoTIFF image into one stacked file with multiple bands readable by rasterio
+    Generates a files in the designated folder
+    """
+    file_list = []
+    for arg in args:
+        print(f"Import {arg}")
+        trait_raster = rio.open(arg)
+        arg = trait_raster.read(1, masked=True)
+        file_list = file_list + [arg]
+
+    raster_model = rio.open(model)
+    out_meta = raster_model.meta.copy()
+    out_meta.update({"count": len(file_list)}) # changes raster metadata to update to the number of bands in the new raster
+
+    with rio.open(outfile, 'w', **out_meta) as dest:
+        for band_nr, src in enumerate(file_list, start=1):
+            dest.write(src, band_nr)
+
+
+    # return

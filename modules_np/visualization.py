@@ -179,7 +179,7 @@ def index_view(index_array):  # TODO improve index visualization figure, add tit
     color_bar.minorticks_on()
 
 
-def kde_plot(kernel, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2, kernel_type='gaussian', bandwidth=0.1,
+def kde_plot(kernels_xr, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2,  kernel_type='gaussian', bandwidth=0.1,
              ):
     """
      Plots kernel densities for different dimension up to three dimension of a selected pixel in the raveled
@@ -190,10 +190,11 @@ def kde_plot(kernel, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2, kerne
 
     cell_size = (maxv - minv) / n_cells
 
-    # selects a pixel out of the bunch
-    pixel_1d = kernel[sel_trait_1, :, pixel].T
-    pixel_2d = kernel[sel_trait_1:sel_trait_2, :, pixel].T
-    pixel_3d = kernel[:, :, pixel].T
+
+    # selects a pixel
+    pixel_1d = kernels_xr.T[sel_trait_1, :, pixel].expand_dims('traits').values.T
+    pixel_2d = kernels_xr.T[sel_trait_1:sel_trait_2, :, pixel].values.T
+    pixel_3d = kernels_xr.T[:, :, pixel].values.T
 
     # creates the kde sample values and plot grids between the specified ranges
     voxgrid_1d, voxmesh_1d = generate_voxel(n_cells, minv, maxv, 1)
@@ -201,7 +202,7 @@ def kde_plot(kernel, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2, kerne
     voxgrid_3d, voxmesh_3d = generate_voxel(n_cells, minv, maxv, 3)
 
     # Calculate the pixel KDE
-    kde_1d = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_1d.reshape(-1, 1))
+    kde_1d = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_1d)
     kde_2d = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_2d)
     kde_3d = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_3d)
 
@@ -220,7 +221,7 @@ def kde_plot(kernel, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2, kerne
              linestyle='-', label=kernel_type)
 
     # use seaborn function to plot over the custom function for comparison
-    sns.kdeplot(pixel_1d)
+    # sns.kdeplot(pixel_1d)
 
     # Plot histogram of samples from KDE
     plt.figure()

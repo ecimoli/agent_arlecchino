@@ -9,17 +9,9 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 
 __version__ = '0.1'
 
-import time
-import numpy as np
-import rasterio
-import rioxarray as rioxr
-import matplotlib.pyplot as plt
-import dask
-
-from dask.distributed import Client, progress
 from dask.distributed import performance_report
 from modules_np.import_export import *
-from modules_np_xr.spectral_indices import *
+from modules_xr.spectral_indices import *
 from modules_np.visualization import *
 from modules_xr.import_export_xr import *
 from modules_xr.filters_xr import *
@@ -29,12 +21,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
-img_file = data_folder_in / "Swansea_test_subset_XXXS.bsq"  #
-hdr_file = data_folder_in / "Swansea_test_subset_XXXS.hdr"  #
+data_folder_in = Path(r"F:\Swansea\FX10\pass_test_subset_Swansea_FX10")
+img_file = data_folder_in / "FX10e_Swansea_Day2_flight2_2021-02-18_03-47-29_rad_geo_pass_refl_2_bore_nt.bsq"  #
+hdr_file = data_folder_in / "FX10e_Swansea_Day2_flight2_2021-02-18_03-47-29_rad_geo_pass_refl_2_bore_nt.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_XXXS")
+data_folder_out = Path(r"F:\Swansea\FX10\pass_test_subset_Swansea_FX10\traits_tiff")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -45,7 +37,7 @@ nan2zero = False
 # define other things
 w1_NDVI = 550
 w2_NDVI = 800
-NDVI_thres = 0.6
+NDVI_thres = 0.5
 w1_crop = 400
 w2_crop = 850
 
@@ -62,9 +54,7 @@ daskreport_name = data_folder_in / 'dask-report.html'
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP']
-
-# index_list = ['LWVI2', 'ANMB1450', 'ANMB1200', 'AUC1450', 'AUC1200', 'IOW2', 'NRI1', 'NRI2', 'CBD1200', 'CBD1450', 'SR1100']
+              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab']
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
@@ -558,6 +548,26 @@ with performance_report(filename=daskreport_name):
             array2geotiff(REIP_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(REIP_proc, ignore_index=True)
+
+    if 'Datt_Cab' in index_list:
+        Datt_Cab_proc = f_Datt_Cab(img_array, w1=710, w2=850, bands=img_bands, client=client)
+        file_out = data_folder_out / "Datt_Cab.TIFF"  #
+        if isinstance(img_array, xr.DataArray):
+            Datt_Cab_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(Datt_Cab_proc, geodata, str(file_out), gdal_driver='GTiff')
+        elif isinstance(img_array, pd.DataFrame):
+            index_stack = index_stack.append(Datt_Cab_proc, ignore_index=True)
+
+    if 'Datt_Ccar' in index_list:
+        Datt_Ccar_proc = f_Datt_Cab(img_array, w1=550, w2=708, w3=860, bands=img_bands, client=client)
+        file_out = data_folder_out / "Datt_Ccar.TIFF"  #
+        if isinstance(img_array, xr.DataArray):
+            Datt_Ccar_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(Datt_Ccar_proc, geodata, str(file_out), gdal_driver='GTiff')
+        elif isinstance(img_array, pd.DataFrame):
+            index_stack = index_stack.append(Datt_Ccar_proc, ignore_index=True)
 
         # %% Plotting
         index_view(REIP_proc)
