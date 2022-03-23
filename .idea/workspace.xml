@@ -5,19 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dask-worker-space/worker-efhvxj2x.dirlock" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/dask-worker-space/worker-n7mrf8t_.dirlock" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/dask-worker-space/worker-s4r41nht.dirlock" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/dask-worker-space/worker-y58itynt.dirlock" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/func_div_map_np.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/data_manager.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules_np/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/visualization.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np_xr/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/spectral_indices.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -318,7 +311,14 @@
       <workItem from="1646785373205" duration="6696000" />
       <workItem from="1646793183429" duration="838000" />
       <workItem from="1646794050358" duration="6575000" />
-      <workItem from="1646865563870" duration="6978000" />
+      <workItem from="1646865563870" duration="7023000" />
+      <workItem from="1646886496278" duration="5608000" />
+      <workItem from="1647222232398" duration="22191000" />
+      <workItem from="1647317647556" duration="6079000" />
+      <workItem from="1647385466138" duration="3321000" />
+      <workItem from="1647397150567" duration="637000" />
+      <workItem from="1647397810786" duration="22886000" />
+      <workItem from="1647814327034" duration="4304000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -544,7 +544,14 @@
       <option name="project" value="LOCAL" />
       <updated>1646199864949</updated>
     </task>
-    <option name="localTasksCounter" value="33" />
+    <task id="LOCAL-00033" summary="std upload">
+      <created>1646886116458</created>
+      <option name="number" value="00033" />
+      <option name="presentableId" value="LOCAL-00033" />
+      <option name="project" value="LOCAL" />
+      <updated>1646886116458</updated>
+    </task>
+    <option name="localTasksCounter" value="34" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

@@ -28,34 +28,34 @@ from modules_np.visualization import trait_rgb, trait_composite, trait_hist, tra
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"F:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
+in_dir = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"F:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff\out")
+out_dir = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
-trait_2_file = str(in_dir / "GIT_THREEBAND_CHL_proc.TIFF")  #
+trait_2_file = str(in_dir / "Datt_Cab.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_4_file = str(in_dir / "GIT_THREEBAND_CAR_proc.TIFF")  #
+# trait_4_file = str(in_dir / "Datt_Ccar.TIFF")  #
 # ... add more traits if needed
 
 # name the traits for plotting and analysis in the same order as above
 trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # name output file for stack array of traits selected
-outfile = str(out_dir / 'stacked_traits.TIFF')
-outfile_norm = str(out_dir / 'stacked_traits_norm.TIFF')
+outfile = str(out_dir / 'stacked_traits_3d.TIFF')
+outfile_norm = str(out_dir / 'stacked_traits_norm_3d.TIFF')
 
 # define variables
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(60)
+kernel_size = int(10)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
 n_cells = int(10)
@@ -63,6 +63,9 @@ percentiles = (0.5, 99.5)
 prob_thresh = float(2)
 cell_size = (norm_max - norm_min) / n_cells
 ndim = 4
+
+lat_stride = 10
+long_stride = 10
 
 # load trait stack as xarray
 client = Client(processes=False)
@@ -117,25 +120,22 @@ trait_stats = (np.nanmean(traits_np[:, :, 0]), np.nanstd(traits_np[:, :, 0]), np
                np.nanstd(traits_np[:, :, 1]), np.nanmean(traits_np[:, :, 2]), np.nanstd(traits_np[:, :, 2]))
 print(trait_stats)
 
-# plot kernels info
-
-kernels_xr_plot = kernels_xr[:, :, [0, 1, 3]]
-
-kde_plot(kernels_xr_plot, n_cells=n_cells, pixel=550, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
-         bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
 
 # %% Deal with zeros and/or nans
 # rescaled_array = rescaled_array.where(trait_array != 0) # convert zeros to nans
 
 # apply ufunc method with fill_nan function, creates problems
-traits_xr = xr.apply_ufunc(fill_nan, traits_xr.groupby('traits'),
+traits_xr_fill = xr.apply_ufunc(fill_nan, traits_xr_norm.groupby('traits'),
                            dask='parallelized',
                            kwargs={"n_neigh": 9, 'weights': 'uniform'},
                            keep_attrs=True)
 
 traits_xrw = traits_xr.groupby('traits').map
 
-traits_xrw.isel(traits=1).plot()
+traits_xr_fill.isel(traits=1).plot()
+
+# new_xda.rio.update_attrs(xda.attrs, inplace=True)
+PRI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
 
 # traits_xr.isel(traits=2).plot()
 
@@ -144,6 +144,8 @@ traits_xr_fill = traits_xr.rio.write_nodata(np.NAN, encoded=False, inplace=False
 traits_xr_fill = traits_xr_fill.rio.interpolate_na()
 traits_xr_fill.isel(traits=1).plot()
 
+traits_xr = traits_xr_fill
+
 # %% Stack and Rolling approach
 # 2d rolling window test
 
@@ -151,12 +153,23 @@ rolling_window = traits_xr.rolling(latitude=kernel_size, longitude=kernel_size,
                                    center={'latitude': True, 'longitude': True}, min_periods=1)
 
 window_construct = rolling_window.construct(latitude='x_window', longitude='y_window',
-                                            stride={'latitude': 10, 'longitude': 10})
+                                            stride={'latitude': lat_stride, 'longitude': long_stride})
 
 kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose(
     'gridcell', 'window', 'traits')
 
 kernels_xr = kernels_xr.fillna(0.01)  # convert nans to zeros, temporary solution to interpolate nans
+
+#%%
+# plot kernels info
+
+kernels_xr_plot = kernels_xr[15000:22000, :, [0, 1, 2]]
+
+kde_plot(kernels_xr_plot, n_cells=n_cells, pixel=1300, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
+         bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
+
+
+#%%
 
 # kernels_xr = kernels_xr.interpolate_na(dim='traits')
 
@@ -200,7 +213,7 @@ kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_name
 # %% apply functional metric
 
 # per entire array
-kde_fric = calculate_kde_fric(kernel_density.transpose(), norm=None, prob_thresh=prob_thresh)
+kde_fric = calculate_kde_fric(kernel_density.transpose(), norm=1, prob_thresh=prob_thresh)
 
 kde_feve = calculate_kde_feve(kernel_density.transpose(), ndim=kernels_xr.shape[2], n_cells=n_cells,
                               prob_thresh=prob_thresh)
@@ -227,7 +240,7 @@ kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              join='exact',
                              dask='allowed',
                              keep_attrs=True,
-                             kwargs={'norm': None, 'prob_thresh': prob_thresh},
+                             kwargs={'prob_thresh': prob_thresh},
                              vectorize=False)
 
 kde_feve_uf = xr.apply_ufunc(kde_feve_pix,

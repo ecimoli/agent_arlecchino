@@ -190,7 +190,6 @@ def kde_plot(kernels_xr, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2,  
 
     cell_size = (maxv - minv) / n_cells
 
-
     # selects a pixel
     pixel_1d = kernels_xr.T[sel_trait_1, :, pixel].expand_dims('traits').values.T
     pixel_2d = kernels_xr.T[sel_trait_1:sel_trait_2, :, pixel].values.T
@@ -284,6 +283,17 @@ def kde_plot(kernels_xr, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2,  
     ax.set_zlim([minv, maxv])
     sc = ax.scatter(x, y, z, c=zz.flat, cmap="viridis_r", s=40, alpha=0.5)
     fig.colorbar(sc, ax=ax)
+    ax.grid(False)
+    # Get rid of colored axes planes
+    # First remove fill
+    ax.xaxis.pane.fill = False
+    ax.yaxis.pane.fill = False
+    ax.zaxis.pane.fill = False
+
+    # Now set color to white (or whatever is "invisible")
+    ax.xaxis.pane.set_edgecolor('w')
+    ax.yaxis.pane.set_edgecolor('w')
+    ax.zaxis.pane.set_edgecolor('w')
     ax.set_xlabel('trait_1')
     ax.set_ylabel('trait_2')
     ax.set_zlabel('trait_3')

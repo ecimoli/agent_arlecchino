@@ -32,8 +32,8 @@ from modules_np.visualization import trait_rgb, trait_composite, trait_hist, tra
 percentiles = (0.5, 99.5)
 
 # select folder with traits GeoTIFF data
-in_dir_1 = Path(r"F:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff")
-in_dir_2 = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_slope")
+in_dir_1 = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
+in_dir_2 = Path(r"F:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir_1, 'out')):
@@ -43,32 +43,32 @@ if not os.path.exists(os.path.join(in_dir_2, 'out')):
     os.mkdir(os.path.join(in_dir_2, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir_1 = Path(r"F:\Tumba\hyperspec\pass_test_subset_Tumba\traits_tiff\out")
-out_dir_2 = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_slope\out")
+out_dir_1 = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
+out_dir_2 = Path(r"F:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed\out")
 
 # select traits you are going to analyze
 trait_1_file_1 = str(in_dir_1 / "triPRI_proc.TIFF")  #
-trait_2_file_1 = str(in_dir_1 / "GIT_THREEBAND_CHL_proc.TIFF")  #
+trait_2_file_1 = str(in_dir_1 / "Datt_Cab.TIFF")  #
 trait_3_file_1 = str(in_dir_1 / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_4_file_1 = str(in_dir_1 / "GIT_THREEBAND_CAR_proc.TIFF")  #
+trait_4_file_1 = str(in_dir_1 / "Datt_Ccar.TIFF")  #
 # ... add more traits if needed
 
 # select traits you are going to analyze
 trait_1_file_2 = str(in_dir_2 / "triPRI_proc.TIFF")  #
-trait_2_file_2 = str(in_dir_2 / "GIT_THREEBAND_CHL_proc.TIFF")  #
+trait_2_file_2 = str(in_dir_2 / "Datt_Cab.TIFF")  #
 trait_3_file_2 = str(in_dir_2 / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_4_file_2 = str(in_dir_2 / "GIT_THREEBAND_CAR_proc.TIFF")  #
+trait_4_file_2 = str(in_dir_2 / "Datt_Ccar.TIFF")  #
 # ... add more traits if needed
 
 # name the traits for plotting and analysis in the same order as above
-trait_names = ['trait_1', 'trait_2', 'trait_3', 'trait_4']
+trait_names = ['tri-PRI', 'Cab', 'Ant', 'Car']
 
 # name output file for stack array of traits selected
-outfile_1 = str(out_dir_1 / 'stacked_traits_CM.TIFF')
-outfile_norm_1 = str(out_dir_1 / 'stacked_traits_norm_CM.TIFF')
+outfile_1 = str(out_dir_1 / 'stacked_traits_CM_tumba.TIFF')
+outfile_norm_1 = str(out_dir_1 / 'stacked_traits_norm_CM_tumba.TIFF')
 
-outfile_2 = str(out_dir_2 / 'stacked_traits_CM.TIFF')
-outfile_norm_2 = str(out_dir_2 / 'stacked_traits_norm_CM.TIFF')
+outfile_2 = str(out_dir_2 / 'stacked_traits_CM_swan.TIFF')
+outfile_norm_2 = str(out_dir_2 / 'stacked_traits_norm_CM_swan.TIFF')
 
 # %% stacks traits tiffs together and normalize, also produces file in the outfile folder
 GTiff_stack(trait_1_file_1, trait_2_file_1, trait_3_file_1, trait_4_file_1, outfile=outfile_1, model=trait_1_file_1)
@@ -93,8 +93,8 @@ pixel_stack_2 = traits_xr_norm_2.stack(gridcell=("latitude", "longitude"))
 trait_df_1 = pd.DataFrame(np.array(pixel_stack_1.T.squeeze()), columns=trait_names)
 trait_df_2 = pd.DataFrame(np.array(pixel_stack_2.T.squeeze()), columns=trait_names)
 
-trait_df_1 = trait_df_1.dropna().sample(5000)
-trait_df_2 = trait_df_2.dropna().sample(5000)
+trait_df_1 = trait_df_1.dropna().sample(35000)
+trait_df_2 = trait_df_2.dropna().sample(35000)
 
 trait_df = pd.concat([trait_df_1, trait_df_2])
 
@@ -110,13 +110,14 @@ trait_df = pd.concat([trait_df_1, trait_df_2], ignore_index=True)
 # plotting combined areas
 
 sns.set(style="white", color_codes=True)
-g = sns.pairplot(trait_df, hue='area', kind="hist", palette='RdBu_r', diag_kind="hist")
+g = sns.pairplot(trait_df, hue='area', kind="hist", palette='vlag_r', diag_kind="hist")
 
 # plotting individual area
-g = sns.pairplot(trait_df_1, hue='area', kind="hist", palette='RdBu_r', diag_kind="hist")
-g.map_lower(corrfunc)
+area_1 = sns.pairplot(trait_df_1, hue='area', kind="hist", palette='vlag_r', diag_kind="hist")
+area_1.map_lower(corrfunc)
 plt.show()
-g = sns.pairplot(trait_df_2, hue='area', kind="hist", palette='RdBu_r', diag_kind="hist")
+
+g = sns.pairplot(trait_df_2, hue='area', kind="hist", palette='vlag', diag_kind="hist")
 g.map_lower(corrfunc)
 plt.show()
 

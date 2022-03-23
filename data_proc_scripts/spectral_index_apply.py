@@ -21,12 +21,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"F:\Swansea\FX10\pass_test_subset_Swansea_FX10")
-img_file = data_folder_in / "FX10e_Swansea_Day2_flight2_2021-02-18_03-47-29_rad_geo_pass_refl_2_bore_nt.bsq"  #
-hdr_file = data_folder_in / "FX10e_Swansea_Day2_flight2_2021-02-18_03-47-29_rad_geo_pass_refl_2_bore_nt.hdr"  #
+data_folder_in = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
+img_file = data_folder_in / "Swansea_subset_slopes.bsq"  #
+hdr_file = data_folder_in / "Swansea_subset_slopes.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"F:\Swansea\FX10\pass_test_subset_Swansea_FX10\traits_tiff")
+data_folder_out = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_slopes")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -37,7 +37,7 @@ nan2zero = False
 # define other things
 w1_NDVI = 550
 w2_NDVI = 800
-NDVI_thres = 0.5
+NDVI_thres = 0.6
 w1_crop = 400
 w2_crop = 850
 
@@ -419,6 +419,7 @@ with performance_report(filename=daskreport_name):
             array2geotiff(PRI_norm_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(PRI_norm_proc, ignore_index=True)
+
     if 'PSSRb' in index_list:
         PSSRb_proc = f_SR(spectral_array=img_array, w1=652, w2=800, bands=img_bands, client=client)
         file_out = data_folder_out / "PSSR_proc.TIFF"  # OUTPUT GeoTIFF FILE
@@ -560,7 +561,7 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(Datt_Cab_proc, ignore_index=True)
 
     if 'Datt_Ccar' in index_list:
-        Datt_Ccar_proc = f_Datt_Cab(img_array, w1=550, w2=708, w3=860, bands=img_bands, client=client)
+        Datt_Ccar_proc = f_Datt_Car(img_array, w1=550, w2=708, w3=860, bands=img_bands, client=client)
         file_out = data_folder_out / "Datt_Ccar.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             Datt_Ccar_proc.rio.to_raster(file_out)
