@@ -24,6 +24,8 @@ from dask.distributed import Client, progress
 import rioxarray as rio
 
 from modules_np.spectral_functions import spectra_crop, continuum_removal
+
+
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
 
@@ -135,6 +137,7 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
             pd.DataFrame(data=NDVI, index='NDVI', columns=samples)  # 1st row as the column names
             return NDVI
 
+
 # %% ##########################################################################
 def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, client=None):
     """
@@ -223,7 +226,7 @@ def f_MTVI2(spectral_array, w1, w2, w3, bands=None, client=None):
         w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
         w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
         nominator = 1.5 * (1.2 * (w3_refl - w1_refl) - 2.5 * (w2_refl - w1_refl))
-        denominator = (((2 * w3_refl + 1) ** 2) - (6 * w3_refl - 5 * w2_refl**0.5) - 0.5)
+        denominator = (((2 * w3_refl + 1) ** 2) - (6 * w3_refl - 5 * w2_refl ** 0.5) - 0.5)
 
         MTVI2 = nominator / denominator
         MTVI2_xda = client.compute(MTVI2)
@@ -351,7 +354,7 @@ def f_TO(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         OSAVI = (1.16 * (w4 - w2) / (w4 + w2 + 0.16))
         TO = (TCARI / OSAVI)
         TO_xda = client.compute(TO)
-        TO_xda =TO_xda.result()
+        TO_xda = TO_xda.result()
         TO_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         TO_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -403,6 +406,7 @@ def f_TO(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         pd.DataFrame(data=TO, index='TO', columns=samples)  # 1st row as the column names
         return TO
 
+
 # %% ##########################################################################
 
 def f_AUC(spectral_array, w1, w2, bands=None, client=None):
@@ -415,7 +419,7 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
         endpoints = peak.isel(wavelength=[0, -1])
         continuum = endpoints.interp_like(peak, method='linear')
         crs = 1 - (peak / continuum).clip(1e-8, 1)
-        AUC = crs.integrate('wavelength') #/ Apeak.max('W')
+        AUC = crs.integrate('wavelength')  # / Apeak.max('W')
         AUC_xda = client.compute(AUC)
         AUC_xda = AUC_xda.result()
         AUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -443,7 +447,7 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
         cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
 
         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, bands,  axis=1)
+        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
 
         if spectral_array.ndim == 3:
             AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
@@ -468,7 +472,7 @@ def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
         crs = 1 - (peak / continuum).clip(1e-8, 1)
         crs = crs.where((crs > 0) | crs.isnull(), 1e-8)
         absorb = -np.log10(crs)
-        LAUC = absorb.integrate('wavelength') #/ Apeak.max('W')
+        LAUC = absorb.integrate('wavelength')  # / Apeak.max('W')
         LAUC_xda = client.compute(LAUC)
         LAUC_xda = LAUC_xda.result()
         LAUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -917,7 +921,7 @@ def f_CCI(spectral_array, w1, w2, bands=None, client=None):
         CCI = np.zeros(rows, dtype=float)
         CCI[:] = -1
 
-    # perform index computation formula for each row (pixel)
+        # perform index computation formula for each row (pixel)
         for r in range(rows):
             w1 = unfold_spec[r, w1_index]
             w2 = unfold_spec[r, w2_index]
@@ -1261,6 +1265,7 @@ def f_TTVI(spectral_array, w1, w2, w3, bands=None, client=None):
 
     # %% ##########################################################################
 
+
 def f_SR(spectral_array, w1, w2, bands=None, client=None):
     """
     Index computation for two simple bands
@@ -1562,6 +1567,7 @@ def f_LWVI2(spectral_array, w1, w2, bands=None, client=None):
         pd.DataFrame(data=LWVI2, index='LWVI2', columns=samples)  # 1st row as the column names
         return LWVI2
 
+
 # # %% ##########################################################################
 
 def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
@@ -1610,6 +1616,7 @@ def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
     else:
         pd.DataFrame(data=IOW2, index='IOW2', columns=samples)  # 1st row as the column names
         return IOW2
+
 
 def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
     """
@@ -1680,7 +1687,8 @@ def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         pd.DataFrame(data=REIP1, index='TVI', columns=samples)  # 1st row as the column names
         return REIP1
 
-def f_Datt_Cab(spectral_array, w1, w2, bands=None, client=None):
+
+def f_Datt_Cab(spectral_array, w1, w2, w3, bands=None, client=None):
     """
     # Datt (R850 − R710)/(R850 − R680) Datt (1999b)
     # Datt2 R850/R710 Datt (1999b)
@@ -1692,9 +1700,10 @@ def f_Datt_Cab(spectral_array, w1, w2, bands=None, client=None):
     # Datt8 (R860 − R1788)/(R860 − R1928) Datt (1999a)
     """
     if isinstance(spectral_array, xr.DataArray):
+        w3 = spectral_array.sel(wavelength=w3, method='nearest')
         w2 = spectral_array.sel(wavelength=w2, method='nearest')
         w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        Datt_Cab = (w2 - w1) / (w2 + w1)
+        Datt_Cab = (w3 - w2) / (w3 - w1)
         Datt_Cab_xda = client.compute(Datt_Cab)
         Datt_Cab_xda = Datt_Cab_xda.result()
         Datt_Cab_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -1716,6 +1725,8 @@ def f_Datt_Cab(spectral_array, w1, w2, bands=None, client=None):
         w1_index = temp.index(min(temp))
         temp = [abs(x - w2) for x in bands]
         w2_index = temp.index(min(temp))
+        temp = [abs(x - w3) for x in bands]
+        w3_index = temp.index(min(temp))
 
         # calculate number of pixels to process
         rows = unfold_spec.shape[0]
@@ -1726,8 +1737,9 @@ def f_Datt_Cab(spectral_array, w1, w2, bands=None, client=None):
         for r in range(rows):
             w1 = unfold_spec[r, w1_index]
             w2 = unfold_spec[r, w2_index]
-            if w1 != 0 and w2 != 0:
-                Datt_Cab[r] = (w2 - w1) / (w2 + w1)
+            w2 = unfold_spec[r, w3_index]
+            if w1 != 0 and w2 != 0 and w3 != 0:
+                Datt_Cab[r] = (w3 - w2) / (w3 - w1)
 
     if spectral_array.ndim == 3:
         Datt_Cab = np.reshape(Datt_Cab, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
@@ -1735,6 +1747,7 @@ def f_Datt_Cab(spectral_array, w1, w2, bands=None, client=None):
     else:
         pd.DataFrame(data=Datt_Cab, index='Datt_Cab', columns=samples)  # 1st row as the column names
         return Datt_Cab
+
 
 def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
     """
@@ -1795,6 +1808,7 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
     else:
         pd.DataFrame(data=Datt_Car, index='Datt_Cab', columns=samples)  # 1st row as the column names
         return Datt_Car
+
 
 # # %% ##########################################################################
 # normalized difference nitrogen index (NDNI, Serrano et al., 2002), normalized difference

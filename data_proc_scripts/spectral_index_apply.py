@@ -551,7 +551,7 @@ with performance_report(filename=daskreport_name):
             index_stack = index_stack.append(REIP_proc, ignore_index=True)
 
     if 'Datt_Cab' in index_list:
-        Datt_Cab_proc = f_Datt_Cab(img_array, w1=710, w2=850, bands=img_bands, client=client)
+        Datt_Cab_proc = f_Datt_Cab(img_array, w1=680, w2=710, w3=850, bands=img_bands, client=client)
         file_out = data_folder_out / "Datt_Cab.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             Datt_Cab_proc.rio.to_raster(file_out)
