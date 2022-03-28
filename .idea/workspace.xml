@@ -4,11 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/spectral_indices.py" afterDir="false" />
-    </list>
+    <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -317,7 +313,7 @@
       <workItem from="1647397810786" duration="22886000" />
       <workItem from="1647814327034" duration="5842000" />
       <workItem from="1648090537707" duration="3000" />
-      <workItem from="1648439029619" duration="3410000" />
+      <workItem from="1648439029619" duration="3807000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -557,7 +553,14 @@
       <option name="project" value="LOCAL" />
       <updated>1647999833036</updated>
     </task>
-    <option name="localTasksCounter" value="35" />
+    <task id="LOCAL-00035" summary="std upload">
+      <created>1648510610078</created>
+      <option name="number" value="00035" />
+      <option name="presentableId" value="LOCAL-00035" />
+      <option name="project" value="LOCAL" />
+      <updated>1648510610078</updated>
+    </task>
+    <option name="localTasksCounter" value="36" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
