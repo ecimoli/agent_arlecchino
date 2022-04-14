@@ -59,3 +59,5 @@ def norm_array_xr(darray, dim=None):
         axis = darray.get_axis_num(dim)
     return dim, axis
 
+
+

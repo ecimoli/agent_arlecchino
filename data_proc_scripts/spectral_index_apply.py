@@ -21,12 +21,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\nan_test_2")
-img_file = data_folder_in / "nan_test_2.bsq"  #
-hdr_file = data_folder_in / "nan_test_2.hdr"  #
+data_folder_in = Path(r"F:\Tumba\hyperspec\tumba_mosaics")
+img_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol_square.bsq"  #
+hdr_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol_square.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\nan_test_2")
+data_folder_out = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_pi_traits_square_2m")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -44,6 +44,10 @@ w2_crop = 850
 shadow_band = 600
 shadow_threshold = 0.01
 
+
+spatial_res = 1
+
+smoothing = 0
 savgol_window = 9
 savgol_polyorder = 1
 
@@ -96,18 +100,29 @@ print("It took %.3f second to read the file" % (tdiff))
 # %%  preprocessing for xarray
 if isinstance(img_array, xr.DataArray):
     with performance_report(filename=daskreport_name):
-        # apply savgol filter
-        img_array_smooth = savgol_filter_xr(img_array, window_length=savgol_window, polyorder=savgol_polyorder, deriv=0,
-                                            delta=None,
-                                            dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
-        # show a smoothed example
-        smooth_spectra = img_array_smooth.isel(latitude=10, longitude=10)
-        non_smooth_spectra = img_array.isel(latitude=10, longitude=10)
+        if spatial_res == 1:
+            img_array_test = traits_xr.coarsen(latitude=6, longitude=6)
+            traits_xr.isel(traits=1).plot()
 
-        non_smooth_spectra.plot()
-        smooth_spectra.plot()
+            None
 
-        img_array = img_array_smooth
+        else:
+            None
+        if smoothing == 1:
+            # apply savgol filter
+            img_array_smooth = savgol_filter_xr(img_array, window_length=savgol_window, polyorder=savgol_polyorder, deriv=0,
+                                                delta=None,
+                                                dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
+            # show a smoothed example
+            smooth_spectra = img_array_smooth.isel(latitude=10, longitude=10)
+            non_smooth_spectra = img_array.isel(latitude=10, longitude=10)
+
+            non_smooth_spectra.plot()
+            smooth_spectra.plot()
+
+            img_array = img_array_smooth
+        else:
+            None
         # convert zeros or nans
         if nan2zero:
             img_array.fillna(0)  # convert nans to zeros

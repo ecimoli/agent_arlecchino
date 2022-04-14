@@ -64,6 +64,8 @@ norm_max = 1.
 kernel_size = int(100)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
+lat_stride = 20
+long_stride = 20
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
@@ -72,8 +74,7 @@ ndim = 3
 kernel_nan_thresh = 50
 nan_fill_value = 0.01
 
-lat_stride = 20
-long_stride = 20
+
 
 # load trait stack as xarray
 client = Client(processes=False)
@@ -265,12 +266,9 @@ kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'latitude', 'gridcell_le
 kde_fdiv_map.rio.to_raster(file_out_fdiv)
 kde_fdiv_map.plot()
 # %% print stats
-# find image centroid
-x = [p[1] for p in kde_fdiv_map]
-y = [p[0] for p in kde_fdiv_map]
-centroid = (sum(x) / len(kde_fdiv_map['latitude']), sum(y) / len(kde_fdiv_map['longitude']))
-lat_centroid = centroid[0].coords['latitude'].values
-long_centroid = centroid[1].coords['longitude'].values
+# find original image centroid
+lat_centroid = traits_xr[0][int(len(traits_xr['latitude'])/2)][int(len(traits_xr['longitude'])/2)].coords['latitude'].values
+long_centroid = traits_xr[0][int(len(traits_xr['latitude'])/2)][int(len(traits_xr['longitude'])/2)].coords['longitude'].values
 
 # get the value at the center of an area for an FD metric
 ric_centroid_points = kde_fric_map_points.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
@@ -280,11 +278,11 @@ eve_centroid = kde_feve_map.sel(latitude=lat_centroid, longitude=long_centroid, 
 div_centroid = kde_fdiv_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
 
 # get the mean FD metric of an area
-ric_mean_points = kde_fric_map_points.mean().values
-ric_mean = kde_fric_map.mean().values
-ric_mean_cent = kde_fric_map_cent.mean().values
-eve_mean = kde_feve_map.mean().values
-div_mean = kde_fdiv_map.mean().values
+ric_mean_points = kde_fric_map_points.mean(skipna=True).values
+ric_mean = kde_fric_map.mean(skipna=True).values
+ric_mean_cent = kde_fric_map_cent.mean(skipna=True).values
+eve_mean = kde_feve_map.mean(skipna=True).values
+div_mean = kde_fdiv_map.mean(skipna=True).values
 
 # Print stats of traits
 image_FD_stats = (ric_centroid_points, ric_mean_points, ric_centroid, ric_mean, ric_centroid_cent, ric_mean_cent,
