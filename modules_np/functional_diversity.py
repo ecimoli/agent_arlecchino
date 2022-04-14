@@ -68,6 +68,7 @@ def generate_voxel(voxel_size, min, max, ndim):
     voxgrid = voxmesh.T.reshape(-1, ndim)
     return voxgrid, voxmesh
 
+
 def generate_ndcell_xr(n_cells, min, max, ndim, trait_names):
     """
     Generates a 3D voxel space that represents regularly spaced intervals along a dimension.
@@ -78,12 +79,13 @@ def generate_ndcell_xr(n_cells, min, max, ndim, trait_names):
     :return: Array. N-dimensional array
     """
     cells_range = np.linspace(min, max, n_cells + 1)
-    cells_label = np.linspace(min, (n_cells + 1)**ndim, (n_cells + 1)**ndim)
+    cells_label = np.linspace(min, (n_cells + 1) ** ndim, (n_cells + 1) ** ndim)
     gridmesh = np.array(np.meshgrid(*[cells_range] * ndim))
     cells = gridmesh.T.reshape(-1, ndim)
     cells_xr = xr.DataArray(cells, dims=['nd_cell', 'traits'],
-                              coords={'nd_cell': cells_label, 'traits': trait_names})
+                            coords={'nd_cell': cells_label, 'traits': trait_names})
     return cells_xr
+
 
 def kernel_density(kernel, kernel_bandwidth, voxgrid):
     """
@@ -104,6 +106,7 @@ def kernel_density(kernel, kernel_bandwidth, voxgrid):
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return holding_array
 
+
 def kernel_density_xr(kernels_xr, cells_xr, bandwidth):
     """
     Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
@@ -122,6 +125,25 @@ def kernel_density_xr(kernels_xr, cells_xr, bandwidth):
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
 
+
+def kernel_density_pix_nan(kernel_group, cells_xr, bandwidth, n_nan):
+    """
+    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
+
+    :param kernel: Array. Kernel to calculate the density for
+    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
+    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
+    :return: Array. Log density for each pixel in each voxel interval
+    """
+    kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
+    if np.count_nonzero(np.isnan(kernel_group)) > n_nan:
+        return np.full(len(cells_xr), np.nan)
+    else:
+        kernel_group[np.isnan(kernel_group)] = 0.01
+        kde.fit(kernel_group)
+        density_pix = np.exp(kde.score_samples(cells_xr))
+        # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
+        return density_pix
 
 def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     """
@@ -150,8 +172,8 @@ def kde_fric_pix(density_pix, norm=None, prob_thresh=None):
         prob_thresh = 0
 
     richness_pix = np.count_nonzero(density_pix > prob_thresh)
-    fric_cell = richness_pix / np.count_nonzero(density_pix > 0, axis=0)
-    fric_perc = (richness_pix / np.count_nonzero(density_pix > 0, axis=0)) * 100
+    fric_cell = richness_pix / np.count_nonzero(density_pix > 0)
+    fric_perc = (richness_pix / np.count_nonzero(density_pix > 0)) * 100
 
     if norm is None:
         return richness_pix
@@ -185,7 +207,8 @@ def kde_feve_pix(density_pix, ndim, n_cells, prob_thresh=None):
     evenness_pix = np.sum(min_values, axis=0)
     return evenness_pix
 
-def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells,  prob_thresh=None):
+
+def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells, prob_thresh=None):
     """
     Calculates the functional diversity for a pixel based on the probability density function
     See calculate fde for description of parameters
@@ -197,14 +220,16 @@ def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells,  prob_thresh=None):
     mask = density_pix != 0
 
     cell_dim = 1 / n_cells
-    cell_density = cell_dim**ndim * density_pix
+    cell_density = cell_dim ** ndim * density_pix
 
     # find the center of gravity for the hypervolume grid space
-    gravity = np.average(cells_xr[mask[0, :], :], axis=0, weights=density_pix[mask]) # TODO check if weights are ok, density or cell density?
+    gravity = np.average(cells_xr[mask[0, :], :], axis=0,
+                         weights=density_pix[mask])  # TODO check if weights are ok, density or cell density?
     # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
     # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
     # that are above the threshold
-    eucdist_pix_kernel = distance.cdist(cells_xr[mask[0, :], :], np.tile(gravity, (cells_xr[mask[0, :], :].shape[0], 1)))
+    eucdist_pix_kernel = distance.cdist(cells_xr[mask[0, :], :],
+                                        np.tile(gravity, (cells_xr[mask[0, :], :].shape[0], 1)))
     # Carmona 2019 eq 6
     mean_dist_pix_kernel = np.mean(eucdist_pix_kernel[:, 0])
     # Carmona 2019 eq 7
@@ -232,12 +257,12 @@ def calculate_kde_fric(density, norm=None, prob_thresh=None):
     elif norm == 1:
         fric = density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)
     elif norm == 100:
-        fric= (density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
+        fric = (density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
 
     return fric
 
 
-def calculate_kde_feve(density, ndim, n_cells,  prob_thresh=None):
+def calculate_kde_feve(density, ndim, n_cells, prob_thresh=None):
     """
     Calculatues functional evenness
     :param density: Array. Calculated kernel density estimate for a pixel given as a log density
@@ -278,7 +303,7 @@ def calculate_kde_fdiv(density, ndim, n_cells, cells_xr, prob_thresh=None, old_d
     mask = density != 0
 
     cell_dim = 1 / n_cells
-    cell_density = cell_dim**ndim * density
+    cell_density = cell_dim ** ndim * density
 
     # find the center of gravity for the hypervolume grid space
     gravity = np.zeros((ndim, density.shape[-1]))
@@ -286,17 +311,20 @@ def calculate_kde_fdiv(density, ndim, n_cells, cells_xr, prob_thresh=None, old_d
     divergence = []
     # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
     for pix in list(range(density.shape[-1])):
-        gravity[:, pix] = np.average(cells_xr[mask[:, pix]], axis=0, weights=density[mask[:, pix], pix]) # TODO check if weights are ok, density or cell density?
+        gravity[:, pix] = np.average(cells_xr[mask[:, pix]], axis=0, weights=density[
+            mask[:, pix], pix])  # TODO check if weights are ok, density or cell density?
         # calculate distance between each cell and the center of gravity (Carmona 2019 eq 5)
         # creates a tile of replicates of the center of gravity that matches the number of pixels in the kernel
         # that are above the threshold
-        eucdist_pix_kernel = distance.cdist(cells_xr[mask[:, pix]], np.tile(gravity[:, pix], (cells_xr[mask[:, pix]].shape[0], 1)))
+        eucdist_pix_kernel = distance.cdist(cells_xr[mask[:, pix]],
+                                            np.tile(gravity[:, pix], (cells_xr[mask[:, pix]].shape[0], 1)))
         # Carmona 2019 eq 6
         mean_dist_pix_kernel = np.mean(eucdist_pix_kernel[:, 0])
         # Carmona 2019 eq 7
         delta_diff = np.sum(cell_density[mask[:, pix], pix] * (eucdist_pix_kernel[:, 0] - mean_dist_pix_kernel))
         # Carmona 2019 eq 8
-        delta_diff_abs = np.sum(cell_density[mask[:, pix], pix] * np.abs((eucdist_pix_kernel[:, 0] - mean_dist_pix_kernel)))
+        delta_diff_abs = np.sum(
+            cell_density[mask[:, pix], pix] * np.abs((eucdist_pix_kernel[:, 0] - mean_dist_pix_kernel)))
         # final divergence metric  Carmona 2019 eq 9
         divergence_pix = (delta_diff + mean_dist_pix_kernel) / (delta_diff_abs + mean_dist_pix_kernel)
         divergence.append(divergence_pix)
@@ -380,6 +408,7 @@ def convex_hull_fdiv(stack, colormap=None):
 
     hull = ConvexHull(traits_flatten)
 
+
 # Rossi et all
 # Convex hull
 # volume
@@ -438,6 +467,7 @@ if __name__ == '__main__':
         os.mkdir(os.path.join(in_dir, 'out'))
     # run the data management subroutine to get the data ready to process
     from modules_np import data_manager
+
     data, profile = data_manager.prepare_datasets(in_dir, scaling_method, cutoff, kernel_size)
 
     # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk

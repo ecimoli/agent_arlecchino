@@ -16,6 +16,7 @@ import os
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from modules_np.functional_diversity import *
+from scipy.stats import pearsonr
 
 # %% visualization
 
@@ -321,3 +322,11 @@ def kde_plot(kernels_xr, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2,  
 # def napari_viewer(spectral_array, bands):
 #
 #     viewer = napari.view_image(img_array, order = (1,0,2))
+
+
+# function to plot r squared on the graph
+def corrfunc(x, y, ax=None, **kws):
+    """Plot the correlation coefficient in the top left hand corner of a plot."""
+    r, _ = pearsonr(x, y)
+    ax = ax or plt.gca()
+    ax.annotate(f'ρ = {r:.2f}', xy=(.1, .9), xycoords=ax.transAxes)

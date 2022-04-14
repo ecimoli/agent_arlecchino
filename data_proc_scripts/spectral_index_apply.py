@@ -21,12 +21,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
-img_file = data_folder_in / "Swansea_subset_slopes.bsq"  #
-hdr_file = data_folder_in / "Swansea_subset_slopes.hdr"  #
+data_folder_in = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\nan_test_2")
+img_file = data_folder_in / "nan_test_2.bsq"  #
+hdr_file = data_folder_in / "nan_test_2.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\traits_tiff_slopes")
+data_folder_out = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\nan_test_2")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -54,7 +54,7 @@ daskreport_name = data_folder_in / 'dask-report.html'
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab']
+              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio']
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
@@ -409,6 +409,17 @@ with performance_report(filename=daskreport_name):
             array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(RGRI_proc, ignore_index=True)
+
+    if 'Car_ratio' in index_list:
+        Car_ratio_proc = f_RGRI(img_array, w1=570, w2=515, bands=img_bands, client=client)
+        file_out = data_folder_out / "Car_ratio_proc.TIFF"  #
+        if isinstance(img_array, xr.DataArray):
+            Car_ratio_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(Car_ratio_proc, geodata, str(file_out), gdal_driver='GTiff')
+        elif isinstance(img_array, pd.DataFrame):
+            index_stack = index_stack.append(Car_ratio_proc, ignore_index=True)
+
 
     if 'PRI_norm' in index_list:
         PRI_norm_proc = f_PRI_norm(img_array, w1=531, w2=570, w3=670, w4=700, w5=800, bands=img_bands, client=client)

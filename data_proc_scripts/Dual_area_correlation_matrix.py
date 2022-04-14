@@ -24,6 +24,7 @@ from dask.distributed import Client
 from modules_np.data_manager import *
 from modules_np.functional_diversity import *
 from modules_xr.import_export_xr import *
+from modules_np.visualization import corrfunc
 from scipy.stats import pearsonr
 import matplotlib.pyplot as plt
 from modules_np.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot, index_view
@@ -49,19 +50,26 @@ out_dir_2 = Path(r"F:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_F
 # select traits you are going to analyze
 trait_1_file_1 = str(in_dir_1 / "triPRI_proc.TIFF")  #
 trait_2_file_1 = str(in_dir_1 / "Datt_Cab.TIFF")  #
-trait_3_file_1 = str(in_dir_1 / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_4_file_1 = str(in_dir_1 / "Datt_Ccar.TIFF")  #
+trait_3_file_1 = str(in_dir_1 / "Datt_Ccar.TIFF") #
+trait_4_file_1 = str(in_dir_1 / "GIT_THREEBAND_ANT_proc.TIFF")  #
+trait_5_file_1 = str(in_dir_1 / "PRI_leaf_proc.TIFF")  #
+trait_6_file_1 = str(in_dir_1 / "TO_proc.TIFF") #
+trait_7_file_1 = str(in_dir_1 / "Car_ratio_proc.TIFF") #
 # ... add more traits if needed
 
 # select traits you are going to analyze
 trait_1_file_2 = str(in_dir_2 / "triPRI_proc.TIFF")  #
 trait_2_file_2 = str(in_dir_2 / "Datt_Cab.TIFF")  #
-trait_3_file_2 = str(in_dir_2 / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_4_file_2 = str(in_dir_2 / "Datt_Ccar.TIFF")  #
+trait_3_file_2 = str(in_dir_2 / "Datt_Ccar.TIFF") #
+trait_4_file_2 = str(in_dir_2 / "GIT_THREEBAND_ANT_proc.TIFF")  #
+trait_5_file_2 = str(in_dir_2 / "PRI_leaf_proc.TIFF")  #
+trait_6_file_2 = str(in_dir_2 / "TO_proc.TIFF") #
+trait_7_file_2 = str(in_dir_2 / "Car_ratio_proc.TIFF") #
 # ... add more traits if needed
 
+
 # name the traits for plotting and analysis in the same order as above
-trait_names = ['tri-PRI', 'Cab', 'Ant', 'Car']
+trait_names = ['tri-PRI', 'Datt_Cab', 'Datt_Ccar', 'GIT_ant', 'PRI', 'TO', 'Car_ratio']
 
 # name output file for stack array of traits selected
 outfile_1 = str(out_dir_1 / 'stacked_traits_CM_tumba.TIFF')
@@ -71,8 +79,10 @@ outfile_2 = str(out_dir_2 / 'stacked_traits_CM_swan.TIFF')
 outfile_norm_2 = str(out_dir_2 / 'stacked_traits_norm_CM_swan.TIFF')
 
 # %% stacks traits tiffs together and normalize, also produces file in the outfile folder
-GTiff_stack(trait_1_file_1, trait_2_file_1, trait_3_file_1, trait_4_file_1, outfile=outfile_1, model=trait_1_file_1)
-GTiff_stack(trait_1_file_2, trait_2_file_2, trait_3_file_2, trait_4_file_2, outfile=outfile_2, model=trait_1_file_2)
+GTiff_stack(trait_1_file_1, trait_2_file_1, trait_3_file_1, trait_4_file_1, trait_5_file_1, trait_6_file_1, trait_7_file_1,
+            outfile=outfile_1, model=trait_1_file_1)
+GTiff_stack(trait_1_file_2, trait_2_file_2, trait_3_file_2, trait_4_file_2, trait_5_file_2, trait_6_file_2, trait_7_file_2,
+            outfile=outfile_2, model=trait_1_file_2)
 
 traits_xr_1 = load_traits_rioxr(outfile_1, traits=trait_names)
 traits_xr_2 = load_traits_rioxr(outfile_2, traits=trait_names)
@@ -93,8 +103,8 @@ pixel_stack_2 = traits_xr_norm_2.stack(gridcell=("latitude", "longitude"))
 trait_df_1 = pd.DataFrame(np.array(pixel_stack_1.T.squeeze()), columns=trait_names)
 trait_df_2 = pd.DataFrame(np.array(pixel_stack_2.T.squeeze()), columns=trait_names)
 
-trait_df_1 = trait_df_1.dropna().sample(35000)
-trait_df_2 = trait_df_2.dropna().sample(35000)
+trait_df_1 = trait_df_1.dropna().sample(20000)
+trait_df_2 = trait_df_2.dropna().sample(20000)
 
 trait_df = pd.concat([trait_df_1, trait_df_2])
 
@@ -121,9 +131,3 @@ g = sns.pairplot(trait_df_2, hue='area', kind="hist", palette='vlag', diag_kind=
 g.map_lower(corrfunc)
 plt.show()
 
-# function to plot r squared on the graph
-def corrfunc(x, y, ax=None, **kws):
-    """Plot the correlation coefficient in the top left hand corner of a plot."""
-    r, _ = pearsonr(x, y)
-    ax = ax or plt.gca()
-    ax.annotate(f'ρ = {r:.2f}', xy=(.1, .9), xycoords=ax.transAxes)

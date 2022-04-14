@@ -25,17 +25,23 @@ from modules_np.data_manager import *
 from modules_np.functional_diversity import *
 from modules_xr.import_export_xr import *
 from modules_np.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot, index_view
+from dask.diagnostics import ProgressBar
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
+in_dir = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\nan_test_3")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
+out_dir = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\nan_test_3\out")
+file_out_fric_points = out_dir / "nan_test_ric_2.TIFF"  #
+file_out_fric = out_dir / "nan_test_ric_2.TIFF"  #
+file_out_fric_cent = out_dir / "nan_test_div_2.TIFF"  #
+file_out_feve = out_dir / "nan_test_eve_2.TIFF"  #
+file_out_fdiv = out_dir / "nan_test_div_2.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -48,24 +54,26 @@ trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
 trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # name output file for stack array of traits selected
-outfile = str(out_dir / 'stacked_traits_3d.TIFF')
-outfile_norm = str(out_dir / 'stacked_traits_norm_3d.TIFF')
+outfile = str(out_dir / 'stacked_traits_3d_work.TIFF')
+outfile_norm = str(out_dir / 'stacked_traits_norm_3d_work.TIFF')
 
 # define variables
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(10)
+kernel_size = int(100)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
 cell_size = (norm_max - norm_min) / n_cells
-ndim = 4
+ndim = 3
+kernel_nan_thresh = 50
+nan_fill_value = 0.01
 
-lat_stride = 10
-long_stride = 10
+lat_stride = 20
+long_stride = 20
 
 # load trait stack as xarray
 client = Client(processes=False)
@@ -93,58 +101,29 @@ traits_xr = traits_xr.chunk({'traits': len(trait_names)})
 cells_xr = generate_ndcell_xr(n_cells, norm_min, norm_max, ndim=traits_xr.shape[0], trait_names=trait_names)
 
 # %% plotting
-traits_np = traits_xr_norm.values.T
-traits_np = np.transpose(traits_xr_norm.values, (1, 0, 2))
+# traits_np = traits_xr_norm.values.T
+# traits_np = np.transpose(traits_xr_norm.values, (1, 0, 2))
+#
+# # plot check per trait
+# traits_xr_norm.isel(traits=1).plot()
+#
+# # plot scatter of image (max 3d)
+# trait_scatter(traits_np[:, :, :])  # select range of pixels in the image
+#
+# # Plot trait maps & hist & scatter
+# trait_rgb(traits_np[:, :, :])
+# trait_composite(traits_np, r=0, g=1, b=2)  # to plot the scatter
+# trait_hist(traits_np, 100)
+#
+# # traits scatter matrix
+#
+# pixel_stack = traits_xr.stack(gridcell=("latitude", "longitude"))
+#
+# trait_df_area_1 = pd.DataFrame(np.array(pixel_stack.T.squeeze()), columns=trait_names)
+# pd.plotting.scatter_matrix(trait_df_area_1, figsize=(6, 6), alpha=0.005)
+# plt.show()
+#
 
-# plot check per trait
-traits_xr_norm.isel(traits=1).plot()
-
-# plot scatter of image (max 3d)
-trait_scatter(traits_np[:, :, :])  # select range of pixels in the image
-
-# Plot trait maps & hist & scatter
-trait_rgb(traits_np[:, :, :])
-trait_composite(traits_np, r=0, g=1, b=2)  # to plot the scatter
-trait_hist(traits_np, 100)
-
-# traits scatter matrix
-
-pixel_stack = traits_xr.stack(gridcell=("latitude", "longitude"))
-
-trait_df_area_1 = pd.DataFrame(np.array(pixel_stack.T.squeeze()), columns=trait_names)
-pd.plotting.scatter_matrix(trait_df_area_1, figsize=(6, 6), alpha=0.005)
-plt.show()
-
-# Print stats of traits
-trait_stats = (np.nanmean(traits_np[:, :, 0]), np.nanstd(traits_np[:, :, 0]), np.nanmean(traits_np[:, :, 1]),
-               np.nanstd(traits_np[:, :, 1]), np.nanmean(traits_np[:, :, 2]), np.nanstd(traits_np[:, :, 2]))
-print(trait_stats)
-
-
-# %% Deal with zeros and/or nans
-# rescaled_array = rescaled_array.where(trait_array != 0) # convert zeros to nans
-
-# apply ufunc method with fill_nan function, creates problems
-traits_xr_fill = xr.apply_ufunc(fill_nan, traits_xr_norm.groupby('traits'),
-                           dask='parallelized',
-                           kwargs={"n_neigh": 9, 'weights': 'uniform'},
-                           keep_attrs=True)
-
-traits_xrw = traits_xr.groupby('traits').map
-
-traits_xr_fill.isel(traits=1).plot()
-
-# new_xda.rio.update_attrs(xda.attrs, inplace=True)
-PRI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-
-# traits_xr.isel(traits=2).plot()
-
-# rioxarray method, seems to work fine but no flexibility in setting interpolation parameters
-traits_xr_fill = traits_xr.rio.write_nodata(np.NAN, encoded=False, inplace=False)
-traits_xr_fill = traits_xr_fill.rio.interpolate_na()
-traits_xr_fill.isel(traits=1).plot()
-
-traits_xr = traits_xr_fill
 
 # %% Stack and Rolling approach
 # 2d rolling window test
@@ -156,27 +135,22 @@ window_construct = rolling_window.construct(latitude='x_window', longitude='y_wi
                                             stride={'latitude': lat_stride, 'longitude': long_stride})
 
 kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose(
-    'gridcell', 'window', 'traits')
+    'gridcell', 'window', 'traits').dropna('gridcell', how='all', thresh=kernel_nan_thresh) # dropna aims to drop empty areas at the boundaries of the raster, can add thresh
 
-kernels_xr = kernels_xr.fillna(0.01)  # convert nans to zeros, temporary solution to interpolate nans
+kernels_xr = kernels_xr.fillna(nan_fill_value)  # convert nans to zeros, temporary solution to interpolate nans
 
 #%%
 # plot kernels info
 
-kernels_xr_plot = kernels_xr[15000:22000, :, [0, 1, 2]]
-
-kde_plot(kernels_xr_plot, n_cells=n_cells, pixel=1300, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
-         bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
-
+# kernels_xr_plot = kernels_xr[15000:22000, :, [0, 1, 2]]
+#
+# kde_plot(kernels_xr_plot, n_cells=n_cells, pixel=1300, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
+#          bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
 
 #%%
-
-# kernels_xr = kernels_xr.interpolate_na(dim='traits')
-
 # kernel density operation
 
 # grouping
-
 sav_gridcell_dim = kernels_xr.indexes["gridcell"]
 
 kernels_xr = kernels_xr.set_index(gridcell='gridcell', append=True)
@@ -189,7 +163,7 @@ kernel_groups = kernels_xr.groupby('gridcell', squeeze=True)
 
 # test kernel function per pixel
 
-test_pixel = kernel_density_pix(kernels_xr.isel(gridcell=100), cells_xr, bandwidth)
+# test_pixel = kernel_density_pix(kernels_xr.isel(gridcell=100), cells_xr, bandwidth)
 
 t0 = time.perf_counter()
 kernel_density = xr.apply_ufunc(kernel_density_pix,
@@ -206,32 +180,19 @@ kernel_density = xr.apply_ufunc(kernel_density_pix,
 
 t1 = time.perf_counter()
 tdiff = t1 - t0
-print("It took %.3f second to run the kernel" % (tdiff))
 
 kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_names(["latitude", "longitude"]))
 
-# %% apply functional metric
-
-# per entire array
-kde_fric = calculate_kde_fric(kernel_density.transpose(), norm=1, prob_thresh=prob_thresh)
-
-kde_feve = calculate_kde_feve(kernel_density.transpose(), ndim=kernels_xr.shape[2], n_cells=n_cells,
-                              prob_thresh=prob_thresh)
-
-kde_fdiv = calculate_kde_fdiv(kernel_density.transpose(), ndim=kernels_xr.shape[2], cells_xr=cells_xr,
-                              n_cells=n_cells, prob_thresh=prob_thresh,
-                              old_dim=sav_gridcell_dim)
-
-# via apply_ufunc per pixel operation
-pixel_density = kernel_density.groupby('gridcell', squeeze=True, restore_coord_dims=True)
-
-test_1 = kde_fric_pix(pixel_density[(6053517.649999999, 604277.05)], prob_thresh=2)
-test_2 = kde_feve_pix(pixel_density[(6053517.649999999, 604277.05)], ndim=kernels_xr.shape[2], n_cells=n_cells,
-                      prob_thresh=0.1)
-test_3 = kde_fdiv_pix(pixel_density[(6053517.649999999, 604277.05)], ndim=kernels_xr.shape[2], cells_xr=cells_xr,
-                      n_cells=n_cells, prob_thresh=2)
-
-density_pix = pixel_density[(6053517.649999999, 604277.05)].to_numpy()
+# %% Apply functional metrics to kernels by groups
+kde_fric_uf_points = xr.apply_ufunc(kde_fric_pix,
+                             kernel_density.groupby('gridcell'),
+                             input_core_dims=[['nd_cell', 'gridcell']],
+                             exclude_dims=set(('nd_cell',)),
+                             join='exact',
+                             dask='allowed',
+                             keep_attrs=True,
+                             kwargs={'prob_thresh': prob_thresh, 'norm': None},
+                             vectorize=False)
 
 kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              kernel_density.groupby('gridcell'),
@@ -240,7 +201,17 @@ kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              join='exact',
                              dask='allowed',
                              keep_attrs=True,
-                             kwargs={'prob_thresh': prob_thresh},
+                             kwargs={'prob_thresh': prob_thresh, 'norm': 1},
+                             vectorize=False)
+
+kde_fric_uf_cent = xr.apply_ufunc(kde_fric_pix,
+                             kernel_density.groupby('gridcell'),
+                             input_core_dims=[['nd_cell', 'gridcell']],
+                             exclude_dims=set(('nd_cell',)),
+                             join='exact',
+                             dask='allowed',
+                             keep_attrs=True,
+                             kwargs={'prob_thresh': prob_thresh, 'norm': 100},
                              vectorize=False)
 
 kde_feve_uf = xr.apply_ufunc(kde_feve_pix,
@@ -263,32 +234,114 @@ kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
                              keep_attrs=True,
                              kwargs={'ndim': kernels_xr.shape[2], "n_cells": n_cells, 'prob_thresh': prob_thresh},
                              vectorize=False)
-# %% unstack
+# %% Plot export Fric points
+kde_fric_map_points = kde_fric_uf_points.unstack('gridcell')
+kde_fric_map_points.plot()
+kde_fric_map_points = kde_fric_map_points.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
+kde_fric_map_points = kde_fric_map_points.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_fric_map_points.rio.to_raster(file_out_fric_points)
 
-kde_fric_map = kde_fric.unstack('gridcell')
-kde_feve_map = kde_feve.unstack('gridcell')
-kde_fdiv_map = kde_fdiv.unstack('gridcell')
-
+# %% Plot export Fric
+kde_fric_map = kde_fric_uf.unstack('gridcell')
 kde_fric_map.plot()
-kde_feve_map.plot()
-kde_fdiv_map.plot()
-
-# %% export images
-# rename rio xarray dimensions for it to work
 kde_fric_map = kde_fric_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
 kde_fric_map = kde_fric_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_fric_map.rio.to_raster(file_out_fric)
 
-kde_feve_map = kde_feve_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
-kde_feve_map = kde_feve_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+# %% Plot export Fric percentage
+kde_fric_map_cent = kde_fric_uf_cent.unstack('gridcell')
+kde_fric_map_cent.plot()
+kde_fric_map_cent = kde_fric_map_cent.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
+kde_fric_map_cent = kde_fric_map_cent.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_fric_map_cent.rio.to_raster(file_out_fric_cent)
 
+# %% Plot export Feve
+kde_feve_map = kde_feve_uf.unstack('gridcell')
+kde_feve_map.plot()
+# kde_feve_map = kde_feve_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
+# kde_feve_map = kde_feve_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_feve_map.rio.to_raster(file_out_feve)
+
+# %% Plot export Fdiv
+kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
+kde_fdiv_map.plot()
 kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
 kde_fdiv_map = kde_fdiv_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
-
-# set output folders
-file_out_fric = out_dir / "kde_fric.TIFF"  #
-file_out_feve = out_dir / "kde_feve.TIFF"  #
-file_out_fdiv = out_dir / "kde_fdiv.TIFF"  #
-
-kde_fric_map.rio.to_raster(file_out_fric)
-kde_feve_map.rio.to_raster(file_out_feve)
 kde_fdiv_map.rio.to_raster(file_out_fdiv)
+
+# %% print stats
+# find image centroid
+x = [p[0] for p in kde_fdiv_map]
+y = [p[1] for p in kde_fdiv_map]
+centroid = (sum(x) / len(kde_fdiv_map), sum(y) / len(kde_fdiv_map))
+lat_centroid = centroid[0].coords['latitude'].values
+long_centroid = centroid[0].coords['longitude'].values
+
+# get the value at the center of an area for an FD metric
+ric_centroid_points = kde_fric_map_points.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+ric_centroid = kde_fric_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+ric_centroid_cent = kde_fric_map_cent.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+eve_centroid = kde_feve_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+div_centroid = kde_fdiv_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+
+# get the mean FD metric of an area
+ric_mean_points = kde_fric_map_points.mean().values
+ric_mean = kde_fric_map.mean().values
+ric_mean_cent = kde_fric_map_cent.mean().values
+eve_mean = kde_feve_map.mean().values
+div_mean = kde_fdiv_map.mean().values
+
+# Print stats of traits
+image_FD_stats = (ric_centroid_points, ric_mean_points, ric_centroid, ric_mean, ric_centroid_cent, ric_mean_cent,
+                  eve_centroid, eve_mean, div_centroid, div_mean)
+
+print(image_FD_stats)
+print("It took %.3f second to run the kernel" % (tdiff))
+
+# # Print stats of traits
+# trait_stats = (np.nanmean(traits_np[:, :, 0]), np.nanstd(traits_np[:, :, 0]), np.nanmean(traits_np[:, :, 1]),
+#                np.nanstd(traits_np[:, :, 1]), np.nanmean(traits_np[:, :, 2]), np.nanstd(traits_np[:, :, 2]))
+# print(trait_stats)
+
+# %% working shit
+# via apply_ufunc per pixel operation
+
+group = kernel_density.groupby('gridcell')
+richness_pix = np.count_nonzero(group[(5344414.484, 579038.454)] > prob_thresh)
+fric_cell = richness_pix / np.count_nonzero(group[(5344414.484, 579038.454)] > 0)
+fric_perc = (richness_pix / np.count_nonzero(group[(5344414.484, 579038.454)] > 0)) * 100
+
+# Another wat to unstack and calculate matrics for the entire array rather than grouping
+kde_fric = calculate_kde_fric(kernel_density.transpose(), norm=1, prob_thresh=prob_thresh)
+
+kde_feve = calculate_kde_feve(kernel_density.transpose(), ndim=kernels_xr.shape[2], n_cells=n_cells,
+                             prob_thresh=prob_thresh)
+
+kde_fdiv = calculate_kde_fdiv(kernel_density.transpose(), ndim=kernels_xr.shape[2], cells_xr=cells_xr,
+                             n_cells=n_cells, prob_thresh=prob_thresh,
+                             old_dim=sav_gridcell_dim)
+
+# %% Deal with zeros and/or nans in dataset #TODO
+# # rescaled_array = rescaled_array.where(trait_array != 0) # convert zeros to nans
+#
+# # apply ufunc method with fill_nan function, creates problems
+# traits_xr_fill = xr.apply_ufunc(fill_nan, traits_xr_norm.groupby('traits'),
+#                            dask='parallelized',
+#                            kwargs={"n_neigh": 9, 'weights': 'uniform'},
+#                            keep_attrs=True)
+#
+# traits_xrw = traits_xr.groupby('traits').map
+#
+# traits_xr_fill.isel(traits=1).plot()
+#
+# # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+# PRI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+#
+# # traits_xr.isel(traits=2).plot()
+#
+# # rioxarray method, seems to work fine but no flexibility in setting interpolation parameters
+# traits_xr_fill = traits_xr.rio.write_nodata(np.NAN, encoded=False, inplace=False)
+# traits_xr_fill = traits_xr_fill.rio.interpolate_na()
+# traits_xr_fill.isel(traits=1).plot()
+#
+# traits_xr = traits_xr_fill
