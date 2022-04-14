@@ -236,46 +236,41 @@ kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
                              vectorize=False)
 # %% Plot export Fric points
 kde_fric_map_points = kde_fric_uf_points.unstack('gridcell')
-kde_fric_map_points.plot()
-kde_fric_map_points = kde_fric_map_points.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
-kde_fric_map_points = kde_fric_map_points.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_fric_map_points = kde_fric_map_points.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
+# kde_fric_map_points = kde_fric_map_points.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 kde_fric_map_points.rio.to_raster(file_out_fric_points)
-
+kde_fric_map_points.plot()
 # %% Plot export Fric
 kde_fric_map = kde_fric_uf.unstack('gridcell')
-kde_fric_map.plot()
-kde_fric_map = kde_fric_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
-kde_fric_map = kde_fric_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_fric_map = kde_fric_map.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
+# kde_fric_map = kde_fric_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 kde_fric_map.rio.to_raster(file_out_fric)
-
+kde_fric_map.plot()
 # %% Plot export Fric percentage
 kde_fric_map_cent = kde_fric_uf_cent.unstack('gridcell')
-kde_fric_map_cent.plot()
-kde_fric_map_cent = kde_fric_map_cent.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
-kde_fric_map_cent = kde_fric_map_cent.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_fric_map_cent = kde_fric_map_cent.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
+# kde_fric_map_cent = kde_fric_map_cent.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 kde_fric_map_cent.rio.to_raster(file_out_fric_cent)
-
+kde_fric_map_cent.plot()
 # %% Plot export Feve
 kde_feve_map = kde_feve_uf.unstack('gridcell')
-kde_feve_map.plot()
-# kde_feve_map = kde_feve_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
+# kde_feve_map = kde_feve_map.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
 # kde_feve_map = kde_feve_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 kde_feve_map.rio.to_raster(file_out_feve)
-
+kde_feve_map.plot()
 # %% Plot export Fdiv
 kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
-kde_fdiv_map.plot()
-kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'longitude', 'gridcell_level_1': 'latitude'})
-kde_fdiv_map = kde_fdiv_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
+kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
+# kde_fdiv_map = kde_fdiv_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 kde_fdiv_map.rio.to_raster(file_out_fdiv)
-
+kde_fdiv_map.plot()
 # %% print stats
 # find image centroid
-x = [p[0] for p in kde_fdiv_map]
-y = [p[1] for p in kde_fdiv_map]
-centroid = (sum(x) / len(kde_fdiv_map), sum(y) / len(kde_fdiv_map))
+x = [p[1] for p in kde_fdiv_map]
+y = [p[0] for p in kde_fdiv_map]
+centroid = (sum(x) / len(kde_fdiv_map['latitude']), sum(y) / len(kde_fdiv_map['longitude']))
 lat_centroid = centroid[0].coords['latitude'].values
-long_centroid = centroid[0].coords['longitude'].values
+long_centroid = centroid[1].coords['longitude'].values
 
 # get the value at the center of an area for an FD metric
 ric_centroid_points = kde_fric_map_points.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
