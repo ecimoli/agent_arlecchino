@@ -9,6 +9,8 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 
 __version__ = '0.1'
 
+import math
+
 from dask.distributed import performance_report
 from modules_np.import_export import *
 from modules_xr.spectral_indices import *
@@ -22,11 +24,11 @@ from modules_np.spectral_functions import *
 
 # define folder and file of hyperspectral image
 data_folder_in = Path(r"F:\Tumba\hyperspec\tumba_mosaics")
-img_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol_square.bsq"  #
-hdr_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol_square.hdr"  #
+img_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol.bsq"  #
+hdr_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_pi_traits_square_2m")
+data_folder_out = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits_20m_no_mask")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -37,15 +39,17 @@ nan2zero = False
 # define other things
 w1_NDVI = 550
 w2_NDVI = 800
-NDVI_thres = 0.6
+NDVI_thres = 0.1
 w1_crop = 400
 w2_crop = 850
 
 shadow_band = 600
-shadow_threshold = 0.01
-
+shadow_threshold = 0.001
 
 spatial_res = 1
+native_res = 0.06
+desired_res = 20
+res_ratio = int(math.ceil(desired_res / native_res))
 
 smoothing = 0
 savgol_window = 9
@@ -101,13 +105,9 @@ print("It took %.3f second to read the file" % (tdiff))
 if isinstance(img_array, xr.DataArray):
     with performance_report(filename=daskreport_name):
         if spatial_res == 1:
-            img_array_test = traits_xr.coarsen(latitude=6, longitude=6)
-            traits_xr.isel(traits=1).plot()
+            img_array = img_array.coarsen(latitude=res_ratio, longitude=res_ratio, boundary="pad").mean()
+            img_array.isel(wavelength=80).plot()
 
-            None
-
-        else:
-            None
         if smoothing == 1:
             # apply savgol filter
             img_array_smooth = savgol_filter_xr(img_array, window_length=savgol_window, polyorder=savgol_polyorder, deriv=0,
@@ -121,8 +121,6 @@ if isinstance(img_array, xr.DataArray):
             smooth_spectra.plot()
 
             img_array = img_array_smooth
-        else:
-            None
         # convert zeros or nans
         if nan2zero:
             img_array.fillna(0)  # convert nans to zeros
@@ -556,45 +554,46 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, pd.DataFrame):
             index_stack = index_stack.append(CBD1450_proc, ignore_index=True)
 
-    if 'SR1100' in index_list:
-        SR1100_proc = f_SR(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
-        file_out = data_folder_out / "SR1100_proc.TIFF"  # OUTPUT GeoTIFF FILE
-        if isinstance(img_array, xr.DataArray):
-            SR1100_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(SR1100_proc, geodata, str(file_out), gdal_driver='GTiff')
-        elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(SR1100_proc, ignore_index=True)
+        if 'REIP' in index_list:
+            REIP_proc = f_REIP(img_array, w1=670, w2=700, w3=740, w4=780, bands=img_bands, client=client)
+            file_out = data_folder_out / "REIP_proc.TIFF"  #
+            if isinstance(img_array, xr.DataArray):
+                REIP_proc.rio.to_raster(file_out)
+            elif isinstance(img_array, np.ndarray):
+                array2geotiff(REIP_proc, geodata, str(file_out), gdal_driver='GTiff')
+            elif isinstance(img_array, pd.DataFrame):
+                index_stack = index_stack.append(REIP_proc, ignore_index=True)
 
-    if 'REIP' in index_list:
-        REIP_proc = f_REIP(img_array, w1=670, w2=700, w3=740, w4=780, bands=img_bands, client=client)
-        file_out = data_folder_out / "REIP_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            REIP_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(REIP_proc, geodata, str(file_out), gdal_driver='GTiff')
-        elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(REIP_proc, ignore_index=True)
+        if 'Datt_Cab' in index_list:
+            Datt_Cab_proc = f_Datt_Cab(img_array, w1=680, w2=710, w3=850, bands=img_bands, client=client)
+            file_out = data_folder_out / "Datt_Cab.TIFF"  #
+            if isinstance(img_array, xr.DataArray):
+                Datt_Cab_proc.rio.to_raster(file_out)
+            elif isinstance(img_array, np.ndarray):
+                array2geotiff(Datt_Cab_proc, geodata, str(file_out), gdal_driver='GTiff')
+            elif isinstance(img_array, pd.DataFrame):
+                index_stack = index_stack.append(Datt_Cab_proc, ignore_index=True)
 
-    if 'Datt_Cab' in index_list:
-        Datt_Cab_proc = f_Datt_Cab(img_array, w1=680, w2=710, w3=850, bands=img_bands, client=client)
-        file_out = data_folder_out / "Datt_Cab.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            Datt_Cab_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(Datt_Cab_proc, geodata, str(file_out), gdal_driver='GTiff')
-        elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(Datt_Cab_proc, ignore_index=True)
+        if 'Datt_Ccar' in index_list:
+            Datt_Ccar_proc = f_Datt_Car(img_array, w1=550, w2=708, w3=860, bands=img_bands, client=client)
+            file_out = data_folder_out / "Datt_Ccar.TIFF"  #
+            if isinstance(img_array, xr.DataArray):
+                Datt_Ccar_proc.rio.to_raster(file_out)
+            elif isinstance(img_array, np.ndarray):
+                array2geotiff(Datt_Ccar_proc, geodata, str(file_out), gdal_driver='GTiff')
+            elif isinstance(img_array, pd.DataFrame):
+                index_stack = index_stack.append(Datt_Ccar_proc, ignore_index=True)
 
-    if 'Datt_Ccar' in index_list:
-        Datt_Ccar_proc = f_Datt_Car(img_array, w1=550, w2=708, w3=860, bands=img_bands, client=client)
-        file_out = data_folder_out / "Datt_Ccar.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            Datt_Ccar_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(Datt_Ccar_proc, geodata, str(file_out), gdal_driver='GTiff')
-        elif isinstance(img_array, pd.DataFrame):
-            index_stack = index_stack.append(Datt_Ccar_proc, ignore_index=True)
+        # if 'SR1100' in index_list:
+    #     SR1100_proc = f_SR(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "SR1100_proc.TIFF"  # OUTPUT GeoTIFF FILE
+    #     if isinstance(img_array, xr.DataArray):
+    #         SR1100_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(SR1100_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #     elif isinstance(img_array, pd.DataFrame):
+    #         index_stack = index_stack.append(SR1100_proc, ignore_index=True)
+
 
         # %% Plotting
         index_view(REIP_proc)
