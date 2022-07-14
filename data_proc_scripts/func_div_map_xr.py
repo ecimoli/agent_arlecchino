@@ -38,11 +38,11 @@ if not os.path.exists(os.path.join(in_dir, 'out')):
 
 # select folder with traits GeoTIFF data
 out_dir = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\out")
-file_out_fric_points = out_dir / "tumba_UAS_ric_points_17_005_10_10_2_0.TIFF"  #
-file_out_fric = out_dir / "tumba_UAS_ric_17_005_10_10_2_0.TIFF"  #
-file_out_fric_cent = out_dir / "tumba_UAS_ric_cent_17_005_10_10_2_0.TIFF"  #
-file_out_feve = out_dir / "tumba_UAS_eve_17_005_10_10_2_0.TIFF"  #
-file_out_fdiv = out_dir / "tumba_UAS_div_17_005_10_10_2_0.TIFF"  #
+file_out_fric_points = out_dir / "tumba_UAS_ric_points_133_005_10_10_2_0.TIFF"  #
+file_out_fric = out_dir / "tumba_UAS_ric_133_005_10_10_2_0.TIFF"  #
+file_out_fric_cent = out_dir / "tumba_UAS_ric_cent_133_005_10_10_2_0.TIFF"  #
+file_out_feve = out_dir / "tumba_UAS_eve_133_005_10_10_2_0.TIFF"  #
+file_out_fdiv = out_dir / "tumba_UAS_div_133_005_10_10_2_0.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -62,7 +62,7 @@ outfile_norm = str(out_dir / 'stacked_traits_3d_norm.TIFF')
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(17)
+kernel_size = int(133)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
 lat_stride = 10
