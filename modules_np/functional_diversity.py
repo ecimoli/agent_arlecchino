@@ -198,7 +198,7 @@ def kde_feve_pix(density_pix, ndim, n_cells, prob_thresh=None):
     cell_density = (cell_dim ** ndim * density_pix.T)
 
     # create an imaginary trait distribution occupying the same functional volume with uniform probabilities throughout.
-    cell_non_zero = cell_dim ** ndim * (np.count_nonzero(density_pix.T > prob_thresh, axis=0).astype(float) ** -1)
+    cell_non_zero = cell_dim * (np.count_nonzero(density_pix.T > prob_thresh, axis=0).astype(float) ** -1)
     cell_non_zero = cell_non_zero[np.newaxis]
     # create an array with the values repeated from cell_non_zero along the y axis
     cell_constants = np.repeat(cell_non_zero, cell_density.shape[-1], axis=0)

@@ -23,12 +23,12 @@ from modules_np.spectral_functions import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"F:\Tumba\hyperspec\tumba_mosaics")
-img_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol.bsq"  #
-hdr_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol.hdr"  #
+data_folder_in = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
+img_file = data_folder_in / "Swansea_test_subset_param_test.bsq"  #
+hdr_file = data_folder_in / "Swansea_test_subset_param_test.hdr"  #
 
 # define output folders
-data_folder_out = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits_20m_no_mask")
+data_folder_out = Path(r"F:\Swansea\FX10\ROI_test_subset_Swansea_FX10\param_test_S3")
 
 # define multi- (TIF file) or hyperspectral (ENVI file)
 xarray = True
@@ -46,7 +46,7 @@ w2_crop = 850
 shadow_band = 600
 shadow_threshold = 0.001
 
-spatial_res = 1
+spatial_res = 0
 native_res = 0.06
 desired_res = 20
 res_ratio = int(math.ceil(desired_res / native_res))

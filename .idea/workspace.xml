@@ -7,7 +7,9 @@
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/plotting.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_np/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/functional_diversity.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -363,7 +365,15 @@
       <workItem from="1656394414935" duration="4836000" />
       <workItem from="1657068703088" duration="65065000" />
       <workItem from="1657694049432" duration="315000" />
-      <workItem from="1657695341911" duration="1392000" />
+      <workItem from="1657695341911" duration="2863000" />
+      <workItem from="1658104171579" duration="6438000" />
+      <workItem from="1658704123838" duration="7988000" />
+      <workItem from="1658907204471" duration="10877000" />
+      <workItem from="1659067967201" duration="4463000" />
+      <workItem from="1659405795559" duration="1474000" />
+      <workItem from="1659480430854" duration="2377000" />
+      <workItem from="1659569376514" duration="15312000" />
+      <workItem from="1659653386365" duration="2565000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -652,7 +662,14 @@
       <option name="project" value="LOCAL" />
       <updated>1656401298947</updated>
     </task>
-    <option name="localTasksCounter" value="42" />
+    <task id="LOCAL-00042" summary="std upload">
+      <created>1657760072733</created>
+      <option name="number" value="00042" />
+      <option name="presentableId" value="LOCAL-00042" />
+      <option name="project" value="LOCAL" />
+      <updated>1657760072734</updated>
+    </task>
+    <option name="localTasksCounter" value="43" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

@@ -37,12 +37,12 @@ if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\out")
-file_out_fric_points = out_dir / "tumba_UAS_ric_points_133_005_10_10_2_0.TIFF"  #
-file_out_fric = out_dir / "tumba_UAS_ric_133_005_10_10_2_0.TIFF"  #
-file_out_fric_cent = out_dir / "tumba_UAS_ric_cent_133_005_10_10_2_0.TIFF"  #
-file_out_feve = out_dir / "tumba_UAS_eve_133_005_10_10_2_0.TIFF"  #
-file_out_fdiv = out_dir / "tumba_UAS_div_133_005_10_10_2_0.TIFF"  #
+out_dir = Path(r"F:\scale_area_dataset\scale_area_tumba\UAS_eve")
+file_out_fric_points = out_dir / "eve_tumba_UAS_ric_points_101_005_1_10_2_0_no_mask.TIFF"  #
+file_out_fric = out_dir / "eve_tumba_UAS_ric_101_005_1_10_2_0_no_mask.TIFF"  #
+file_out_fric_cent = out_dir / "eve_UAS_plane_ric_cent_101_005_1_10_2_0_no_mask.TIFF"  #
+file_out_feve = out_dir / "eve_tumba_UAS_eve_101_005_1_10_2_0_no_mask.TIFF"  #
+file_out_fdiv = out_dir / "eve_tumba_UAS_div_101_005_1_10_2_0_no_mask.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -62,11 +62,11 @@ outfile_norm = str(out_dir / 'stacked_traits_3d_norm.TIFF')
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(133)
+kernel_size = int(101)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 10
-long_stride = 10
+lat_stride = 1
+long_stride = 1
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
