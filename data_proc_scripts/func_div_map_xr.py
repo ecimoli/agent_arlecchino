@@ -8,7 +8,7 @@ voxel_size = size of the 3d voxel, i.e. number of points to sample in the kde
 prob_threshold = base probability threshold for TPD
 input_folder = folder containing input datasets
 
-by ec_lambda with adaptations from Bethany
+by ec_lambda with adaptations from Bethany code
 '''
 
 import time
@@ -26,23 +26,21 @@ from modules_np.functional_diversity import *
 from modules_xr.import_export_xr import *
 from modules_np.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot, index_view
 from dask.diagnostics import ProgressBar
-import bottleneck
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"F:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
+in_dir = Path(r"D:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed_no_filter")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"F:\scale_area_dataset\scale_area_tumba\UAS_eve")
-file_out_fric_points = out_dir / "eve_tumba_UAS_ric_points_101_005_1_10_2_0_no_mask.TIFF"  #
-file_out_fric = out_dir / "eve_tumba_UAS_ric_101_005_1_10_2_0_no_mask.TIFF"  #
-file_out_fric_cent = out_dir / "eve_UAS_plane_ric_cent_101_005_1_10_2_0_no_mask.TIFF"  #
-file_out_feve = out_dir / "eve_tumba_UAS_eve_101_005_1_10_2_0_no_mask.TIFF"  #
-file_out_fdiv = out_dir / "eve_tumba_UAS_div_101_005_1_10_2_0_no_mask.TIFF"  #
+out_dir = Path(r"D:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed_no_filter\out")
+file_out_fric = out_dir / "eve_tumba_UAS_ric_101_005_10_10_2_0_no_mask.TIFF"  #
+file_out_fric_cent = out_dir / "eve_tumba_UAS__ric_cent_101_005_10_10_2_0_no_mask.TIFF"  #
+file_out_feve = out_dir / "eve_tumba_UAS_eve_101_005_10_10_2_0_no_mask.TIFF"  #
+file_out_fdiv = out_dir / "eve_tumba_UAS_div_101_005_10_10_2_0_no_mask.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -65,8 +63,8 @@ norm_max = 1.
 kernel_size = int(101)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 1
-long_stride = 1
+lat_stride = 20
+long_stride = 20
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
@@ -76,7 +74,7 @@ kernel_nan_thresh = None
 nan_fill_value = 0.01
 
 # padding to support edges issues, pads every edge values according to the method selected
-#
+
 pad_calc = (kernel_size - 1) / 2
 lat_pad = int(pad_calc)
 long_pad = int(pad_calc)
@@ -118,27 +116,32 @@ cells_xr = generate_ndcell_xr(n_cells, norm_min, norm_max, ndim=traits_xr.shape[
 # traits_xr.isel(traits=1).plot()
 
 # %% plotting
-# traits_np = traits_xr_norm.values.T
-# traits_np = np.transpose(traits_xr_norm.values, (1, 0, 2))
-#
-# # plot check per trait
-# traits_xr_norm.isel(traits=1).plot()
-#
-# # plot scatter of image (max 3d)
-# trait_scatter(traits_np[:, :, :])  # select range of pixels in the image
-#
-# # Plot trait maps & hist & scatter
-# trait_rgb(traits_np[:, :, :])
-# trait_composite(traits_np, r=0, g=1, b=2)  # to plot the scatter
-# trait_hist(traits_np, 100)
-#
-# # traits scatter matrix
-#
-# pixel_stack = traits_xr.stack(gridcell=("latitude", "longitude"))
-#
-# trait_df_area_1 = pd.DataFrame(np.array(pixel_stack.T.squeeze()), columns=trait_names)
-# pd.plotting.scatter_matrix(trait_df_area_1, figsize=(6, 6), alpha=0.005)
-# plt.show()
+traits_np = traits_xr_norm.values.T
+traits_np = np.transpose(traits_xr_norm.values, (1, 0, 2))
+
+# plot check per trait
+traits_xr_norm.isel(traits=1).plot()
+
+# plot scatter of image (max 3d)
+trait_scatter(traits_np[:, :, :])  # select range of pixels in the image
+
+# Plot trait maps & hist & scatter
+trait_rgb(traits_np[:, :, :])
+trait_composite(traits_np, r=0, g=1, b=2)  # to plot the scatter
+trait_hist(traits_np, 100)
+
+# traits scatter matrix
+
+pixel_stack = traits_xr.stack(gridcell=("latitude", "longitude"))
+
+trait_df_area_1 = pd.DataFrame(np.array(pixel_stack.T.squeeze()), columns=trait_names)
+pd.plotting.scatter_matrix(trait_df_area_1, figsize=(6, 6), alpha=0.005)
+plt.show()
+
+# # Print stats of traits
+trait_stats = (np.nanmean(traits_np[:, :, 0]), np.nanstd(traits_np[:, :, 0]), np.nanmean(traits_np[:, :, 1]),
+               np.nanstd(traits_np[:, :, 1]), np.nanmean(traits_np[:, :, 2]), np.nanstd(traits_np[:, :, 2]))
+print(trait_stats)
 
 # %% Stack and Rolling approach
 # 2d rolling window test
@@ -332,10 +335,7 @@ image_FD_stats = (ric_centroid_points, ric_mean_points, ric_centroid, ric_mean, 
 print(*image_FD_stats, sep=',')
 print("It took %.3f second to run the kernel" % (tdiff))
 
-# # Print stats of traits
-# trait_stats = (np.nanmean(traits_np[:, :, 0]), np.nanstd(traits_np[:, :, 0]), np.nanmean(traits_np[:, :, 1]),
-#                np.nanstd(traits_np[:, :, 1]), np.nanmean(traits_np[:, :, 2]), np.nanstd(traits_np[:, :, 2]))
-# print(trait_stats)
+
 
 # %% working shit
 # via apply_ufunc per pixel operation

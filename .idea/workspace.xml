@@ -6,10 +6,12 @@
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting_mean.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/modules_np/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/functional_diversity.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/spectral_indices.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -81,7 +83,7 @@
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.scale_area_plotting">
+  <component name="RunManager" selected="Python.scale_area_plotting_mean">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
       <module name="HSS" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -126,7 +128,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="scale_area_plotting" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="scale_area_plotting_mean" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="HSS" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
@@ -139,7 +141,7 @@
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" />
+      <option name="SCRIPT_NAME" value="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts\scale_area_plotting_mean.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -172,7 +174,7 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.scale_area_plotting" />
+        <item itemvalue="Python.scale_area_plotting_mean" />
         <item itemvalue="Python.spectral_index_apply" />
         <item itemvalue="Python.classification_stats" />
       </list>
@@ -373,7 +375,25 @@
       <workItem from="1659405795559" duration="1474000" />
       <workItem from="1659480430854" duration="2377000" />
       <workItem from="1659569376514" duration="15312000" />
-      <workItem from="1659653386365" duration="2565000" />
+      <workItem from="1659653386365" duration="6991000" />
+      <workItem from="1659686834058" duration="16636000" />
+      <workItem from="1660096373178" duration="7691000" />
+      <workItem from="1660544715996" duration="3464000" />
+      <workItem from="1660879026746" duration="1445000" />
+      <workItem from="1661753991364" duration="1082000" />
+      <workItem from="1661758344151" duration="2799000" />
+      <workItem from="1661901685830" duration="685000" />
+      <workItem from="1661931136203" duration="596000" />
+      <workItem from="1662013389889" duration="5000" />
+      <workItem from="1663037222412" duration="13968000" />
+      <workItem from="1663298311572" duration="16124000" />
+      <workItem from="1663894868511" duration="2146000" />
+      <workItem from="1664163533072" duration="5376000" />
+      <workItem from="1664258897228" duration="3000" />
+      <workItem from="1664415240120" duration="13678000" />
+      <workItem from="1664850656314" duration="3070000" />
+      <workItem from="1665012824586" duration="5694000" />
+      <workItem from="1665026293017" duration="4336000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -669,7 +689,14 @@
       <option name="project" value="LOCAL" />
       <updated>1657760072734</updated>
     </task>
-    <option name="localTasksCounter" value="43" />
+    <task id="LOCAL-00043" summary="std upload">
+      <created>1659669825564</created>
+      <option name="number" value="00043" />
+      <option name="presentableId" value="LOCAL-00043" />
+      <option name="project" value="LOCAL" />
+      <updated>1659669825564</updated>
+    </task>
+    <option name="localTasksCounter" value="44" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

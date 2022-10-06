@@ -207,7 +207,6 @@ def kde_feve_pix(density_pix, ndim, n_cells, prob_thresh=None):
     evenness_pix = np.sum(min_values, axis=0)
     return evenness_pix
 
-
 def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells, prob_thresh=None):
     """
     Calculates the functional diversity for a pixel based on the probability density function
@@ -300,7 +299,7 @@ def calculate_kde_fdiv(density, ndim, n_cells, cells_xr, prob_thresh=None, old_d
         prob_thresh = 0
 
     # density[density < float(prob_thresh)] = 0 # TODO check this makes sense
-    mask = density != 0
+    mask = density >= prob_thresh
 
     cell_dim = 1 / n_cells
     cell_density = cell_dim ** ndim * density
