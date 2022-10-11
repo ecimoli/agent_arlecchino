@@ -9,11 +9,9 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 
 __version__ = '0.1'
 
-import math
-
 from dask.distributed import performance_report
 from modules_np.import_export import *
-from modules_xr.spectral_indices import *
+from specidx.spectral_indices import *
 from modules_np.visualization import *
 from modules_xr.import_export_xr import *
 from modules_xr.filters_xr import *

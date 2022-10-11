@@ -5,13 +5,87 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/Chunka.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/Chunka_2.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/Chunka_Specim_FX.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/Extract_Flea_locations.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/Novatel_Extract_Marks.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/Rad_Emp_correction.pyw" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/conversion.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/do_rad_and_savgol_v3.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/extract_heading.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/lever_arm.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/read_nav.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/read_nav_coortrans.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/read_nav_offset.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/simple_refl_correction.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/slic_example_code-master/example_code-master/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/slic_example_code-master/example_code-master/hyperspec_dask1.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/slic_example_code-master/example_code-master/hyperspec_dask_segzonstats_v1.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/slic_example_code-master/example_code-master/hyperspec_dask_slic_v4.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/slic_example_code-master/example_code-master/hyperspec_multiproc1.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/modules_np/thermal_image_processing.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/func_div_map_xr.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/plotting/correlation_matrix.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/plotting/dataframe.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/sea_ice_tests_script_.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/spectral_convolution.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sensors_data_imp/envi_roi_ASCII_imp.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sensors_data_imp/ocean_insight_data_imp.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sensors_data_imp/sed_data_imp.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/specidx/multispec_idx_apply.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/specidx/multispec_idx_wrapper.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/specidx/spectral_index_apply.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting_mean.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/functional_diversity.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/GDAL-3.2.3-cp38-cp38-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/GDAL-3.3.1-cp38-cp38-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/GDAL-3.3.1-cp39-cp39-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/rasterio-1.1.6-cp38-cp38-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/rasterio-1.2.6-cp310-cp310-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/rasterio-1.2.6-cp38-cp38-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/rasterio-1.2.6-cp39-cp39-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/WHL_files/rasterio-1.2.6-pp37-pypy37_pp73-win_amd64.whl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/Dual_area_correlation_matrix.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/DataManager.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Documents/.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Documents/Function_Hierarchy.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Documents/base_environment.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/Processing.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/TraitCalculator.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/KernelDensity/run_script_test.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/dask-worker-space/global.lock" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/dask-worker-space/purge.lock" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/func_div_map_xr.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka_2.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Chunka_Specim_FX.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Extract_Flea_locations.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Novatel_Extract_Marks.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/Rad_Emp_correction.pyw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/calibrate_radio_hyperspec.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/conversion.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/do_rad_and_savgol_v3.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/extract_heading.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/lever_arm.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav_coortrans.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/read_nav_offset.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/rad_geo_proc_scripts/simple_refl_correction.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/scale_area_plotting_mean.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/sea_ice_tests_script_.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_convolution.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/dependencies_installs.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/figures/Harlequin.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/figures/spectroscopy_data_types.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules_xr/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/spectral_indices.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sensors_data_imp_scripts/envi_roi_ASCII_imp.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sensors_data_imp_scripts/ocean_insight_data_imp.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sensors_data_imp_scripts/sed_data_imp.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/transpose.svg" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -76,11 +150,11 @@
       <recent name="C:\Users\ecimoli\gitlab\HSS\modules_xr" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts\plotting" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules_xr" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules_np_xr" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS" />
-      <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts\rad_geo_proc_scripts" />
-      <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
     </key>
   </component>
   <component name="RunManager" selected="Python.scale_area_plotting_mean">
@@ -393,7 +467,9 @@
       <workItem from="1664415240120" duration="13678000" />
       <workItem from="1664850656314" duration="3070000" />
       <workItem from="1665012824586" duration="5694000" />
-      <workItem from="1665026293017" duration="4336000" />
+      <workItem from="1665026293017" duration="9737000" />
+      <workItem from="1665123113586" duration="2353000" />
+      <workItem from="1665356672562" duration="15832000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -696,7 +772,14 @@
       <option name="project" value="LOCAL" />
       <updated>1659669825564</updated>
     </task>
-    <option name="localTasksCounter" value="44" />
+    <task id="LOCAL-00044" summary="std upload">
+      <created>1665030924062</created>
+      <option name="number" value="00044" />
+      <option name="presentableId" value="LOCAL-00044" />
+      <option name="project" value="LOCAL" />
+      <updated>1665030924062</updated>
+    </task>
+    <option name="localTasksCounter" value="45" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
