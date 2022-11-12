@@ -7,7 +7,7 @@ Created on Wed Jun  2 10:17:17 2021
 ##############################################################################
 # IMPORT STATEMENTS
 
-# import standard library modules_np
+# import standard library modules
 import math
 
 import numpy as np
@@ -27,7 +27,7 @@ import rasterio
 from time import time
 from multiprocessing import Pool, RawArray, cpu_count
 
-# import HSS modules_np
+# import HSS modules
 
 from modules.import_export import read_array, array2geoenvi
 from modules.spectral_functions import refl_heavy, rad_irrad_ratio

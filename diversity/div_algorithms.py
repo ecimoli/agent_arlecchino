@@ -1,7 +1,6 @@
 import multiprocessing as mp
 import argparse
 
-import dask.array
 import numpy as np
 from sklearn.neighbors import KernelDensity
 from scipy.spatial import ConvexHull
@@ -11,9 +10,8 @@ import subprocess
 import sys
 import time
 import xarray as xr
-from dask import delayed
 
-# %% import HSS modules_np
+# %% import HSS modules
 
 # %%
 start = time.time()
@@ -465,7 +463,7 @@ if __name__ == '__main__':
     if not os.path.exists(os.path.join(in_dir, 'out')):
         os.mkdir(os.path.join(in_dir, 'out'))
     # run the data management subroutine to get the data ready to process
-    from modules_np import data_manager
+    from diversity import data_manager
 
     data, profile = data_manager.prepare_datasets(in_dir, scaling_method, cutoff, kernel_size)
 

@@ -12,9 +12,9 @@ import numpy as np
 import spectral.io.envi as envi
 import numpy as np
 
-# %% import HSS modules_np
+# %% import HSS modules
 
-# select folder to import particular modules_np
+# select folder to import particular modules
 sys.path.append(r'C:\Users\ecimoli\gitlab\HSS\modules')
 
 # %% ##########################################################################

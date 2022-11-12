@@ -4,18 +4,10 @@ Created on Tue Oct 20 12:31:09 2020
 
 @author: ecimoli
 """
-import sys
-import numpy as np
 import spectral as spy
-import seaborn as sns
-import napari
-import rasterio as rio
 from rasterio.plot import show, show_hist
-import numpy as np
-import os
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
-from modules_np.functional_diversity import *
+from diversity.div_algorithms import *
 from scipy.stats import pearsonr
 
 # %% visualization

@@ -11,21 +11,13 @@ input_folder = folder containing input datasets
 by ec_lambda with adaptations from Bethany code
 '''
 
-import time
-import dask
-import numpy as np
-import xarray as xr
-import rioxarray as rioxr
-import rasterio
-import seaborn as sns
 import pandas as pd
 import matplotlib.pyplot as plt
 from dask.distributed import Client
-from modules_np.data_manager import *
-from modules_np.functional_diversity import *
-from modules_xr.import_export_xr import *
-from modules_np.visualization import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot, index_view
-from dask.diagnostics import ProgressBar
+from diversity.data_manager import *
+from diversity.div_algorithms import *
+from data_imp.xarray_imp import *
+from modules_np.visual import trait_rgb, trait_composite, trait_hist, trait_scatter
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data

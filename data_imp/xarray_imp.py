@@ -16,7 +16,6 @@ FIELDS = [
     'data type'
 ]
 
-
 def read_header(fpath, process=True) -> dict:
     '''subfunctions used to read header file information'''
     with open(fpath, 'r') as fp:
