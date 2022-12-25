@@ -1,4 +1,5 @@
 import warnings
+import xarray as xr
 
 
 class UnevenSamplingWarning(Warning):
@@ -60,4 +61,10 @@ def norm_array_xr(darray, dim=None):
     return dim, axis
 
 
-
+def ref_norm_xr(darray, spectra_df, dim=None):
+    ref_spectra = xr.DataArray(
+        spectra_df,
+        dims=['wavelength'],
+        coords=[darray.indexes["wavelength"]])
+    norm_darray = spectra_df / ref_spectra
+    return norm_darray

@@ -16,15 +16,15 @@ import pandas as pd
 from diversity.data_manager import *
 from diversity.div_algorithms import *
 from data_imp.xarray_imp import *
-from modules_np.visual import corrfunc
+from modules.visual import corrfunc
 import matplotlib.pyplot as plt
 
 # %% Set directories prepare file
 percentiles = (0.5, 99.5)
 
 # select folder with traits GeoTIFF data
-in_dir_1 = Path(r"D:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
-in_dir_2 = Path(r"D:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed")
+in_dir_1 = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
+in_dir_2 = Path(r"E:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir_1, 'out')):
@@ -34,8 +34,8 @@ if not os.path.exists(os.path.join(in_dir_2, 'out')):
     os.mkdir(os.path.join(in_dir_2, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir_1 = Path(r"D:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
-out_dir_2 = Path(r"D:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed\out")
+out_dir_1 = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
+out_dir_2 = Path(r"E:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed\out")
 
 # select traits you are going to analyze
 trait_1_file_1 = str(in_dir_1 / "triPRI_proc.TIFF")  #
@@ -84,6 +84,10 @@ traits_xr_norm_2 = xr.apply_ufunc(normalise_traits_xr, traits_xr_2.groupby('trai
 
 traits_xr_norm_1.rio.to_raster(outfile_norm_1)
 traits_xr_norm_2.rio.to_raster(outfile_norm_2)
+
+
+traits_xr_norm_1 = traits_xr_1
+traits_xr_norm_2 = traits_xr_2
 
 # %% prep datasets
 

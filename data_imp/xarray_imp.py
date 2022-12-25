@@ -128,7 +128,7 @@ def load_envi_xr(header_file, data_file=None, data_suffix=None) -> xr.DataArray:
     return cube
 
 
-def load_envi_rioxr(header_file, data_file=None, band=None, x=None, y=None) -> xr.DataArray:
+def load_envi_rioxr(header_file, data_file=None, band=None, x=None, y=None, x_label=None, y_label=None) -> xr.DataArray:
     """Loads an envi file using rasterio xarray, adds useful metadata to the xarrays
     such as wavelengths"""
 
@@ -139,8 +139,8 @@ def load_envi_rioxr(header_file, data_file=None, band=None, x=None, y=None) -> x
     # renames coordinates
     cube.coords['wavelength'] = ('band', header['wavelength'])
     cube = cube.swap_dims({'band': 'wavelength'})
-    cube = cube.rename({'x': 'longitude', 'y': 'latitude'})
-    cube.attrs['long_name'] = 'reflectance'
+    cube = cube.rename({'x': x_label, 'y': y_label})
+    cube.attrs['long_name'] = 'data'
     # cube = cube.reset_coords(names=['band', 'spatial_ref'], drop=True) # to drop non needed coordinates in case needed
     return cube
 

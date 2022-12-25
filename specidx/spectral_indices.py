@@ -24,7 +24,7 @@ import xarray as xr
 from dask.distributed import Client, progress
 import rioxarray as rio
 
-from modules_np.spectral_functions import spectra_crop, continuum_removal
+from modules.spectral_functions import spectra_crop, continuum_removal
 
 
 # %% ##########################################################################

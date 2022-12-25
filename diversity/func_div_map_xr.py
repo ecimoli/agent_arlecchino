@@ -17,18 +17,18 @@ from dask.distributed import Client
 from diversity.data_manager import *
 from diversity.div_algorithms import *
 from data_imp.xarray_imp import *
-from modules_np.visual import trait_rgb, trait_composite, trait_hist, trait_scatter
+from modules.visual import trait_rgb, trait_composite, trait_hist, trait_scatter
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"D:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed_no_filter")
+in_dir = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"D:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed_no_filter\out")
+out_dir = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
 file_out_fric = out_dir / "eve_tumba_UAS_ric_101_005_10_10_2_0_no_mask.TIFF"  #
 file_out_fric_cent = out_dir / "eve_tumba_UAS__ric_cent_101_005_10_10_2_0_no_mask.TIFF"  #
 file_out_feve = out_dir / "eve_tumba_UAS_eve_101_005_10_10_2_0_no_mask.TIFF"  #
@@ -108,8 +108,8 @@ cells_xr = generate_ndcell_xr(n_cells, norm_min, norm_max, ndim=traits_xr.shape[
 # traits_xr.isel(traits=1).plot()
 
 # %% plotting
-traits_np = traits_xr_norm.values.T
-traits_np = np.transpose(traits_xr_norm.values, (1, 0, 2))
+traits_np = traits_xr.values.T
+traits_np = np.transpose(traits_xr.values, (1, 0, 2))
 
 # plot check per trait
 traits_xr_norm.isel(traits=1).plot()

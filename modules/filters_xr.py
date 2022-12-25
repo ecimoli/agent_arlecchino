@@ -8,7 +8,7 @@ try:
 except ImportError:
     sosfiltfilt = None
 
-from modules_np.utilities_xr import get_sampling_step, get_maybe_only_dim
+from modules.utilities_xr import get_sampling_step, get_maybe_only_dim
 
 
 def _firwin_ba(*args, **kwargs):

@@ -5,28 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/calib/README_rad_calib_code_Terraluma.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/convolve_labsphere.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/ocean_insight_data_imp.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/rad_calib_point_sensors.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dask-worker-space/worker-d0ru_bxf.dirlock" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/data_imp/envi_spectra_ASCII_imp.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/modules/ice_play.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/calibration_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/calibration_functions.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/classification_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/unsupervised/classification_stats.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/data_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/data_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/functional_diversity.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/div_algorithms.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/regression_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/regression_stats.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/thermal_image_processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/thermal.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_np/visualization.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_np/visual.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules_xr/import_export_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules_xr/import_export_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/calib/ocean_insight_data_imp.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/dask-worker-space/worker-zmp1vaok.dirlock" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/xarray_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/xarray_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/filters_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/filters_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/utilities_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/utilities_xr.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/scripts/plotting/correlation_matrix.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/plotting/correlation_matrix.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/sea_ice_tests_script_.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/spectral_convolution.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/spectral_convolution.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sensors_data_imp/envi_roi_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sensors_data_imp/ocean_insight_data_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/ocean_insight_data_imp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sensors_data_imp/sed_data_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/sed_data_imp.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/specidx/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/spectral_index_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/spectral_indices.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -69,7 +61,7 @@
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
     <property name="com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File" value="Python" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$/data_proc_scripts" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$/data_imp" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.selected.package.eslint" value="(autodetect)" />
@@ -86,16 +78,17 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_imp" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\modules_xr" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_imp" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules_np" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\calib" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\unsupervised" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\calib\calibration_lab-master" />
     </key>
   </component>
   <component name="RunManager" selected="Python.scale_area_plotting_mean">
@@ -420,7 +413,20 @@
       <workItem from="1666907566908" duration="594000" />
       <workItem from="1667881825104" duration="658000" />
       <workItem from="1668140628803" duration="4849000" />
-      <workItem from="1668210598615" duration="1420000" />
+      <workItem from="1668210598615" duration="2213000" />
+      <workItem from="1668394437780" duration="6111000" />
+      <workItem from="1668473612415" duration="6063000" />
+      <workItem from="1668547370517" duration="597000" />
+      <workItem from="1668550434536" duration="2695000" />
+      <workItem from="1668555946521" duration="1549000" />
+      <workItem from="1670658789015" duration="1188000" />
+      <workItem from="1670951210930" duration="413000" />
+      <workItem from="1671779469141" duration="13362000" />
+      <workItem from="1671806763534" duration="15321000" />
+      <workItem from="1671825825670" duration="1332000" />
+      <workItem from="1671872231694" duration="4749000" />
+      <workItem from="1671950547254" duration="4959000" />
+      <workItem from="1671982509092" duration="8010000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -737,7 +743,21 @@
       <option name="project" value="LOCAL" />
       <updated>1665474732504</updated>
     </task>
-    <option name="localTasksCounter" value="46" />
+    <task id="LOCAL-00046" summary="std upload">
+      <created>1668212683106</created>
+      <option name="number" value="00046" />
+      <option name="presentableId" value="LOCAL-00046" />
+      <option name="project" value="LOCAL" />
+      <updated>1668212683106</updated>
+    </task>
+    <task id="LOCAL-00047" summary="std upload">
+      <created>1668212785787</created>
+      <option name="number" value="00047" />
+      <option name="presentableId" value="LOCAL-00047" />
+      <option name="project" value="LOCAL" />
+      <updated>1668212785787</updated>
+    </task>
+    <option name="localTasksCounter" value="48" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

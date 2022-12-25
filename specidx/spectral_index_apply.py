@@ -12,10 +12,10 @@ __version__ = '0.1'
 from dask.distributed import performance_report
 from data_imp.numpy_imp import *
 from specidx.spectral_indices import *
-from modules_np.visual import *
+from modules.visual import *
 from data_imp.xarray_imp import *
-from modules_np.filters_xr import *
-from modules_np.spectral_functions import *
+from modules.filters_xr import *
+from modules.spectral_functions import *
 
 # %% import entire ENVI image data
 # define working folders and files
