@@ -17,19 +17,19 @@ import matplotlib
 ### USER INPUT
 ##############################################################################
 
-file_n_start = 78# character in the file name where naming starts
+file_n_start = 80# character in the file name where naming starts
 file_n_end = -4 # character in the file name where naming starts
-meta_lines = 9 # number of spectrums in he file
+meta_lines = 17 # number of spectrums in the file
 
 # set the path of your files folder
 
-data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_3\CE2019_T3_BA4_forward_2019-11-20_11-39-39")
+data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11")
 
 # set name and output folder of your exported .csv dataframes
 # for refl files
 
-outfile_csv = data_folder / "blue_panel_rad.csv" # select your output file
-spectra_mean_outfile_csv = data_folder / "blue_panel_rad.csv" # select your output file
+outfile_csv = data_folder / "transition_zone.csv" # select your output file
+spectra_mean_outfile_csv = data_folder / "transition_zone.csv" # select your output file
 
 #%% creates necessary variables
 all_files = glob.glob(str(data_folder) + "/*.txt")

@@ -24,7 +24,7 @@ import xarray as xr
 from dask.distributed import Client, progress
 import rioxarray as rio
 
-from modules.spectral_functions import spectra_crop, continuum_removal
+from modules.spec_func import spectra_crop, continuum_removal
 
 
 # %% ##########################################################################
@@ -1809,7 +1809,6 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
     else:
         pd.DataFrame(data=Datt_Car, index='Datt_Cab', columns=samples)  # 1st row as the column names
         return Datt_Car
-
 
 # # %% ##########################################################################
 # normalized difference nitrogen index (NDNI, Serrano et al., 2002), normalized difference

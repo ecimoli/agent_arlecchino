@@ -11,7 +11,6 @@ Code to convert to transmittance and smoothing
 __version__ = '0.1'
 
 
-import pandas as pd
 import glob
 import numpy as np
 from pathlib import Path
@@ -19,18 +18,21 @@ from data_imp.numpy_imp import *
 import matplotlib
 import seaborn as sns
 from dask.distributed import performance_report
-from specidx.spectral_indices import *
+from specidx.spec_idx import *
 from modules.visual import *
 from data_imp.xarray_imp import *
 from modules.filters_xr import *
-from modules.spectral_functions import *
+from modules.spec_func import *
 from dask.distributed import performance_report
 from natsort import natsorted
+import pandas as pd
+
 # %% import dataframe
 
 # define folder and file of hyperspectral image
 data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data")
-csv_file = data_folder_in / "2019_2018_ice_cores_means.csv"  #
+csv_file = data_folder_in / "2019_2018_ice_cores_means.csv"
+outfile = outfile_csv = data_folder_in / "2019_2018_ice_cores_means_refl.csv" # select your output file
 
 spectra_array = pd.read_csv(csv_file, sep=',', index_col=0)
 
@@ -54,10 +56,15 @@ sol_2018.plot()
 sol1_2019.plot()
 sol2_2019.plot()
 
-cores_a = spectra_array.iloc[:,0:18].div(led_2018, axis=0).plot()
-spectra_array.iloc[:,19:54].div(sol_2018, axis=0).plot()
-spectra_array.iloc[:,55:90].div(sol1_2019, axis=0).plot()
-spectra_array.iloc[:,91:173].div(sol2_2019, axis=0).plot()
+cores_led_2018 = spectra_array.iloc[:, 0:18].div(led_2018, axis=0)
+cores_sol_2018 = spectra_array.iloc[:, 18:54].div(sol_2018, axis=0)
+cores_sol1_2019 = spectra_array.iloc[:, 54:90].div(sol1_2019, axis=0)
+cores_sol2_2019 = spectra_array.iloc[:, 90:173].div(sol2_2019, axis=0)
+
+refl_array = pd.concat([cores_led_2018, cores_sol_2018, cores_sol1_2019, cores_sol2_2019], axis=1)
+
+refl_array.plot()
+refl_array.to_csv(outfile_csv)
 # %% import entire ENVI image data
 # define working folders and files
 

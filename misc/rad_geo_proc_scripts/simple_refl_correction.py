@@ -30,7 +30,7 @@ from multiprocessing import Pool, RawArray, cpu_count
 # import HSS modules
 
 from modules.import_export import read_array, array2geoenvi
-from modules.spectral_functions import refl_heavy, rad_irrad_ratio
+from modules.spec_func import refl_heavy, rad_irrad_ratio
 from modules.visualization import *
 
 # import csv file

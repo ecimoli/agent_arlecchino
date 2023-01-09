@@ -9,28 +9,45 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 
 __version__ = '0.1'
 
+import numpy as np
 from dask.distributed import performance_report
 from data_imp.numpy_imp import *
-from specidx.spectral_indices import *
+from specidx.spec_idx import *
 from modules.visual import *
 from data_imp.xarray_imp import *
 from modules.filters_xr import *
-from modules.spectral_functions import *
+from modules.spec_func import *
+from modules.utilities_xr import *
 
 # %% import entire ENVI image data
 # define working folders and files
 
 # define folder and file of hyperspectral image
-data_folder_in = Path(r"D:\Swansea\FX10\pass_test_subset_Swansea_FX10")
-img_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol.bsq"  #
-hdr_file = data_folder_in / "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol.hdr"  #
+folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
+file_name = "1_light_chunk"
+spectra_file = folder_in / str(file_name + ".bil")  #
+hdr_file = folder_in / str(file_name + ".hdr")
+
+# define folder and file reference vector to normalize image
+ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
+ref_file = ref_folder_in / "light_zone.csv"
 
 # define output folders
-data_folder_out = Path(r"D:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits_hardcore_mask_0.7_0.05")
+# create output folder in case not existent
+if not os.path.exists(os.path.join(folder_in, 'out_'+ file_name)):
+    os.mkdir(os.path.join(folder_in, 'out_'+ file_name))
 
-# define multi- (TIF file) or hyperspectral (ENVI file)
-xarray = True
-ndarray = False
+data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_"+ file_name)
+
+daskreport_name = folder_in / 'dask-report.html'
+
+# name of the preprocessed file output
+proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
+# %% Set variables
+
+xarray = True #
+ndarray = False #
+
 # define if nan are converted to zeroes or viceversa
 zero2nan = True
 nan2zero = False
@@ -41,21 +58,30 @@ NDVI_thres = 0.7
 w1_crop = 400
 w2_crop = 850
 
+# define shadowing
 shadow_band = 600
 shadow_threshold = 0.05
 
+#define coarsening options
 spatial_res = 0
 native_res = 0.04
 desired_res = 20
 res_ratio = int(math.ceil(desired_res / native_res))
 
+#define if image whould be normalized by a reference wavelength
+ref_norm = 1
+
+# define if smoothing
 smoothing = 0
 savgol_window = 5
 savgol_polyorder = 3
 
-multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
-daskreport_name = data_folder_in / 'dask-report.html'
+# define if cropping
+cropping = 0
+w1_crop = 400
+w2_crop = 800
 
+multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
@@ -69,30 +95,35 @@ print(client)
 print("Open browser and enter the following URL for Dask dashboard: " + str(client.dashboard_link))
 t0 = time.perf_counter()
 
-if str(img_file).endswith(('.bsq', '.bil', '.dat')):
+if str(spectra_file).endswith(('.bsq', '.bil', '.dat')):
     if xarray:
         # open xarray with chunks creates a dask array
-        img_array = load_envi_rioxr(hdr_file, img_file, band=1, x=300, y=300)
+        img_array = load_envi_rioxr(hdr_file, spectra_file, band=1, x=300, y=300, x_label='x', y_label='y')
         img_bands = img_array.coords[
             'wavelength'].values  # creates a wavelengths vector array for compatibility with other functions
+        if img_array.rio.crs == None:
+            img_array.rio.write_crs("epsg:3857", inplace=True)
+        else:
+            None
     elif ndarray:
         # import image and geodata from ENVI format into a numpy array
         img_array, alpha, GeoTransform, geodata, Projection, envi_data, hdr_data, img_bands, \
-        driver = read_array(str(img_file), str(hdr_file))
+        driver = read_array(str(spectra_file), str(hdr_file))
 
-if str(img_file).endswith(('.tif', '.TIFF')):  # TODO improve and verify
+if str(spectra_file).endswith(('.tif', '.TIFF')):  # TODO improve and verify
     if xarray:
         # import image and geodata from GeoTif format into a chunked datarray
-        img_array = load_tif_rioxr(img_file, bands=multi_bands, band=1, x=300, y=300)
+        img_array = load_tif_rioxr(spectra_file, bands=multi_bands, band=1, x=300, y=300)
     elif ndarray:
         # import image and geodata from GeoTif format
-        img_array, alpha, GeoTransform, Projection, driver = read_array(str(img_file))
+        img_array, alpha, GeoTransform, Projection, driver = read_array(str(spectra_file))
         # create or import bands vector for GeoTif
         img_bands = multi_bands
 
-if str(img_file).endswith('.csv'):  # TODO improve and verify
-    img_array = pd.read_csv(img_file, sep=';', index_col=0)
+if str(spectra_file).endswith('.csv'):  # TODO improve and verify
+    img_array = pd.read_csv(spectra_file, sep=';', index_col=0)
     index_stack = pd.DataFrame()
+
 
 # time check
 t1 = time.perf_counter()
@@ -105,6 +136,22 @@ if isinstance(img_array, xr.DataArray):
         if spatial_res == 1:
             img_array = img_array.coarsen(latitude=res_ratio, longitude=res_ratio, boundary="pad").mean()
             img_array.isel(wavelength=80).plot()
+        if cropping == 1:
+            img_array = img_array.sel(wavelength=slice(w1_crop, w2_crop))
+
+        if ref_norm == 1:
+            ref_spectra = pd.read_csv(ref_file, sep=',', index_col=0)
+            norm_img_array = ref_norm_xr(img_array, ref_spectra, dim=None)
+            # outputs a copy of the pre-processed array
+            #TODO sort header file
+            write_envi(proc_hdr_file, norm_img_array, dtype=norm_img_array.dtype, ext='bil', interleave='bil', force=True)
+
+            norm_img_array.isel(wavelength=80).plot()
+            ref_spectra.plot()
+            img_array.isel(x=400, y=600).plot()
+            norm_img_array.isel(x=400, y=600).plot()
+
+            img_array = norm_img_array
 
         if smoothing == 1:
             # apply savgol filter

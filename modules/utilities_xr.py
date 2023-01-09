@@ -52,6 +52,7 @@ def get_sampling_step(darray, dim=None, rtol=1e-3):
             dt_avg, dt_first), UnevenSamplingWarning, stacklevel=2)
     return dt_avg  # should be more precise
 
+
 def norm_array_xr(darray, dim=None):
     if dim is None:
         axis = darray.ndim - 1
@@ -62,9 +63,13 @@ def norm_array_xr(darray, dim=None):
 
 
 def ref_norm_xr(darray, spectra_df, dim=None):
-    ref_spectra = xr.DataArray(
-        spectra_df,
-        dims=['wavelength'],
-        coords=[darray.indexes["wavelength"]])
-    norm_darray = spectra_df / ref_spectra
+    """
+normalizes entire array by a reference spectrum
+    """
+    if dim is None:
+        ref_spectra = xr.DataArray(
+            spectra_df.to_numpy().squeeze(1),
+            dims=['wavelength'],
+            coords=[darray.indexes["wavelength"]])
+    norm_darray = darray / ref_spectra
     return norm_darray

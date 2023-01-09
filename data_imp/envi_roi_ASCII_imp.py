@@ -23,13 +23,13 @@ meta_lines = 7 # number of metadata lines associated with the file
 
 # set the path of your files folder
 
-data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\specstrums_ice_cores_2018_2019")
+data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11")
 
 # set name and output folder of your exported .csv dataframes
 # for refl files
 
-outfile_csv = data_folder / "2019_spectrums.csv" # select your output file
-spectra_mean_outfile_csv = data_folder / "2019_spectrums_mean.csv" # select your output file
+outfile_csv = data_folder / "transect_6_sts_meta.csv" # select your output file
+spectra_mean_outfile_csv = data_folder / "transect_6_sts.csv" # select your output file
 
 #%% creates necessary variables
 all_files = glob.glob(str(data_folder) + "/*.txt")

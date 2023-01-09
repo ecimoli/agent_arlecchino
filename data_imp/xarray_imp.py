@@ -4,6 +4,13 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 import rioxarray as rioxr
+import sys
+import os
+from osgeo import gdal, gdalconst
+from osgeo.gdalconst import *
+import numpy as np
+import spectral.io.envi as envi
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -169,3 +176,10 @@ def load_traits_rioxr(data_file, traits=None, band=None, x=None, y=None):
     # cube = cube.reset_coords(names=['band', 'spatial_ref'], drop=True) # to drop non needed coordinates in case needed
 
     return cube
+
+# %% EXPORT ##########################################################################
+
+def write_envi(hdr_out, img_array, dtype=None, ext=None, interleave=None, force=None):
+    # TODO ADD WAVELENGTHS INTO HDR FILE AND IMPROVE HDR FILE
+    img_array = np.transpose(img_array.data, (1, 2, 0)).compute()
+    envi.save_image(hdr_out, img_array, dtype=dtype, ext=ext, interleave=interleave, force=force)
