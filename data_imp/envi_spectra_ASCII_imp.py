@@ -19,7 +19,7 @@ import matplotlib
 
 file_n_start = 80# character in the file name where naming starts
 file_n_end = -4 # character in the file name where naming starts
-meta_lines = 17 # number of spectrums in the file
+meta_lines = 11 # number of spectrums in the file
 
 # set the path of your files folder
 
@@ -28,8 +28,8 @@ data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce
 # set name and output folder of your exported .csv dataframes
 # for refl files
 
-outfile_csv = data_folder / "transition_zone.csv" # select your output file
-spectra_mean_outfile_csv = data_folder / "transition_zone.csv" # select your output file
+outfile_csv = data_folder / "after_dark_zone.csv" # select your output file
+spectra_mean_outfile_csv = data_folder / "after_dark_zone.csv" # select your output file
 
 #%% creates necessary variables
 all_files = glob.glob(str(data_folder) + "/*.txt")

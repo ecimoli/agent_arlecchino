@@ -24,13 +24,13 @@ from modules.utilities_xr import *
 
 # define folder and file of hyperspectral image
 folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
-file_name = "1_light_chunk"
+file_name = "6_after_dark_chunk"
 spectra_file = folder_in / str(file_name + ".bil")  #
 hdr_file = folder_in / str(file_name + ".hdr")
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
-ref_file = ref_folder_in / "light_zone.csv"
+ref_file = ref_folder_in / "after_dark_zone.csv"
 
 # define output folders
 # create output folder in case not existent
@@ -62,13 +62,13 @@ w2_crop = 850
 shadow_band = 600
 shadow_threshold = 0.05
 
-#define coarsening options
+# define coarsening options
 spatial_res = 0
 native_res = 0.04
 desired_res = 20
 res_ratio = int(math.ceil(desired_res / native_res))
 
-#define if image whould be normalized by a reference wavelength
+# define if image whould be normalized by a reference wavelength
 ref_norm = 1
 
 # define if smoothing

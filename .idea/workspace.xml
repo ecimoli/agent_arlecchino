@@ -5,20 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/regression/regress_models.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/specidx/spec_idx_apply_df.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dask-worker-space/worker-d0ru_bxf.dirlock" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data_imp/envi_spectra_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_spectra_ASCII_imp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_imp/xarray_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/xarray_imp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/simple_refl_correction.py" beforeDir="false" afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/simple_refl_correction.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/ice_play.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/ice_play.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/spectral_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spec_func.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/utilities.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/utilities_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/utilities_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/regression_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/regress_func.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/spectral_index_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/spec_idx_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/spectral_indices.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/spec_idx.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/spec_idx_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/spec_idx_apply.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,7 +51,7 @@
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
     <property name="com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File" value="Python" />
-    <property name="last_opened_file_path" value="$PROJECT_DIR$/data_imp" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$/specidx" />
     <property name="node.js.detected.package.eslint" value="true" />
     <property name="node.js.detected.package.tslint" value="true" />
     <property name="node.js.selected.package.eslint" value="(autodetect)" />
@@ -78,6 +68,7 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_imp" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
@@ -430,7 +421,9 @@
       <workItem from="1672038533464" duration="11491000" />
       <workItem from="1672870024485" duration="9341000" />
       <workItem from="1672879748771" duration="7334000" />
-      <workItem from="1672889875935" duration="25544000" />
+      <workItem from="1672889875935" duration="26888000" />
+      <workItem from="1673408091517" duration="8108000" />
+      <workItem from="1673481051286" duration="599000" />
     </task>
     <task id="LOCAL-00001" summary="std upload">
       <created>1629436878812</created>
@@ -768,7 +761,14 @@
       <option name="project" value="LOCAL" />
       <updated>1672002639694</updated>
     </task>
-    <option name="localTasksCounter" value="49" />
+    <task id="LOCAL-00049" summary="std upload">
+      <created>1673226741685</created>
+      <option name="number" value="00049" />
+      <option name="presentableId" value="LOCAL-00049" />
+      <option name="project" value="LOCAL" />
+      <updated>1673226741685</updated>
+    </task>
+    <option name="localTasksCounter" value="50" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
