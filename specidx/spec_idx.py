@@ -50,13 +50,13 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
         return NDI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -76,11 +76,11 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 NDI[r] = (w2 - w1) / (w2 + w1)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         NDI = np.reshape(NDI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return NDI
     else:
-        pd.DataFrame(data=NDI, index='NDI', columns=samples)  # 1st row as the column names
+        NDI = pd.DataFrame(data=NDI, index=samples, columns=['NDI'])  # 1st row as the column names
         return NDI
 
 
@@ -105,13 +105,13 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
         return NDVI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -131,11 +131,11 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 NDVI[r] = (w2 - w1) / (w2 + w1)
 
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
             return NDVI
         else:
-            pd.DataFrame(data=NDVI, index='NDVI', columns=samples)  # 1st row as the column names
+            NDVI = pd.DataFrame(data=NDVI, columns=['NDVI'], index=samples)  # 1st row as the column names
             return NDVI
 
 
@@ -169,13 +169,13 @@ def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, c
         return GIT_THREE_BAND_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1a) for x in bands]
@@ -206,11 +206,11 @@ def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, c
             if w1 != 0 and w2 != 0 and w3 != 0:
                 GIT_THREE_BAND[r] = (1 / w1 - 1 / w2) * w3
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         GIT_THREE_BAND = np.reshape(GIT_THREE_BAND, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return GIT_THREE_BAND
     else:
-        pd.DataFrame(data=GIT_THREE_BAND, index='GIT_THREE_BAND', columns=samples)  # 1st row as the column names
+        GIT_THREE_BAND = pd.DataFrame(data=GIT_THREE_BAND, index=samples, columns=['GIT_THREE_BAND'])  # 1st row as the column names
         return GIT_THREE_BAND
 
 
@@ -238,13 +238,13 @@ def f_MTVI2(spectral_array, w1, w2, w3, bands=None, client=None):
         return MTVI2_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find the index of each of the target wavelengths
         temp = [abs(x - w1) for x in bands]
@@ -270,11 +270,11 @@ def f_MTVI2(spectral_array, w1, w2, w3, bands=None, client=None):
 
             MTVI2[r] = nominator / denominator
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         MTVI2 = np.reshape(MTVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return MTVI2
     else:
-        pd.DataFrame(data=MTVI2, index='MTVI2', columns=samples)  # 1st row as the column names
+        MTVI2 = pd.DataFrame(data=MTVI2, index=samples, columns=['MTVI2'])  # 1st row as the column names
         return MTVI2
 
 
@@ -302,13 +302,13 @@ def f_MSAVI2(spectral_array, w1, w2, bands=None, client=None):
 
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find the index of each of the target wavelengths
         temp = [abs(x - w1) for x in bands]
@@ -327,11 +327,11 @@ def f_MSAVI2(spectral_array, w1, w2, bands=None, client=None):
             NIR = unfold_spec[r, w2_index]
             MSAVI2[r] = 0.5 * (2 * NIR + 1 - np.sqrt((2 * NIR + 1) ** 2 - 8 * (NIR - RED)))
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         MSAVI2 = np.reshape(MSAVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return MSAVI2
     else:
-        pd.DataFrame(data=MSAVI2, index='MSAVI2', columns=samples)  # 1st row as the column names
+        MSAVI2 = pd.DataFrame(data=MSAVI2, index=samples, columns=['MSAVI2'])  # 1st row as the column names
         return MSAVI2
 
     # %% ##########################################################################
@@ -362,13 +362,13 @@ def f_TO(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         return TO_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find the index of each of the target wavelengths
         temp = [abs(x - w1) for x in bands]
@@ -400,11 +400,11 @@ def f_TO(spectral_array, w1, w2, w3, w4, bands=None, client=None):
             if TO[r] >= 1.0:
                 TO[r] = 1.0
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         TO = np.reshape(TO, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TO
     else:
-        pd.DataFrame(data=TO, index='TO', columns=samples)  # 1st row as the column names
+        TO = pd.DataFrame(data=TO, index=samples, columns=['TO'])  # 1st row as the column names
         return TO
 
 
@@ -429,13 +429,13 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
         return AUC_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
         # interpolation functions dont work
@@ -450,11 +450,11 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
         AUC = np.trapz(cr_unfold_spec, bands, axis=1)
 
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
             return AUC
         else:
-            pd.DataFrame(data=AUC, index='AUC', columns=samples)  # 1st row as the column names
+            AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC'])  # 1st row as the column names
             return AUC
 
 
@@ -482,13 +482,13 @@ def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
         return LAUC_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
         # interpolation functions dont work
         min_unfold_spec = unfold_spec[unfold_spec > 0].min()
@@ -503,11 +503,11 @@ def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
         AUC = np.trapz(cr_unfold_spec, bands, axis=1)
         LAUC = np.log(AUC)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         LAUC = np.reshape(LAUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return LAUC
     else:
-        pd.DataFrame(data=LAUC, index='LAUC', columns=samples)  # 1st row as the column names
+        LAUC = pd.DataFrame(data=LAUC, index=samples, columns=['LAUC'])  # 1st row as the column names
         return LAUC
 
 
@@ -533,14 +533,13 @@ def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
         return ANMB_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
-
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
         # interpolation functions dont work
         min_unfold_spec = unfold_spec[unfold_spec > 0].min()
@@ -560,11 +559,11 @@ def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
         # computation of the ANMB
         ANMB = AUC / MBD
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         ANMB = np.reshape(ANMB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANMB
     else:
-        pd.DataFrame(data=ANMB, index='ANMB', columns=samples)  # 1st row as the column names
+        ANMB = pd.DataFrame(data=ANMB, index=samples, columns=['ANMB'])  # 1st row as the column names
         return ANMB
 
 
@@ -588,13 +587,13 @@ def f_CBD(spectral_array, w1, w2, bands=None, client=None):
         return CBD_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
         # interpolation functions dont work
@@ -609,11 +608,11 @@ def f_CBD(spectral_array, w1, w2, bands=None, client=None):
         # find maximun band depth for every spectrum (column)
         CBD = np.amax(cr_unfold_spec, axis=1)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         CBD = np.reshape(CBD, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CBD
     else:
-        pd.DataFrame(data=CBD, index='CBD', columns=samples)  # 1st row as the column names
+        CBD = pd.DataFrame(data=CBD, index=samples, columns=['CBD'])  # 1st row as the column names
         return CBD
 
 
@@ -640,13 +639,13 @@ def f_ANCB(spectral_array, w1, w2, constant_band, bands=None, client=None):
         return ANCB_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
         # interpolation functions dont work
@@ -670,11 +669,11 @@ def f_ANCB(spectral_array, w1, w2, constant_band, bands=None, client=None):
         # computation of the ANCB
         ANCB = AUC / constant_band
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         ANCB = np.reshape(ANCB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANCB
     else:
-        pd.DataFrame(data=ANCB, index='ANCB', columns=samples)  # 1st row as the column names
+        ANCB = pd.DataFrame(data=ANCB, index=samples, columns=['ANCB'])  # 1st row as the column names
         return ANCB
 
 
@@ -714,13 +713,13 @@ def f_triPRI(spectral_array, w1, w2, w3, bands=None, client=None):
         return triPRI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -743,11 +742,11 @@ def f_triPRI(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
                 triPRI[r] = 0.5 * ((w2 - w1) * (w3_refl - w1_refl) - (w3 - w1) * (w2_refl - w1_refl))
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         triPRI = np.reshape(triPRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return triPRI
     else:
-        pd.DataFrame(data=triPRI, index='triPR', columns=samples)  # 1st row as the column names
+        triPRI = pd.DataFrame(data=triPRI, index=samples, columns=['triPR'])  # 1st row as the column names
         return triPRI
 
     # %% ##########################################################################
@@ -783,13 +782,13 @@ def f_PRI(spectral_array, w1, w2, bands=None, client=None):
         return PRI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -809,11 +808,11 @@ def f_PRI(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 PRI[r] = (w2 - w1) / (w2 + w1)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         PRI = np.reshape(PRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PRI
     else:
-        pd.DataFrame(data=PRI, index='PRI', columns=samples)  # 1st row as the column names
+        PRI = pd.DataFrame(data=PRI, index=samples, columns=['PRI'])  # 1st row as the column names
         return PRI
 
 
@@ -843,13 +842,13 @@ def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
         return PSRI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -872,11 +871,11 @@ def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1 != 0 and w2 != 0 and w3 != 0:
                 PSRI[r] = (w2 - w1) / w3
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         PSRI = np.reshape(PSRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PSRI
     else:
-        pd.DataFrame(data=PSRI, index='PSRI', columns=samples)  # 1st row as the column names
+        PSRI = pd.DataFrame(data=PSRI, index=samples, columns=['PSRI'])  # 1st row as the column names
         return PSRI
 
     # %% ##########################################################################
@@ -903,14 +902,13 @@ def f_CCI(spectral_array, w1, w2, bands=None, client=None):
         return CCI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
-
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
         w1_index = temp.index(min(temp))
@@ -929,11 +927,11 @@ def f_CCI(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 CCI[r] = (w2 - w1) / (w2 + w1)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         CCI = np.reshape(CCI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CCI
     else:
-        pd.DataFrame(data=CCI, index='CCI', columns=samples)  # 1st row as the column names
+        CCI = pd.DataFrame(data=CCI, index=samples, columns=['CCI'])  # 1st row as the column names
         return CCI
 
 
@@ -969,13 +967,13 @@ stress-related pigments. Reflectance data should be scaled from 0 to 1.
         return CRI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -995,11 +993,11 @@ stress-related pigments. Reflectance data should be scaled from 0 to 1.
             if w1 != 0 and w2 != 0:
                 CRI[r] = 1 / w1 - 1 / w2
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         CRI = np.reshape(CRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CRI
     else:
-        pd.DataFrame(data=CRI, index='CRI', columns=samples)  # 1st row as the column names
+        CRI = pd.DataFrame(data=CRI, index=samples, columns=['CRI'])  # 1st row as the column names
         return CRI
 
     # %% ##########################################################################
@@ -1030,13 +1028,13 @@ def f_ARI1(spectral_array, w1, w2=None, bands=None, client=None):
         return ARI1_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         if w2 is None:
             # find array index of selected target bands
@@ -1073,11 +1071,11 @@ def f_ARI1(spectral_array, w1, w2=None, bands=None, client=None):
                 if w1 != 0 and w2 != 0:
                     ARI1[r] = 1 / w1 - 1 / w2
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         ARI1 = np.reshape(ARI1, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ARI1
     else:
-        pd.DataFrame(data=ARI1, index='ARI1', columns=samples)  # 1st row as the column names
+        ARI1 = pd.DataFrame(data=ARI1, index=samples, columns=['ARI1'])  # 1st row as the column names
         return ARI1
 
     # %% ##########################################################################
@@ -1105,13 +1103,13 @@ def f_ARI2(spectral_array, w1, w2, w3, bands=None, client=None):
         return ARI2_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1134,11 +1132,11 @@ def f_ARI2(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1 != 0 and w2 != 0 and w3 != 0:
                 ARI2[r] = w3 * (1 / w1 - 1 / w2)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         ARI2 = np.reshape(ARI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ARI2
     else:
-        pd.DataFrame(data=ARI2, index='ARI2', columns=samples)  # 1st row as the column names
+        ARI2 = pd.DataFrame(data=ARI2, index=samples, columns=['ARI2'])  # 1st row as the column names
         return ARI2
 
     # %% ##########################################################################
@@ -1170,13 +1168,13 @@ def f_TVI(spectral_array, w1, w2, w3, bands=None, client=None):
         return TVI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1199,11 +1197,11 @@ def f_TVI(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
                 TVI[r] = 0.5 * ((w2 - w1) * (w3_refl - w1_refl) - (w3 - w1) * (w2_refl - w1_refl))
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         TVI = np.reshape(TVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TVI
     else:
-        pd.DataFrame(data=TVI, index='TVI', columns=samples)  # 1st row as the column names
+        TVI = pd.DataFrame(data=TVI, index=samples, columns=['TVI'])  # 1st row as the column names
         return TVI
 
     # %% ##########################################################################
@@ -1228,13 +1226,13 @@ def f_TTVI(spectral_array, w1, w2, w3, bands=None, client=None):
         return TTVI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1257,11 +1255,11 @@ def f_TTVI(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
                 TTVI[r] = 0.5 * ((w2 - w1) * (w3_refl - w1_refl) - (w3 - w1) * (w2_refl - w1_refl))
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         TTVI = np.reshape(TTVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return TTVI
     else:
-        pd.DataFrame(data=TTVI, index='TTVI', columns=samples)  # 1st row as the column names
+        TTVI = pd.DataFrame(data=TTVI, index=samples, columns=['TTVI'])  # 1st row as the column names
         return TTVI
 
     # %% ##########################################################################
@@ -1286,13 +1284,13 @@ def f_SR(spectral_array, w1, w2, bands=None, client=None):
         return SR_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1312,11 +1310,11 @@ def f_SR(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 SR[r] = w2 / w1
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         SR = np.reshape(SR, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return SR
     else:
-        pd.DataFrame(data=SR, index='SR', columns=samples)  # 1st row as the column names
+        SR = pd.DataFrame(data=SR, index=samples, columns=['SR'])  # 1st row as the column names
         return SR
 
 
@@ -1345,13 +1343,13 @@ def f_SIPI(spectral_array, w1, w2, w3, bands=None, client=None):
         return SIPI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1374,11 +1372,11 @@ def f_SIPI(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
                 SIPI[r] = (w3_refl - w1_refl) / (w3_refl - w2_refl)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         SIPI = np.reshape(SIPI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return SIPI
     else:
-        pd.DataFrame(data=SIPI, index='SIPI', columns=samples)  # 1st row as the column names
+        SIPI = pd.DataFrame(data=SIPI, index=samples, columns=['SIPI'])  # 1st row as the column names
         return SIPI
 
         # %% ##########################################################################
@@ -1408,13 +1406,13 @@ def f_RGRI(spectral_array, w1, w2, bands=None, client=None):
         return RGRI_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1434,11 +1432,11 @@ def f_RGRI(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 RGRI[r] = w2 / w1
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         RGRI = np.reshape(RGRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return RGRI
     else:
-        pd.DataFrame(data=RGRI, index='RGRI', columns=samples)  # 1st row as the column names
+        RGRI = pd.DataFrame(data=RGRI, index=samples, columns=['RGRI'])  # 1st row as the column names
         return RGRI
 
 
@@ -1474,13 +1472,13 @@ def f_PRI_norm(spectral_array, w1, w2, w3, w4, w5, bands=None, client=None):
         return PRI_norm_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1509,11 +1507,11 @@ def f_PRI_norm(spectral_array, w1, w2, w3, w4, w5, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 PRI_norm[r] = ((w2 - w1) / (w2 + w1)) / ((((w5 - w3) / (w5 + w3)) ** 0.5) * w4 / w3)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         PRI_norm = np.reshape(PRI_norm, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PRI_norm
     else:
-        pd.DataFrame(data=PRI_norm, index='PRI_norm', columns=samples)  # 1st row as the column names
+        PRI_norm = pd.DataFrame(data=PRI_norm, index=samples, columns=['PRI_norm'])  # 1st row as the column names
         return PRI_norm
 
 
@@ -1535,13 +1533,13 @@ def f_LWVI2(spectral_array, w1, w2, bands=None, client=None):
         return LWVI2_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1561,11 +1559,11 @@ def f_LWVI2(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 LWVI2[r] = (w1 - w2) / (w1 + w2)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         LWVI2 = np.reshape(LWVI2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return LWVI2
     else:
-        pd.DataFrame(data=LWVI2, index='LWVI2', columns=samples)  # 1st row as the column names
+        LWVI2 = pd.DataFrame(data=LWVI2, index=samples, columns=['LWVI2'])  # 1st row as the column names
         return LWVI2
 
 
@@ -1585,13 +1583,13 @@ def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
         return IOW2_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1611,11 +1609,11 @@ def f_IOW2(spectral_array, w1, w2, bands=None, client=None):
             if w1 != 0 and w2 != 0:
                 IOW2[r] = 1 - (w2 / w1)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         IOW2 = np.reshape(IOW2, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return IOW2
     else:
-        pd.DataFrame(data=IOW2, index='IOW2', columns=samples)  # 1st row as the column names
+        IOW2 = pd.DataFrame(data=IOW2, index=samples, columns=['IOW2'])  # 1st row as the column names
         return IOW2
 
 
@@ -1649,13 +1647,13 @@ def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         return REIP1_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1681,11 +1679,11 @@ def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
             if w1_refl != 0 and w2_refl != 0 and w3_refl != 0 and w4_refl != 0:
                 REIP1[r] = 700 + 40 * ((((w1_refl + w4_refl) / 2) - w2_refl) / (w3_refl - w2_refl))
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         REIP1 = np.reshape(REIP1, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return REIP1
     else:
-        pd.DataFrame(data=REIP1, index='TVI', columns=samples)  # 1st row as the column names
+        REIP1 = pd.DataFrame(data=REIP1, index=samples, columns=['TVI'])  # 1st row as the column names
         return REIP1
 
 
@@ -1713,13 +1711,13 @@ def f_Datt_Cab(spectral_array, w1, w2, w3, bands=None, client=None):
         return Datt_Cab_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1742,11 +1740,11 @@ def f_Datt_Cab(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1 != 0 and w2 != 0 and w3 != 0:
                 Datt_Cab[r] = (w3 - w2) / (w3 - w1)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         Datt_Cab = np.reshape(Datt_Cab, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return Datt_Cab
     else:
-        pd.DataFrame(data=Datt_Cab, index='Datt_Cab', columns=samples)  # 1st row as the column names
+        Datt_Cab = pd.DataFrame(data=Datt_Cab, index=samples, columns=['Datt_Cab'])  # 1st row as the column names
         return Datt_Cab
 
 
@@ -1774,13 +1772,13 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
         return Datt_Car_xda
     else:
         # unfold data cube 3D to 2D
-        if spectral_array.ndim == 3:
+        if isinstance(spectral_array, np.ndarray):
             # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.index.values)
-            samples = list(spectral_array.columns.values)
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
 
         # find array index of selected target bands
         temp = [abs(x - w1) for x in bands]
@@ -1803,11 +1801,11 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
             if w1 != 0 and w2 != 0 and w3 != 0:
                 Datt_Car[r] = w3 / (w1 * w2)
 
-    if spectral_array.ndim == 3:
+    if isinstance(spectral_array, np.ndarray):
         Datt_Car = np.reshape(Datt_Car, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return Datt_Car
     else:
-        pd.DataFrame(data=Datt_Car, index='Datt_Cab', columns=samples)  # 1st row as the column names
+        Datt_Car = pd.DataFrame(data=Datt_Car, index=samples, columns=['Datt_Cab'])  # 1st row as the column names
         return Datt_Car
 
 # # %% ##########################################################################

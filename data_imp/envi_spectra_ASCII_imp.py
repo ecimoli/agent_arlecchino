@@ -84,7 +84,7 @@ spectra_mean = pd.concat(spectra_mean, axis=1)
 spectra_mean = pd.concat([wave, spectra_mean], axis=1, ignore_index=True)
 spectra_mean = spectra_mean.set_index(0)
 spectra_mean.index.name = 'Wavelength (nm)'
-spectra_mean = spectra_mean.drop(spectra_mean.columns[[0,1]], axis=1)  #select columns or spectrums to drop including wavelength
+spectra_mean = spectra_mean.drop(spectra_mean.columns[[0, 1]], axis=1)  #select columns or spectrums to drop including wavelength
 
 spectra_mean.plot()
 
