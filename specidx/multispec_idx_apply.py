@@ -35,7 +35,7 @@ import rioxarray as rioxr
 from dask.distributed import Client
 from dask.distributed import performance_report
 from pathlib import Path
-from multispec_idx_wrapper import *
+from multispec_idx_wrap import *
 
 # define if nan are converted to zeroes or vice versa
 zero2nan = True
@@ -201,9 +201,6 @@ with performance_report(filename=daskreport_name):
             file_out = Path.joinpath(out_dir, idx + ".TIFF")
             idx_proc.rio.to_raster(file_out)
 
-# TODO sample plots
-# idx_data.plot(cmap=plt.cm.Greys)
-# plt.show()
 
 t2 = time.perf_counter()
 tdiff = t2 - t0

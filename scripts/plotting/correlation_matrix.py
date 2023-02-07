@@ -23,8 +23,8 @@ import matplotlib.pyplot as plt
 percentiles = (0.5, 99.5)
 
 # select folder with traits GeoTIFF data
-in_dir_1 = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
-in_dir_2 = Path(r"E:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed")
+in_dir_1 = Path(r"C:\Users\ecimoli\Dropbox\To_Backup\remake_analyses\indices_traits_Tumba_remake\UAS\permissive_min_smooth_0.6_0.06")
+in_dir_2 = Path(r"C:\Users\ecimoli\Dropbox\To_Backup\remake_analyses\indices_traits_Swansea_remake\UAS\permissive_min_smooth_0.5_0.06")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir_1, 'out')):
@@ -34,15 +34,15 @@ if not os.path.exists(os.path.join(in_dir_2, 'out')):
     os.mkdir(os.path.join(in_dir_2, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir_1 = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
-out_dir_2 = Path(r"E:\Swansea\FX10\mosaics_Swansea_FX10\indices_traits_Swansea_FX10\shadow_removed\out")
+out_dir_1 = Path(r"C:\Users\ecimoli\Dropbox\To_Backup\remake_analyses\indices_traits_Tumba_remake\UAS\permissive_min_smooth_0.6_0.06\out")
+out_dir_2 = Path(r"C:\Users\ecimoli\Dropbox\To_Backup\remake_analyses\indices_traits_Swansea_remake\UAS\permissive_min_smooth_0.5_0.06\out")
 
 # select traits you are going to analyze
 trait_1_file_1 = str(in_dir_1 / "triPRI_proc.TIFF")  #
 trait_2_file_1 = str(in_dir_1 / "Datt_Cab.TIFF")  #
 trait_3_file_1 = str(in_dir_1 / "Datt_Ccar.TIFF") #
 trait_4_file_1 = str(in_dir_1 / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_5_file_1 = str(in_dir_1 / "PRI_leaf_proc.TIFF")  #
+trait_5_file_1 = str(in_dir_1 / "PRI_canopy_proc.TIFF")  #
 trait_6_file_1 = str(in_dir_1 / "TO_proc.TIFF") #
 trait_7_file_1 = str(in_dir_1 / "Car_ratio_proc.TIFF") #
 # ... add more traits if needed
@@ -52,7 +52,7 @@ trait_1_file_2 = str(in_dir_2 / "triPRI_proc.TIFF")  #
 trait_2_file_2 = str(in_dir_2 / "Datt_Cab.TIFF")  #
 trait_3_file_2 = str(in_dir_2 / "Datt_Ccar.TIFF") #
 trait_4_file_2 = str(in_dir_2 / "GIT_THREEBAND_ANT_proc.TIFF")  #
-trait_5_file_2 = str(in_dir_2 / "PRI_leaf_proc.TIFF")  #
+trait_5_file_2 = str(in_dir_2 / "PRI_canopy_proc.TIFF")  #
 trait_6_file_2 = str(in_dir_2 / "TO_proc.TIFF") #
 trait_7_file_2 = str(in_dir_2 / "Car_ratio_proc.TIFF") #
 # ... add more traits if needed

@@ -29,7 +29,6 @@ def get_maybe_only_dim(darray, dim):
     else:
         return dim
 
-
 def get_maybe_last_dim_axis(darray, dim=None):
     if dim is None:
         axis = darray.ndim - 1
@@ -37,7 +36,6 @@ def get_maybe_last_dim_axis(darray, dim=None):
     else:
         axis = darray.get_axis_num(dim)
     return dim, axis
-
 
 def get_sampling_step(darray, dim=None, rtol=1e-3):
     dim = get_maybe_only_dim(darray, dim)
@@ -52,7 +50,6 @@ def get_sampling_step(darray, dim=None, rtol=1e-3):
             dt_avg, dt_first), UnevenSamplingWarning, stacklevel=2)
     return dt_avg  # should be more precise
 
-
 def norm_array_xr(darray, dim=None):
     if dim is None:
         axis = darray.ndim - 1
@@ -60,7 +57,6 @@ def norm_array_xr(darray, dim=None):
     else:
         axis = darray.get_axis_num(dim)
     return dim, axis
-
 
 def ref_norm_xr(darray, spectra_df, dim=None):
     """

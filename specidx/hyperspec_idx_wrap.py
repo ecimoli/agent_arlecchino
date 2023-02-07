@@ -21,9 +21,8 @@ import numpy as np
 import math
 import pandas as pd
 import xarray as xr
-from dask.distributed import Client, progress
 import rioxarray as rio
-
+from dask.distributed import Client, progress
 from modules.spec_func import spectra_crop, continuum_removal
 
 
@@ -39,15 +38,28 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
     # Higher NDVI values indicate more green vegetation. Valid results fall between -1 and +1.
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        NDI = (w2 - w1) / (w2 + w1)
-        NDI_xda = client.compute(NDI)
-        NDI_xda = NDI_xda.result()
-        NDI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        NDI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return NDI_xda
+        if spectral_array.rio.crs == None:
+            spectral_array.rio.write_crs(4326, inplace=True)
+            w2 = spectral_array.sel(wavelength=w2, method='nearest')
+            w1 = spectral_array.sel(wavelength=w1, method='nearest')
+            NDI = (w2 - w1) / (w2 + w1)
+            NDI_xda = client.compute(NDI)
+            # NDI_xda = NDI_xda.result()
+            NDI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+            # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+            NDI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+            NDI_np = NDI_xda.data
+            return NDI_np
+        else:
+            w2 = spectral_array.sel(wavelength=w2, method='nearest')
+            w1 = spectral_array.sel(wavelength=w1, method='nearest')
+            NDI = (w2 - w1) / (w2 + w1)
+            NDI_xda = client.compute(NDI)
+            NDI_xda = NDI_xda.result()
+            NDI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+            # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+            NDI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+            return NDI_xda
     else:
         # unfold data cube 3D to 2D
         if isinstance(spectral_array, np.ndarray):
@@ -467,19 +479,36 @@ def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
     waveMBD = wavelength of the Maximal Bend Depth [nm]
     """
     if isinstance(spectral_array, xr.DataArray):
-        peak = spectral_array.sel(wavelength=slice(w1, w2))
-        endpoints = peak.isel(wavelength=[0, -1])
-        continuum = endpoints.interp_like(peak, method='linear')
-        crs = 1 - (peak / continuum).clip(1e-8, 1)
-        crs = crs.where((crs > 0) | crs.isnull(), 1e-8)
-        absorb = -np.log10(crs)
-        LAUC = absorb.integrate('wavelength')  # / Apeak.max('W')
-        LAUC_xda = client.compute(LAUC)
-        LAUC_xda = LAUC_xda.result()
-        LAUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        LAUC_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return LAUC_xda
+        if spectral_array.rio.crs == None:
+            spectral_array.rio.write_crs(4326, inplace=True)
+            peak = spectral_array.sel(wavelength=slice(w1, w2))
+            endpoints = peak.isel(wavelength=[0, -1])
+            continuum = endpoints.interp_like(peak, method='linear')
+            crs = 1 - (peak / continuum).clip(1e-8, 1)
+            crs = crs.where((crs > 0) | crs.isnull(), 1e-8)
+            absorb = -np.log10(crs)
+            LAUC = absorb.integrate('wavelength')  # / Apeak.max('W')
+            LAUC_xda = client.compute(LAUC)
+            # LAUC_xda = LAUC_xda.result()
+            LAUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+            # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+            LAUC_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+            LAUC_np = LAUC_xda.data
+            return LAUC_np
+        else:
+            peak = spectral_array.sel(wavelength=slice(w1, w2))
+            endpoints = peak.isel(wavelength=[0, -1])
+            continuum = endpoints.interp_like(peak, method='linear')
+            crs = 1 - (peak / continuum).clip(1e-8, 1)
+            crs = crs.where((crs > 0) | crs.isnull(), 1e-8)
+            absorb = -np.log10(crs)
+            LAUC = absorb.integrate('wavelength')  # / Apeak.max('W')
+            LAUC_xda = client.compute(LAUC)
+            # LAUC_xda = LAUC_xda.result()
+            LAUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+            # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+            LAUC_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+            return LAUC_xda
     else:
         # unfold data cube 3D to 2D
         if isinstance(spectral_array, np.ndarray):

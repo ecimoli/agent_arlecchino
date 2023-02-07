@@ -131,7 +131,14 @@ def load_envi_xr(header_file, data_file=None, data_suffix=None) -> xr.DataArray:
     cube = xr.DataArray(cube_array, dims=header['dims'],
                         coords=dict(wavelength=header['wavelength']))
 
+    cube = cube.transpose('wavelength', "x", "y")
+
     logger.debug(f'Loaded cube: {cube}')
+    # # renames coordinates
+    # # cube.coords['wavelength'] = ('band', header['wavelength'])
+    # cube = cube.rename({'x': x_label, 'y': y_label})
+    # cube.attrs['long_name'] = 'data'
+
     return cube
 
 
@@ -181,5 +188,5 @@ def load_traits_rioxr(data_file, traits=None, band=None, x=None, y=None):
 
 def write_envi(hdr_out, img_array, dtype=None, ext=None, interleave=None, force=None):
     # TODO ADD WAVELENGTHS INTO HDR FILE AND IMPROVE HDR FILE
-    img_array = np.transpose(img_array.data, (1, 2, 0)).compute()
+    img_array = np.transpose(img_array.data)
     envi.save_image(hdr_out, img_array, dtype=dtype, ext=ext, interleave=interleave, force=force)

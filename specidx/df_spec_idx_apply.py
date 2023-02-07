@@ -12,7 +12,7 @@ __version__ = '0.1'
 import numpy as np
 from dask.distributed import performance_report
 from data_imp.numpy_imp import *
-from specidx.spec_idx import *
+from specidx.hyperspec_idx_wrap import *
 from modules.visual import *
 from data_imp.xarray_imp import *
 from modules.filters_xr import *
@@ -27,6 +27,8 @@ folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data")
 file_name = "2019_2018_ice_cores_means_refl"
 spectra_file = folder_in / str(file_name + ".csv")  #
 
+outfile = outfile_csv = folder_in / "2019_2018_spec_idx.csv" # select your output file
+
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data")
 ref_file = ref_folder_in / "mid_zone.csv"
@@ -39,9 +41,6 @@ if not os.path.exists(os.path.join(folder_in, 'out_'+ file_name)):
 data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_"+ file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
-
-# name of the preprocessed file output
-proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
 # %% Set variables
 
 # define if nan are converted to zeroes or viceversa
@@ -52,9 +51,9 @@ nan2zero = False
 ref_norm = 0
 
 # define if smoothing
-smoothing = 0
+smoothing = 1
 savgol_window = 5
-savgol_polyorder = 3
+savgol_polyorder = 1
 
 # define if cropping
 cropping = 0
@@ -68,13 +67,14 @@ index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR',
               'TO', 'AUC', 'LAUC', 'ANMB', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
               'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio']
 
+index_list = ['NDI', 'NDI2', 'AUC', 'ANMB', 'ANCB', 'LAUC']
+
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
 client = Client(processes=False)
 print(client)
 print("Open browser and enter the following URL for Dask dashboard: " + str(client.dashboard_link))
 t0 = time.perf_counter()
-
 
 spectra_df = pd.read_csv(spectra_file, sep=',', index_col=0)
 spectra_df = spectra_df.transpose()
@@ -89,14 +89,13 @@ print("It took %.3f second to read the file" % (tdiff))
 if isinstance(spectra_df, xr.DataArray):
     with performance_report(filename=daskreport_name):
         if cropping == 1:
-            spectra_df = spectra_df.sel(wavelength=slice(w1_crop, w2_crop))
+            # TODO add cropping of wavelengths
+            spectra_df = spectra_df.dropna(axis=1, how='all')
 
         if ref_norm == 1:
             ref_spectra = pd.read_csv(ref_file, sep=',', index_col=0)
             norm_spectra_df = ref_norm_xr(spectra_df, ref_spectra, dim=None)
             # outputs a copy of the pre-processed array
-            #TODO sort header file
-            write_envi(proc_hdr_file, norm_spectra_df, dtype=norm_spectra_df.dtype, ext='bil', interleave='bil', force=True)
 
             norm_spectra_df.isel(wavelength=80).plot()
             ref_spectra.plot()
@@ -108,16 +107,11 @@ if isinstance(spectra_df, xr.DataArray):
         if smoothing == 1:
             # apply savgol filter
             #TODO fix smoothing for this
-            spectra_df = savgol(spectra_df, spectra_bands, savgol_window, savgol_polyorder) # use this function
-            spectra_df_smooth = savgol_filter_xr(spectra_df, window_length=savgol_window, polyorder=savgol_polyorder, deriv=0,
-                                                delta=None,
-                                                dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
+            spectra_df_smooth = savgol_filter(spectra_df, savgol_window, polyorder=savgol_polyorder) # more parameters can be addedd e.g., derivatives
+            spectra_df_smooth = pd.DataFrame(data=spectra_df_smooth, columns=spectra_df.columns, index=spectra_df.index)  # 1st row as the column names
             # show a smoothed example
-            smooth_spectra = spectra_df_smooth.isel(latitude=10, longitude=10)
-            non_smooth_spectra = spectra_df.isel(latitude=10, longitude=10)
-
-            non_smooth_spectra.plot()
-            smooth_spectra.plot()
+            spectra_df_smooth.T.plot()
+            spectra_df.T.plot()
 
             spectra_df = spectra_df_smooth
         # convert zeros or nans
@@ -125,13 +119,6 @@ if isinstance(spectra_df, xr.DataArray):
             spectra_df.fillna(0)  # convert nans to zeros
         elif zero2nan:
             spectra_df = spectra_df.where(spectra_df != 0)  # convert zeros to nans
-
-# preprocessing for ndarray
-elif isinstance(spectra_df, np.ndarray):
-    if nan2zero:
-        spectra_df[np.isnan(spectra_df)] = 0  # convert nans to zeros
-    elif zero2nan:
-        spectra_df[spectra_df == 0] = np.nan  # convert zeros to nans
 
 # time check
 t2 = time.perf_counter()
@@ -142,233 +129,136 @@ print("It took %.3f second for this code to run" % (tdiff))
 with performance_report(filename=daskreport_name):
     if 'NDI' in index_list:
         NDI_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
-        # index_stack = index_stack.append(NDI_proc, ignore_index=True)
+
+    if 'NDI2' in index_list:
+        NDI2_proc = f_NDI(spectral_array=spectra_df, w1=449, w2=517)
 
     if 'NDVI' in index_list:
-        NDVI_proc = f_NDVI(spectral_array=spectra_df, w1=680, w2=800)  # 490:570  800:550  750:705
-        # index_stack = index_stack.append(NDVI_proc, ignore_index=True)
+        NDVI_proc = f_NDVI(spectral_array=spectra_df, w1=449, w2=517)  # 490:570  800:550  750:705
 
     if 'MSAVI2' in index_list:
         MSAVI2_proc = f_MSAVI2(spectra_df, w1=670, w2=800, client=client)
-        # index_stack = index_stack.append(MSAVI2_proc, ignore_index=True)
 
     if 'GIT_THREEBAND_CHL' in index_list:
         GIT_THREEBAND_CHL_proc = f_GIT_THREE_BAND(spectra_df, w1a=540, w1b=560, w2a=760, w2b=800,
                                                   w3a=760, w3b=800, client=client)
-        # index_stack = index_stack.append(GIT_THREEBAND_CHL_proc, ignore_index=True)
 
     if 'GIT_THREEBAND_CAR' in index_list:
         GIT_THREEBAND_CAR_proc = f_GIT_THREE_BAND(spectra_df,  w1a=510, w1b=520, w2a=690, w2b=710,
                                                   w3a=760, w3b=800, client=client)
-        # index_stack = index_stack.append(GIT_THREEBAND_CAR_proc, ignore_index=True)
 
     if 'GIT_THREEBAND_ANT' in index_list:
         GIT_THREEBAND_ANT_proc = f_GIT_THREE_BAND(spectra_df, w1a=530, w1b=570, w2a=690, w2b=710, w3a=760, w3b=800,
                                                    client=client)
-        # index_stack = index_stack.append(GIT_THREEBAND_ANT_proc, ignore_index=True)
-
     if 'CRI1' in index_list:
         CRI1_proc = f_CRI(spectra_df, w1=510, w2=550,client=client)
-        # index_stack = index_stack.append(CRI1_proc, ignore_index=True)
 
     if 'CRI2' in index_list:
         CRI2_proc = f_CRI(spectra_df, w1=510, w2=670,  client=client)
-        # index_stack = index_stack.append(CRI2_proc, ignore_index=True)
 
     if 'TO' in index_list:
         TO_proc = f_TO(spectra_df, w1=550, w2=670, w3=700, w4=800, client=client)
-        # index_stack = index_stack.append(TO_proc, ignore_index=True)
 
     if 'AUC' in index_list:
-        AUC_proc = f_AUC(spectra_df, w1=490, w2=545, client=client)
-        # index_stack = index_stack.append(AUC_proc, ignore_index=True)
+        AUC_proc = f_AUC(spectra_df, w1=650, w2=700, client=client)
 
     if 'LAUC' in index_list:
         LAUC_proc = f_LAUC(spectra_df, w1=650, w2=700,  client=client)
-        # index_stack = index_stack.append(LAUC_proc, ignore_index=True)
 
     if 'ANMB' in index_list:
-        ANMB_proc = f_ANMB(spectra_df, w1=670, w2=720,  client=client)
-        # index_stack = index_stack.append(ANMB_proc, ignore_index=True)
+        ANMB_proc = f_ANMB(spectra_df, w1=650, w2=700,  client=client)
 
     if 'ANCB' in index_list:
-        ANCB_proc = f_ANCB(spectra_df, w1=670, w2=720, client=client, constant_band=681)
-        # index_stack = index_stack.append(ANCB_proc, ignore_index=True)
+        ANCB_proc = f_ANCB(spectra_df, w1=650, w2=700, client=client, constant_band=677)
 
     if 'PRI_canopy' in index_list:
         PRI_canopy_proc = f_PRI(spectra_df, w1=531, w2=550,  client=client)
-        # index_stack = index_stack.append(PRI_canopy_proc, ignore_index=True)
 
     if 'PRI_leaf' in index_list:
         PRI_leaf_proc = f_PRI(spectra_df, w1=531, w2=570,  client=client)
-        # index_stack = index_stack.append(PRI_leaf_proc, ignore_index=True)
 
     if 'triPRI' in index_list:
         triPRI_proc = f_triPRI(spectra_df, w1=490, w2=520, w3=545, client=client)
-        # index_stack = index_stack.append(triPRI_proc, ignore_index=True)
 
     if 'CCI' in index_list:
         CCI_proc = f_CCI(spectra_df, w1=531, w2=645, client=client)
-        # index_stack = index_stack.append(CCI_proc, ignore_index=True)
 
     if 'ARI1' in index_list:
         ARI1_proc = f_ARI1(spectra_df, w1=550, w2=700, client=client)
-        # index_stack = index_stack.append(NDI_proc, ignore_index=True)
 
     if 'ARI2' in index_list:
         ARI2_proc = f_ARI2(spectra_df, w1=550, w2=700, w3=800,  client=client)
-        # index_stack = index_stack.append(ARI2_proc, ignore_index=True)
 
     if 'TVI' in index_list:
         TVI_proc = f_TVI(spectra_df, w1=650, w2=700, w3=675, client=client)
-        # index_stack = index_stack.append(TVI_proc, ignore_index=True)
 
     if 'TTVI' in index_list:
         TTVI_proc = f_TTVI(spectra_df, w1=740, w2=783, w3=865, client=client)
-        # index_stack = index_stack.append(TTVI_proc, ignore_index=True)
 
     if 'MTVI2' or 'MCARI2' in index_list:
         MTVI2_proc = f_MTVI2(spectra_df, w1=550, w2=670, w3=800,  client=client)
-        # index_stack = index_stack.append(MTVI2_proc, ignore_index=True)
 
     if 'PSRI' in index_list:
         PSRI_proc = f_PSRI(spectra_df, w1=500, w2=678, w3=750, client=client)
-        # index_stack = index_stack.append(PSRI_proc, ignore_index=True)
 
     if 'SIPI' in index_list:
         SIPI_proc = f_SIPI(spectra_df, w1=445, w2=680, w3=800,  client=client)
-        # index_stack = index_stack.append(SIPI_proc, ignore_index=True)
 
     if 'RGRI' in index_list:
         RGRI_proc = f_RGRI(spectra_df, w1=699, w2=599, client=client)
-        # index_stack = index_stack.append(RGRI_proc, ignore_index=True)
 
     if 'Car_ratio' in index_list:
         Car_ratio_proc = f_RGRI(spectra_df, w1=570, w2=515, client=client)
-        # index_stack = index_stack.append(Car_ratio_proc, ignore_index=True)
 
     if 'PRI_norm' in index_list:
         PRI_norm_proc = f_PRI_norm(spectra_df, w1=531, w2=570, w3=670, w4=700, w5=800, client=client)
-        # index_stack = index_stack.append(PRI_norm_proc, ignore_index=True)
 
     if 'PSSRb' in index_list:
         PSSRb_proc = f_SR(spectral_array=spectra_df, w1=652, w2=800, client=client)
-        # index_stack = index_stack.append(PSSRb_proc, ignore_index=True)
 
     if 'LWVI2' in index_list:
         LWVI2_proc = f_LWVI2(spectral_array=spectra_df, w1=1094, w2=1205, client=client)
-        # index_stack = index_stack.append(LWVI2_proc, ignore_index=True)
 
     if 'AUC1200' in index_list:
         AUC1200_proc = f_AUC(spectral_array=spectra_df, w1=1120, w2=1268, client=client)
-        # index_stack = index_stack.append(AUC1200_proc, ignore_index=True)
 
     if 'AUC1450' in index_list:
         AUC1450_proc = f_AUC(spectral_array=spectra_df, w1=1305, w2=1648, client=client)
-        # index_stack = index_stack.append(AUC1450_proc, ignore_index=True)
 
     if 'ANMB1200' in index_list:
         ANMB1200_proc = f_ANMB(spectral_array=spectra_df, w1=1120, w2=1268, client=client)
-        # index_stack = index_stack.append(ANMB1200_proc, ignore_index=True)
 
     if 'ANMB1450' in index_list:
         ANMB1450_proc = f_ANMB(spectral_array=spectra_df, w1=1305, w2=1648, client=client)
-        # index_stack = index_stack.append(ANMB1450_proc, ignore_index=True)
 
     if 'IOW2' in index_list:
         IOW2_proc = f_IOW2(spectral_array=spectra_df, w1=1126, w2=1193, client=client)
-        # index_stack = index_stack.append(IOW2_proc, ignore_index=True)
 
     if 'NRI1' in index_list:
         NRI1_proc = f_NDI(spectral_array=spectra_df, w1=1567, w2=1584, client=client)
-        # index_stack = index_stack.append(NRI1_proc, ignore_index=True)
 
     if 'NRI2' in index_list:
         NRI2_proc = f_NDI(spectral_array=spectra_df, w1=1243, w2=1294, client=client)
-        # index_stack = index_stack.append(NRI2_proc, ignore_index=True)
 
     if 'CBD1200' in index_list:
         CBD1200_proc = f_CBD(spectral_array=spectra_df, w1=1120, w2=1268, client=client)
-        # index_stack = index_stack.append(CBD1200_proc, ignore_index=True)
 
     if 'CBD1450' in index_list:
         CBD1450_proc = f_CBD(spectral_array=spectra_df, w1=1305, w2=1648, client=client)
-        # index_stack = index_stack.append(CBD1450_proc, ignore_index=True)
 
     if 'REIP' in index_list:
         REIP_proc = f_REIP(spectra_df, w1=670, w2=700, w3=740, w4=780, client=client)
-        # index_stack = index_stack.append(REIP_proc, ignore_index=True)
 
     if 'Datt_Cab' in index_list:
         Datt_Cab_proc = f_Datt_Cab(spectra_df, w1=680, w2=710, w3=850, client=client)
-        # index_stack = index_stack.append(Datt_Cab_proc, ignore_index=True)
 
     if 'Datt_Ccar' in index_list:
         Datt_Ccar_proc = f_Datt_Car(spectra_df, w1=550, w2=708, w3=860, client=client)
-        # index_stack = index_stack.append(Datt_Ccar_proc, ignore_index=True)
-
-        # if 'SR1100' in index_list:
-    #     SR1100_proc = f_SR(spectral_array=spectra_df, w1=1126, w2=1193, bands=spectra_bands, client=client)
-    #     file_out = data_folder_out / "SR1100_proc.TIFF"  # OUTPUT GeoTIFF FILE
-    #     if isinstance(spectra_df, xr.DataArray):
-    #         SR1100_proc.rio.to_raster(file_out)
-    #     elif isinstance(spectra_df, np.ndarray):
-    #         array2geotiff(SR1100_proc, geodata, str(file_out), gdal_driver='GTiff')
-    #     elif isinstance(spectra_df, pd.DataFrame):
-    #         index_stack = index_stack.append(SR1100_proc, ignore_index=True)
 
 # %% Merge indices in single dataframe
-
-for idx in index_list:
-    print(idx+"_proc")
-    index_stack.append(vars()[idx+"_proc"])
-
 
 for idx in index_list:
     print(idx + "_proc")
     index_stack = pd.concat([index_stack, vars()[idx + "_proc"]], axis=1)
 
-    idx_stack = index_stack.append(vars()[index_list[0] + '_proc'], ignore_index=True)
-
-
-
-    # %% Plotting
-        index_view(REIP_proc)
-        index_view(SR1100_proc)
-        index_view(CBD1450_proc)
-        index_view(CBD1200_proc)
-        index_view(NRI2_proc)
-        index_view(NRI1_proc)
-        index_view(IOW2_proc)
-        index_view(ANMB1450_proc)
-        index_view(ANMB1200_proc)
-        index_view(AUC1450_proc)
-        index_view(AUC1200_proc)
-        index_view(LWVI2_proc)
-        index_view(PSSRb_proc)
-        index_view(PRI_norm_proc)
-        index_view(RGRI_proc)
-        index_view(SIPI_proc)
-        index_view(PSRI_proc)
-        index_view(MTVI2_proc)
-        index_view(TTVI_proc)
-        index_view(TVI_proc)
-        index_view(ARI2_proc)
-        index_view(ARI1_proc)
-        index_view(CCI_proc)
-        index_view(PRI_canopy_proc)
-        index_view(triPRI_proc)
-        index_view(PRI_leaf_proc)
-        index_view(ANCB_proc)
-        index_view(ANMB_proc)
-        index_view(LAUC_proc)
-        index_view(AUC_proc)
-        index_view(TO_proc)
-        index_view(CRI2_proc)
-        index_view(CRI1_proc)
-        index_view(GIT_THREEBAND_ANT_proc)
-        index_view(GIT_THREEBAND_CAR_proc)
-        index_view(GIT_THREEBAND_CHL_proc)
-        index_view(MSAVI2_proc)
-        index_view(NDVI_proc)
-        index_view(NDI_proc)
+index_stack.to_csv(outfile_csv)

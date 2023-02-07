@@ -31,6 +31,8 @@ def Kmeans(spectral_array, class_n, iter_n):
 
 # PCA
 
+
+
 # Save the first 10 principal components of an image
 
 pc = principal_components(spec_array)

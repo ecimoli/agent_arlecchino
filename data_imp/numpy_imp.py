@@ -11,6 +11,7 @@ from osgeo.gdalconst import *
 import numpy as np
 import spectral.io.envi as envi
 import numpy as np
+import rasterio
 
 # %% import HSS modules
 
@@ -212,6 +213,22 @@ def array2geoenvi(img_array, GeoTransform, Projection, file_out, driver):
     #                 Dst=OutFile))
 
     print("Output saved: %s" % file_out)
+
+# %% ##########################################################################
+
+def array2tiff(img_array, file_out):
+    " Good for non-georeferenced shit"
+    with rasterio.open(
+            file_out,
+            mode="w",
+            height=img_array.shape[1],
+            width=img_array.shape[0],
+            dtype=img_array.dtype,
+            driver="GTiff",
+            count=1,
+            crs="+proj=latlong",
+    ) as new_dataset:
+        new_dataset.write(img_array.T, 1)
 
 # %% ##########################################################################
 

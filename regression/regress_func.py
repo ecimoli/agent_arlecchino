@@ -7,10 +7,8 @@ Created on Wed Oct 14 14:30:23 2020
 import numpy as np
 import pandas as pd
 import xarray as xr
-
-import numpy as np
 import math
-
+import numpy as np
 import pandas as pd
 import xarray as xr
 from dask.distributed import Client, progress

@@ -132,9 +132,8 @@ def spectra_crop(spectral_array, bands, wrange1, wrange2):
     # w1 and w2 define the bands range you want to keep (crop the rest)
     minb = min(bands, key=lambda x: abs(x - wrange1))
     maxb = min(bands, key=lambda x: abs(x - wrange2))
-    minbi = bands.index(minb)
-    maxbi = bands.index(maxb)
-
+    minbi = np.where(bands == minb)[0][0]
+    maxbi = np.where(bands == maxb)[0][00]
     if spectral_array.ndim == 3:
 
         spec_crop_unfold_spec = spectral_array[:, :, minbi:maxbi]  # crop image array subsection with bands
@@ -199,7 +198,6 @@ def continuum_removal(spectral_array, bands):
         return cont_remov
     else:
         return cont_remov
-
 
 # %% ##########################################################################
 
