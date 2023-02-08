@@ -89,8 +89,12 @@ print("It took %.3f second to read the file" % (tdiff))
 if isinstance(spectra_df, xr.DataArray):
     with performance_report(filename=daskreport_name):
         if cropping == 1:
-            # TODO add cropping of wavelengths
             spectra_df = spectra_df.dropna(axis=1, how='all')
+            minb = min(spectra_df.columns, key=lambda x: abs(x - w1_crop))
+            maxb = min(spectra_df.columns, key=lambda x: abs(x - w2_crop))
+            minbi = np.where(spectra_df.columns == minb)[0][0]
+            maxbi = np.where(spectra_df.columns == maxb)[0][0]
+            spec_array = spectra_df.iloc[:, minbi:maxbi]
 
         if ref_norm == 1:
             ref_spectra = pd.read_csv(ref_file, sep=',', index_col=0)
@@ -106,7 +110,6 @@ if isinstance(spectra_df, xr.DataArray):
 
         if smoothing == 1:
             # apply savgol filter
-            #TODO fix smoothing for this
             spectra_df_smooth = savgol_filter(spectra_df, savgol_window, polyorder=savgol_polyorder) # more parameters can be addedd e.g., derivatives
             spectra_df_smooth = pd.DataFrame(data=spectra_df_smooth, columns=spectra_df.columns, index=spectra_df.index)  # 1st row as the column names
             # show a smoothed example

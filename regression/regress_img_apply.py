@@ -41,5 +41,5 @@ trait_3_file = str(folder_in / "GIT_THREEBAND_ANT_proc.TIFF")  #
 # trait_4_file = str(in_dir / "Datt_Ccar.TIFF")  #
 # ... add more traits if needed
 
-for idx_proc
+for idx_proc:
     def apply_linear_reg(img_proc, alpha, beta, client=None):

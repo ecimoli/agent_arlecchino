@@ -28,41 +28,30 @@ def Kmeans(spectral_array, class_n, iter_n):
    
 
 #%% ##########################################################################
-
 # PCA
 
+from data_imp.xarray_imp import *
+from sklearn.decomposition import PCA
 
+dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\calib\inputs")
 
-# Save the first 10 principal components of an image
+# define input image files within each folder
+spectra_file = dir / "Rad_Cal_AK10_2x1_A25_3ms_2012-01-01_00-48-06.raw"  # import sphere DN raw data
+hdr_file = dir / "Rad_Cal_AK10_2x1_A25_3ms_2012-01-01_00-48-06.hdr"  # import sphere DN raw data
 
-pc = principal_components(spec_array)
+# open xarray with chunks creates a dask array
+img_array = load_envi_rioxr(hdr_file, spectra_file, band=1, x=300, y=300, x_label='longitude',
+                            y_label='latitude')
+img_bands = img_array.coords[
+    'wavelength'].values  # creates a wavelengths vector array for compatibility with other functions
 
-# Display covariance matrix 
-v = imshow(pc.cov)
+stacked = img_array.stack(desired=['longitude', 'latitude'])
 
-# Select eigenvalues variance range
+pca = PCA(n_components=3)
+pca.fit(stacked)
 
-pc_red = pc.reduce(fraction=0.9)
-
-for i in range(pc_red.eigenvectors.shape[0]):
-     plt.plot(bands,pc_red.eigenvectors[:,i])
-     
-# plot specific components loadings
-     
-n_pc = 3   
-plt.plot(bands,pc.eigenvectors[:,0:n_pc])    
-
-# plot image loading 
-
-
-# Visualize 
-
-xdata = pc.transform(spec_array)
-spy.settings.WX_GL_DEPTH_SIZE = 16
-w = spy.view_nd(xdata[:,:,:3])
-
-pcdata = pc.reduce(num=10).transform(data)
-envi.save_image('pcimage.hdr', pcdata, dtype=np.float32)
+print('Relative variance in principal components:',
+      pca.explained_variance_ratio_)
 
 
 #%% ##########################################################################

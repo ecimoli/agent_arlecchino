@@ -57,7 +57,7 @@ DC_rad = pd.read_csv(DC_file, sep=',', index_col=0)
 lamp_rad = pd.read_csv(lamp_file, sep=',', index_col=0)
 
 ##############################################################################
-# CALCULATE CALIBRATION COEFFIECIENTS 
+# CALCULATE CALIBRATION COEFFICIENTS
 
 lamp_df = []
 int_times_df = []

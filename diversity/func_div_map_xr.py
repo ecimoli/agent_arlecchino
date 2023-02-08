@@ -21,18 +21,18 @@ from modules.visual import trait_rgb, trait_composite, trait_hist, trait_scatter
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed")
+in_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"E:\Tumba\hyperspec\tumba_mosaics\Tumba_F1_refl_pi_traits\F1_shadow_removed\out")
-file_out_fric = out_dir / "eve_tumba_UAS_ric_101_005_10_10_2_0_no_mask.TIFF"  #
-file_out_fric_cent = out_dir / "eve_tumba_UAS__ric_cent_101_005_10_10_2_0_no_mask.TIFF"  #
-file_out_feve = out_dir / "eve_tumba_UAS_eve_101_005_10_10_2_0_no_mask.TIFF"  #
-file_out_fdiv = out_dir / "eve_tumba_UAS_div_101_005_10_10_2_0_no_mask.TIFF"  #
+out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits\out")
+file_out_fric = out_dir / "ric_test.TIFF"  #
+file_out_fdiv = out_dir / "div_test.TIFF"  #
+# file_out_fric_cent = out_dir / "eve_tumba_UAS__ric_cent_101_005_10_10_2_0_no_mask.TIFF"  #
+# file_out_feve = out_dir / "eve_tumba_UAS_eve_101_005_10_10_2_0_no_mask.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -55,8 +55,8 @@ norm_max = 1.
 kernel_size = int(101)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 20
-long_stride = 20
+lat_stride = 10
+long_stride = 10
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)

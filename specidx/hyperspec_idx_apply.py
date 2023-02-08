@@ -22,21 +22,24 @@ from modules.utilities_xr import *
 # %% import entire ENVI image data
 
 # define folder and file of hyperspectral image
-folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\calibrations")
+folder_in = Path(
+    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\calibrations")
 file_name = "CE2019_t6_forward_2019-11-24_10-28-11_radiance"
 spectra_file = folder_in / str(file_name + ".dat")  #
 hdr_file = folder_in / str(file_name + ".hdr")
 
 # define folder and file reference vector to normalize image
-ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
+ref_folder_in = Path(
+    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
 ref_file = ref_folder_in / "light_zone.csv"
 
 # define output folders
 # create output folder in case not existent
-if not os.path.exists(os.path.join(folder_in, 'out_'+ file_name)):
-    os.mkdir(os.path.join(folder_in, 'out_'+ file_name))
+if not os.path.exists(os.path.join(folder_in, 'out_' + file_name)):
+    os.mkdir(os.path.join(folder_in, 'out_' + file_name))
 
-data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_"+ file_name)
+data_folder_out = Path(
+    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 
@@ -102,7 +105,8 @@ if str(spectra_file).endswith(('.bsq', '.bil', '.dat')):
 
     if xarray:
         # open xarray with chunks creates a dask array
-        img_array = load_envi_rioxr(hdr_file, spectra_file, band=1, x=300, y=300, x_label='longitude', y_label='latitude')
+        img_array = load_envi_rioxr(hdr_file, spectra_file, band=1, x=300, y=300, x_label='longitude',
+                                    y_label='latitude')
         img_bands = img_array.coords[
             'wavelength'].values  # creates a wavelengths vector array for compatibility with other functions
     elif ndarray:
@@ -118,17 +122,20 @@ print("It took %.3f second to read the file" % (tdiff))
 # %%  preprocessing for xarray
 if isinstance(img_array, xr.DataArray):
     with performance_report(filename=daskreport_name):
-        # convert zeros or nans
-        if nan2zero:
-            img_array.fillna(0)  # convert nans to zeros
-        elif zero2nan:
+
+        if nan2zero:  # convert NaNs to zeros
+            img_array.fillna(0)
+        elif zero2nan:  # convert zeros to NaNs
             img_array = img_array.where(img_array != 0)  # convert zeros to nans
+
         if interp:
             img_array = img_array.interpolate_na(method="linear")
+
         if spatial_res == 1:
             img_array = img_array.coarsen(latitude=res_ratio, longitude=res_ratio, boundary="pad").mean()
             plt.figure()
             img_array.isel(wavelength=80).plot()
+
         if ref_norm == 1:
             ref_spectra = pd.read_csv(ref_file, sep=',', index_col=0)
             norm_img_array = ref_norm_xr(img_array, ref_spectra, dim=None)
@@ -137,7 +144,6 @@ if isinstance(img_array, xr.DataArray):
             ref_spectra.plot()
             img_array.isel(longitude=5, latitude=5).plot()
             norm_img_array.isel(longitude=5, latitude=5).plot()
-
             img_array = norm_img_array
 
         if cropping == 1:
@@ -148,9 +154,9 @@ if isinstance(img_array, xr.DataArray):
             maxbi = np.where(img_bands == maxb)[0][0]
             img_bands = img_bands[minbi:maxbi]
 
-        if smoothing == 1:
-            # apply savgol filter
-            img_array_smooth = savgol_filter_xr(img_array, window_length=savgol_window, polyorder=savgol_polyorder, deriv=0,
+        if smoothing == 1:  # apply savgol filter
+            img_array_smooth = savgol_filter_xr(img_array, window_length=savgol_window, polyorder=savgol_polyorder,
+                                                deriv=0,
                                                 delta=None,
                                                 dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
 
@@ -164,7 +170,7 @@ if isinstance(img_array, xr.DataArray):
 
         if NDVI_mask == 1:
             NDVI_proc = f_NDVI(spectral_array=img_array, w1=w1_NDVI, w2=w2_NDVI,
-                           client=client)  # 490:570  800:550  750:705
+                               client=client)  # 490:570  800:550  750:705
             NDVI_mask = (NDVI_proc >= NDVI_thres) & (NDVI_proc <= 1)
             img_array = img_array.where(NDVI_mask)
 
@@ -173,38 +179,14 @@ if isinstance(img_array, xr.DataArray):
             shadow_mask = shadow_band > shadow_threshold
             img_array = img_array.where(shadow_mask)
 
-# preprocessing for ndarray
-elif isinstance(img_array, np.ndarray):
-    # if nan2zero:
-    #     img_array[np.isnan(img_array)] = 0  # convert nans to zeros
-    # elif zero2nan:
-    #     img_array[img_array == 0] = np.nan  # convert zeros to nans
-
-    # NDVI mask
-    # NDVI_proc = f_NDVI(spectral_array=img_array, bands=img_bands, w1=w1_NDVI, w2=w2_NDVI,
-    #                    client=client)  # 490:570  800:550  750:705
-    # NDVI_mask = (NDVI_proc >= NDVI_thres) & (NDVI_proc <= 1)
-    # _, NDVI_mask_multi = np.broadcast_arrays(img_array, NDVI_mask[..., None])
-    # img_array = np.where(NDVI_mask_multi, img_array, 0)
-
-    # crop array dimensions
-    img_array, img_bands = spectra_crop(img_array, img_bands, w1_crop, w2_crop)
-
-    # apply savgol
-    img_array = savgol(img_array, img_bands, savgol_window, savgol_polyorder)
-
 # time check
 t2 = time.perf_counter()
 tdiff = t2 - t0
 print("It took %.3f second for this code to run" % (tdiff))
 
 # converts to numpy and outputs a copy of the pre-processed array
-# TODO sort header file
+# TODO sort header file output or find a solution for output straight from xarray
 write_envi(proc_hdr_file, img_array, dtype=img_array.dtype, ext='bil', interleave='bil', force=True)
-
-# if img_array.rio.crs == None:
-#     img_array = np.transpose(img_array.data)
-
 
 # %% APPLY SPECTRAL INDICES
 with performance_report(filename=daskreport_name):
@@ -221,7 +203,9 @@ with performance_report(filename=daskreport_name):
     if 'NDVI' in index_list:
         NDVI_proc = f_NDVI(spectral_array=img_array, w1=449, w2=517, bands=img_bands,
                            client=client)  # 490:570  800:550  750:705
-        file_out = data_folder_out / "NDVI_proc.TIFF"  #
+        file_out = data_folder_out / "NDVI_proc.TIFF"
+        if isinstance(NDVI_proc, np.ndarray):
+            array2tiff(NDVI_proc, file_out)
         if isinstance(img_array, xr.DataArray):
             NDVI_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
@@ -295,7 +279,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(AUC_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'LAUC' in index_list:
         LAUC_proc = f_LAUC(img_array, w1=650, w2=700, bands=img_bands, client=client)
         file_out = data_folder_out / "LAUC_proc.TIFF"
@@ -324,7 +307,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(ANCB_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'PRI_canopy' in index_list:
         PRI_canopy_proc = f_PRI(img_array, w1=531, w2=550, bands=img_bands, client=client)
         file_out = data_folder_out / "PRI_canopy.TIFF"  #
@@ -332,7 +314,6 @@ with performance_report(filename=daskreport_name):
             PRI_canopy_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(PRI_canopy_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'PRI_leaf' in index_list:
         PRI_leaf_proc = f_PRI(img_array, w1=531, w2=570, bands=img_bands, client=client)
@@ -366,7 +347,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(ARI1_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'ARI2' in index_list:
         ARI2_proc = f_ARI2(img_array, w1=550, w2=700, w3=800, bands=img_bands, client=client)
         file_out = data_folder_out / "ARI2_proc.TIFF"  #
@@ -374,7 +354,6 @@ with performance_report(filename=daskreport_name):
             ARI2_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(ARI2_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'TVI' in index_list:
         TVI_proc = f_TVI(img_array, w1=650, w2=700, w3=675, bands=img_bands, client=client)
@@ -384,7 +363,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(TVI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'TTVI' in index_list:
         TTVI_proc = f_TTVI(img_array, w1=740, w2=783, w3=865, bands=img_bands, client=client)
         file_out = data_folder_out / "TTVI_proc.TIFF"  #
@@ -392,7 +370,6 @@ with performance_report(filename=daskreport_name):
             TTVI_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(TTVI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'MTVI2' or 'MCARI2' in index_list:
         MTVI2_proc = f_MTVI2(img_array, w1=550, w2=670, w3=800, bands=img_bands, client=client)
@@ -402,7 +379,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(MTVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'PSRI' in index_list:
         PSRI_proc = f_PSRI(img_array, w1=500, w2=678, w3=750, bands=img_bands, client=client)
         file_out = data_folder_out / "PSRI_proc.TIFF"  #
@@ -410,7 +386,6 @@ with performance_report(filename=daskreport_name):
             PSRI_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(PSRI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'SIPI' in index_list:
         SIPI_proc = f_SIPI(img_array, w1=445, w2=680, w3=800, bands=img_bands, client=client)
@@ -428,7 +403,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'Car_ratio' in index_list:
         Car_ratio_proc = f_RGRI(img_array, w1=570, w2=515, bands=img_bands, client=client)
         file_out = data_folder_out / "Car_ratio_proc.TIFF"  #
@@ -444,7 +418,6 @@ with performance_report(filename=daskreport_name):
             PRI_norm_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(PRI_norm_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'PSSRb' in index_list:
         PSSRb_proc = f_SR(spectral_array=img_array, w1=652, w2=800, bands=img_bands, client=client)
@@ -470,7 +443,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(AUC1200_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'AUC1450' in index_list:
         AUC1450_proc = f_AUC(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
         file_out = data_folder_out / "AUC1450_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
@@ -486,7 +458,6 @@ with performance_report(filename=daskreport_name):
             ANMB1200_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(ANMB1200_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'ANMB1450' in index_list:
         ANMB1450_proc = f_ANMB(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
@@ -520,7 +491,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(NRI2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-
     if 'CBD1200' in index_list:
         CBD1200_proc = f_CBD(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
         file_out = data_folder_out / "CBD1200_proc.TIFF"  # OUTPUT GeoTIFF FILE
@@ -528,7 +498,6 @@ with performance_report(filename=daskreport_name):
             CBD1200_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(CBD1200_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'CBD1450' in index_list:
         CBD1450_proc = f_CBD(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
@@ -553,7 +522,6 @@ with performance_report(filename=daskreport_name):
             Datt_Cab_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(Datt_Cab_proc, geodata, str(file_out), gdal_driver='GTiff')
-
 
     if 'Datt_Ccar' in index_list:
         Datt_Ccar_proc = f_Datt_Car(img_array, w1=550, w2=708, w3=860, bands=img_bands, client=client)
