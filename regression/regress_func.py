@@ -13,8 +13,6 @@ import pandas as pd
 import xarray as xr
 from dask.distributed import Client, progress
 import rioxarray as rio
-
-from modules_np.spectral_functions import spectra_crop, continuum_removal
 #%%
 
 # def
@@ -32,15 +30,14 @@ def apply_linear_reg(img_proc, alpha, beta, client=None):
     """
     if isinstance(img_proc, xr.DataArray):
         equation = alpha + img_proc * beta
-        value_img = client.compute(equation)
-        value_img_xda = value_img.result()
-        value_img_xda.rio.write_crs(img_proc.rio.crs, inplace=True)
-        value_img_xda.rio.update_encoding(img_proc.encoding, inplace=True)
-        return value_img
+        # value_img = client.compute(equation)
+        # value_img_xda = value_img.result()
+        equation.rio.write_crs(img_proc.rio.crs, inplace=True)
+        equation.rio.update_encoding(img_proc.encoding, inplace=True)
+        return equation
     elif isinstance(img_proc, np.ndarray) or isinstance(img_proc, pd.DataFrame):
         value_img = alpha + img_proc * beta
         return value_img
-
 
 #%% ##########################################################################
 

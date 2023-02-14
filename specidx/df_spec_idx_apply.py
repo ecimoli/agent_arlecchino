@@ -23,7 +23,7 @@ from modules.utilities_xr import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data")
+folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
 file_name = "2019_2018_ice_cores_means_refl"
 spectra_file = folder_in / str(file_name + ".csv")  #
 
@@ -38,7 +38,7 @@ ref_file = ref_folder_in / "mid_zone.csv"
 if not os.path.exists(os.path.join(folder_in, 'out_'+ file_name)):
     os.mkdir(os.path.join(folder_in, 'out_'+ file_name))
 
-data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_"+ file_name)
+data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress"+ file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 # %% Set variables
@@ -53,10 +53,10 @@ ref_norm = 0
 # define if smoothing
 smoothing = 1
 savgol_window = 5
-savgol_polyorder = 1
+savgol_polyorder = 3
 
 # define if cropping
-cropping = 0
+cropping = 1
 w1_crop = 400
 w2_crop = 800
 
@@ -134,7 +134,7 @@ with performance_report(filename=daskreport_name):
         NDI_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
 
     if 'NDI2' in index_list:
-        NDI2_proc = f_NDI(spectral_array=spectra_df, w1=449, w2=517)
+        NDI2_proc = f_NDI(spectral_array=spectra_df, w1=517, w2=449)
 
     if 'NDVI' in index_list:
         NDVI_proc = f_NDVI(spectral_array=spectra_df, w1=449, w2=517)  # 490:570  800:550  750:705

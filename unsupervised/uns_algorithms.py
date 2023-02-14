@@ -33,11 +33,11 @@ def Kmeans(spectral_array, class_n, iter_n):
 from data_imp.xarray_imp import *
 from sklearn.decomposition import PCA
 
-dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\calib\inputs")
+dir = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores")
 
 # define input image files within each folder
-spectra_file = dir / "Rad_Cal_AK10_2x1_A25_3ms_2012-01-01_00-48-06.raw"  # import sphere DN raw data
-hdr_file = dir / "Rad_Cal_AK10_2x1_A25_3ms_2012-01-01_00-48-06.hdr"  # import sphere DN raw data
+spectra_file = dir / "CE2019_BA4_right_max_2019-11-16_11-11-00_radiance.dat"  # import sphere DN raw data
+hdr_file = dir / "CE2019_BA4_right_max_2019-11-16_11-11-00_radiance.hdr"  # import sphere DN raw data
 
 # open xarray with chunks creates a dask array
 img_array = load_envi_rioxr(hdr_file, spectra_file, band=1, x=300, y=300, x_label='longitude',
@@ -52,6 +52,10 @@ pca.fit(stacked)
 
 print('Relative variance in principal components:',
       pca.explained_variance_ratio_)
+
+predict = pca.transform(stacked)
+
+roundtripped = predict.unstack()
 
 
 #%% ##########################################################################

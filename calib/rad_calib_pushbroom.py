@@ -35,7 +35,7 @@ output_data_folder = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\calib\inputs")
 # define input image files within each folder
 sphere_file = sphere_data_folder / "Rad_Cal_AK10_2x1_A25_3ms_2012-01-01_00-48-06.hdr"  # import sphere DN raw data
 DC_file = DC_data_folder / "DARKREF_Rad_Cal_AK10_2x1_A25_3ms_2012-01-01_00-48-06.hdr"  # import Dark Current (DC) DN raw data
-lamp_file = lamp_data_folder / "AK10_labsphere.csv"  # import convolved lamp radiance in W m-2 nm-1 sr-1. This is provided by the sphere manufacturer and varies depending on the lamp used and aperture
+lamp_file = lamp_data_folder / "AK10_labsphere.csv"  # output, from previous code, import convolved lamp radiance in W m-2 nm-1 sr-1. This is provided by the sphere manufacturer and varies depending on the lamp used and aperture
 
 # define output files
 calib_coeff_IT_csv = output_data_folder / "calib_coeff_IT.csv"  # select your output file

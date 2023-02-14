@@ -292,3 +292,84 @@ def spectral_bin(spectral_array, bands, bin_size):
 # %% ##########################################################################
 
 # Boxcar Smoothing
+
+def gradient2_even(y, h=None, edge_order=1):
+    """
+    Return the 2nd-order gradient i.e.
+    2nd derivatives of y with n samples and k components.
+
+    The 2nd-order gradient is computed using second-order-accurate central differences
+    in the interior points and either first or second order accurate one-sided
+    (forward or backwards) differences at the boundaries.
+    The returned gradient hence has the same shape as the input array.
+
+    Parameters
+    ----------
+    y : 1d or 2d array_like
+        The array containing the samples. If 2d with shape (n,k),
+        n is the number of samples at least 2 while k is the number of
+        y series/components. 1d input is equivalent to 2d input with shape (n,1).
+    h : constant or 1d, optional
+        spacing between the y samples. Default unitary spacing for
+        all y components. Spacing can be specified using:
+
+            1. Single scalar spacing value for all y components.
+            2. 1d array_like of length k specifying the spacing for each y component
+
+    edge_order : {1, 2}, optional
+                 Order 1 means 3-point forward/backward finite differences
+                 are used to calculate the 2nd derivatves at the edge points while
+                 order 2 uses 4-point forward/backward finite differences.
+
+    Returns
+    ----------
+    d2y : 1d or 2d array
+        Array containing the 2nd derivatives. The output shape is the same as y.
+    """
+    if edge_order != 1 and edge_order != 2:
+        raise ValueError('edge_order must be 1 or 2.')
+    else:
+        pass
+
+    y = np.asfarray(y)
+    origshape = y.shape
+    if y.ndim != 1 and y.ndim != 2:
+        raise ValueError('y can only be 1d or 2d.')
+    elif y.ndim == 1:
+        y = np.atleast_2d(y).T
+    elif y.ndim == 2:
+        if y.shape[0] < 2:
+            raise ValueError('The number of y samples must be atleast 2.')
+        else:
+            pass
+    else:
+        pass
+    n, k = y.shape
+
+    if h is None:
+        h = 1.0
+    else:
+        h = np.asfarray(h)
+        if h.ndim != 0 and h.ndim != 1:
+            raise ValueError('h can only be 0d or 1d.')
+        elif h.ndim == 0:
+            pass
+        elif h.ndim == 1 and h.size != n:
+            raise ValueError('If h is 1d, it must have the same number as the components of y.')
+        else:
+            pass
+    d2y = np.zeros_like(y)
+    if n == 2:
+        pass
+    elif n == 3:
+        d2y[:] = (1 / h ** 2 * (y[0] - 2 * y[1] + y[2]))
+    else:
+        d2y = np.zeros_like(y)
+        d2y[1:-1] = 1 / h ** 2 * (y[:-2] - 2 * y[1:-1] + y[2:])
+        if edge_order == 1:
+            d2y[0] = 1 / h ** 2 * (y[0] - 2 * y[1] + y[2])
+            d2y[-1] = 1 / h ** 2 * (y[-1] - 2 * y[-2] + y[-3])
+        else:
+            d2y[0] = 1 / h ** 2 * (2 * y[0] - 5 * y[1] + 4 * y[2] - y[3])
+            d2y[-1] = 1 / h ** 2 * (2 * y[-1] - 5 * y[-2] + 4 * y[-3] - y[-4])
+    return d2y.reshape(origshape)
