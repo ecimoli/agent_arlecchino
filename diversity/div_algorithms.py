@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 import xarray as xr
-
+import dask.array as da
 # %% import HSS modules
 
 # %%
@@ -153,10 +153,43 @@ def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     :return: Array. Log density for each pixel in each voxel interval
     """
     kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
+
     kde.fit(kernel_group)
     density_pix = np.exp(kde.score_samples(cells_xr))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
+
+def kernel_density_pix_nan(kernel_group, cells_xr, bandwidth):
+    """
+    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
+
+    :param kernel: Array. Kernel to calculate the density for
+    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
+    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
+    :return: Array. Log density for each pixel in each voxel interval
+    """
+    kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
+    print(type(kernel_group))
+    # kernel_group = np.asarray(kernel_group)
+    # kernel_group = kernel_group.map(lambda x: x.dropna(dim='window'))
+    # kernel_group = kernel_group.dropna(dim='window')
+    kde.fit(kernel_group)
+    density_pix = np.exp(kde.score_samples(cells_xr))
+    # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
+    return density_pix
+
+def drop_nans(block):
+    # Create a boolean mask of where NaN values are located in the block
+    mask = np.isnan(block)
+    # Use the mask to filter out the NaN values in the block
+    return block[~mask]
+
+# Create a random Dask array with some NaN values
+x = da.from_array(np.random.random((10, 10)), chunks=(5, 5))
+x[2, 2] = np.nan
+
+# Use map_blocks to apply the `drop_nans` function to every block in the Dask array
+y = x.map_blocks(drop_nans, dtype=x.dtype)
 
 def kde_fric_pix(density_pix, norm=None, prob_thresh=None):
     """

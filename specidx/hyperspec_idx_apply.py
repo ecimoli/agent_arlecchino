@@ -102,7 +102,6 @@ print("Open browser and enter the following URL for Dask dashboard: " + str(clie
 t0 = time.perf_counter()
 
 if str(spectra_file).endswith(('.bsq', '.bil', '.dat')):
-
     if xarray:
         # open xarray with chunks creates a dask array
         img_array = load_envi_rioxr(hdr_file, spectra_file, band=1, x=300, y=300, x_label='longitude',
