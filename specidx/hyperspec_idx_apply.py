@@ -62,7 +62,7 @@ interp = False
 shadow_band = 600
 shadow_threshold = 0.05
 
-# define coarsening options
+# define coarsening options (m)
 spatial_res = 1
 native_res = 0.000624
 desired_res = 0.005

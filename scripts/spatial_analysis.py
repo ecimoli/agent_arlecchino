@@ -42,7 +42,7 @@ flatten_regress_img = regress_img_np.flatten()
 fig = plt.figure()
 fig.patch.set_facecolor('xkcd:white')
 
-sns.kdeplot(flatten_regress_img,  fill=True, common_norm=False, palette="husl",
+sns.kdeplot(flatten_regress_img,  fill=True, common_norm=False, palette="husl",color='lightblue',
    alpha=.5, linewidth=0)
 
 transect6 = samp_array.tail(14)

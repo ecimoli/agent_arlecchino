@@ -95,7 +95,10 @@ idx_array_fuc = idx_array[samp_array['Fuco:chla'].notna()]
 
 # %% preliminary plotting
 sns.set()
-spec_array.T.plot()
+sns.set_theme(style='white')
+sns.set_context("paper", font_scale=2.5)
+spec_array[40:100].T.plot()
+plt.legend([], [], frameon=False)
 
 plt.hist(samp_array['Chl-a(mg/m2)'], normed=True, alpha=0.5)
 sns.kdeplot(samp_array['Chl-a(mg/m2)'])

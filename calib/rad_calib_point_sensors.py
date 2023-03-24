@@ -19,6 +19,7 @@ from numpy import genfromtxt
 from pathlib import Path
 from scipy.signal import savgol_filter
 
+
 t0 = time.perf_counter()
 
 ##############################################################################
@@ -68,7 +69,7 @@ for i in range(len(int_times)):
 lamp_df = pd.concat(lamp_df, axis=1, ignore_index=True) 
 lamp_df = pd.DataFrame(data=lamp_df.values, columns=sphere_rad.columns, index=sphere_rad.index)
 
-int_times_append = pd.DataFrame({'col':int_times})
+int_times_append = pd.DataFrame({'col': int_times})
 for i in range(len(lamp_rad)):
     int_times_df.append(int_times_append)
 

@@ -8,7 +8,7 @@ voxel_size = size of the 3d voxel, i.e. number of points to sample in the kde
 prob_threshold = base probability threshold for TPD
 input_folder = folder containing input datasets
 
-by ec_lambda with adaptations from Bethany code
+by ec_lambda
 '''
 
 import numpy as np
@@ -26,21 +26,23 @@ import bottleneck
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits")
+in_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\UAS\permissive_min_smooth_0.6_0.8")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder with traits GeoTIFF data
-out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits\out")
+out_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\UAS\permissive_min_smooth_0.6_0.8\out")
 file_out_fric = out_dir / "ric_test.TIFF"  #
 file_out_fdiv = out_dir / "div_test.TIFF"  #
 file_out_feve = out_dir / "eve_test.TIFF"  #
+mask_out = out_dir / "nan_mask.TIFF"  #
+custom_mask_out = out_dir / "custom_nan_mask.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
-trait_2_file = str(in_dir / "Datt_Cab_proc.TIFF")  #
+trait_2_file = str(in_dir / "TO_proc.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
 # ... add more traits if needed
 
@@ -58,8 +60,8 @@ norm_max = 1.
 kernel_size = int(61)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 30
-long_stride = 30
+lat_stride = 15
+long_stride = 15
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
@@ -152,7 +154,11 @@ sav_gridcell_dim = kernels_xr.indexes["gridcell"]
 
 kernels_xr.coords['gridcell'] = np.linspace(0, kernels_xr.shape[0], kernels_xr.shape[0])
 
-kernels_xr = kernels_xr.fillna(0.01)
+# kernels_xr = kernels_xr.fillna(0.01)
+
+# ffill & mean approach
+# kernels_xr = kernels_xr.ffill(dim='gridcell')  # convert nans to zeros, temporary solution to interpolate nans
+kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell'))
 
 # kernels_xr = kernels_xr.chunk({'gridcell': 800, 'window': 900, 'traits': 3})  # change chunking if deemed necessary
 
@@ -233,6 +239,30 @@ kde_feve_map = kde_feve_uf.unstack('gridcell')
 # kde_feve_map = kde_feve_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 kde_feve_map.rio.to_raster(file_out_feve)
 kde_feve_map.plot()
+
+# %% Plot export an inverted nan-mask for
+# raw mask without coarsening
+is_nan = np.isnan(traits_xr.isel(traits=1))
+is_nan.plot()
+nan_mask = xr.DataArray(is_nan, dims=("latitude", "longitude"))
+nan_mask = nan_mask.where(~is_nan, other=-999)
+nan_mask_export = nan_mask.where(nan_mask != 0, np.nan)
+nan_mask_export.rio.to_raster(mask_out)
+nan_mask_export.plot()
+
+# Rich mask to account for NaNs to apply to richness and div
+traits_xr.isel(traits=1).plot()
+kde_fric_map = kde_fric_map.where(kde_fric_map > 0.04)  # restore NaN mask
+
+# coarsened mask
+coars_mask = np.isnan(traits_xr_norm.isel(traits=1).coarsen(latitude=lat_stride, longitude=long_stride, boundary="trim").mean())
+coars_mask = xr.DataArray(coars_mask, dims=("latitude", "longitude"))
+coars_mask = coars_mask.where(~is_nan, other=-999)
+coars_mask_export = coars_mask.where(nan_mask != 0, np.nan)
+coars_mask_export.rio.to_raster(coars_mask_out)
+coars_mask_export.plot()
+
+coars_mask.plot()
 
 # %% print stats
 # find original image centroid

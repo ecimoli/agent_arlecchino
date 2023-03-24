@@ -90,7 +90,7 @@ for i, txt in enumerate(types):
 # %%
 fig = plt.figure()
 fig.patch.set_facecolor('xkcd:white')
-sns.regplot(data = chla_df, x='LAUC', y='logChl-a(mg/m2)', scatter_kws={"color": "dimgray", 'alpha': 0.7, 's': 40}, line_kws={"color": "cornflowerblue"})
+sns.regplot(data = chla_df, x='LAUC', y='logChl-a(mg/m2)', scatter_kws={"color": "dimgray", 'alpha': 0.7, 's': 70}, line_kws={"color": "cornflowerblue"})
 
 # %% Variable Linear idx regression
 

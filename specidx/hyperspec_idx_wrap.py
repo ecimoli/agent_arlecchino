@@ -1836,91 +1836,119 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
 
 # TODO add first derivative AUC
 
-def f_ddR(spectral_array, w1, bands=None, client=None):
-    """
-derivatives, does not work for numpy yet
-    """
-    if isinstance(spectral_array, xr.DataArray):
-        if spectral_array.rio.crs == None:
-            spectral_array.rio.write_crs(4326, inplace=True)
-            ddR_array = spectral_array.differentiate('wavelength')  #
-            ddR_wave_slice = ddR_array.sel(wavelength=w1, method='nearest')
-            ddR_xda = client.compute(ddR_wave_slice)
-            # ddR_xda = ddR_xda.result()
-            ddR_xda.rio.write_crs(ddR_xda.rio.crs, inplace=True)
-            # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-            ddR_xda.rio.update_encoding(ddR_xda.encoding, inplace=True)
-            ddR_xda_np = ddR_xda.data
-            return ddR_xda_np
-        else:
-            ddR_array = spectral_array.differentiate('wavelength')  #
-            ddR_wave_slice = ddR_array.sel(wavelength=w1, method='nearest')
-            ddR_xda = client.compute(ddR_wave_slice)
-            # ddR_xda = ddR_xda.result()
-            ddR_xda.rio.write_crs(ddR_xda.rio.crs, inplace=True)
-            # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-            ddR_xda.rio.update_encoding(ddR_xda.encoding, inplace=True)
-            return ddR_xda
-    else:
-        # unfold data cube 3D to 2D
-        if isinstance(spectral_array, np.ndarray):
-            # unfold data cube 3D to 2D
-            unfold_spec = spectral_array.reshape(-1, len(bands))
-        else:
-            unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.columns.values)
-            samples = list(spectral_array.index.values)
-
-        # Assigns negative and zero values the minimum value found in the imager else continuum removal and
-        # interpolation functions dont work
-        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
-        unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
-
-        # crop spectral region where AUC will be applied
-        crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
-        # apply continuum removal
-        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
-
-        # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
-
-        if isinstance(spectral_array, np.ndarray):
-            AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-            return AUC
-        else:
-            AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC'])  # 1st row as the column names
-            return AUC
-
-def f_ddR_AUC(spectral_array, w1, w2, bands=None, client=None):
-        """
-    derivatives, does not work for numpy yet
-        """
-    if isinstance(spectral_array, xr.DataArray):
-        if spectral_array.rio.crs == None:
-            spectral_array.rio.write_crs(4326, inplace=True)
-            ddR_array = spectral_array.differentiate('wavelength')  #
-            peak = ddR_array.sel(wavelength=slice(w1, w2))
-            endpoints = peak.isel(wavelength=[0, -1])
-            continuum = endpoints.interp_like(peak, method='linear')
-            crs = 1 - (peak / continuum).clip(1e-8, 1)
-            ddR_AUC = crs.integrate('wavelength')  # / Apeak.max('W')
-            ddR_AUC_xda = client.compute(ddR_AUC)
-            ddR_AUC_xda = ddR_AUC_xda.result()
-            ddR_AUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-            ddR_AUC_xda_np = ddR_AUC_xda.data
-            return ddR_AUC_xda_np
-        else:
-            ddR_array = spectral_array.differentiate('wavelength')  #
-            peak = ddR_array.sel(wavelength=slice(w1, w2))
-            endpoints = peak.isel(wavelength=[0, -1])
-                continuum = endpoints.interp_like(peak, method='linear')
-                crs = 1 - (peak / continuum).clip(1e-8, 1)
-                ddR_AUC = crs.integrate('wavelength')  # / Apeak.max('W')
-                ddR_AUC_xda = client.compute(ddR_AUC)
-                ddR_AUC_xda = ddR_AUC_xda.result()
-                ddR_AUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-                return ddR_AUC_xda
-
+# def f_ddR(spectral_array, w1, bands=None, client=None):
+#     """
+# derivatives, does not work for numpy yet
+#     """
+#     if isinstance(spectral_array, xr.DataArray):
+#         if spectral_array.rio.crs == None:
+#             spectral_array.rio.write_crs(4326, inplace=True)
+#             ddR_array = spectral_array.differentiate('wavelength')  #
+#             ddR_wave_slice = ddR_array.sel(wavelength=w1, method='nearest')
+#             ddR_xda = client.compute(ddR_wave_slice)
+#             # ddR_xda = ddR_xda.result()
+#             ddR_xda.rio.write_crs(ddR_xda.rio.crs, inplace=True)
+#             # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+#             ddR_xda.rio.update_encoding(ddR_xda.encoding, inplace=True)
+#             ddR_xda_np = ddR_xda.data
+#             return ddR_xda_np
+#         else:
+#             ddR_array = spectral_array.differentiate('wavelength')  #
+#             ddR_wave_slice = ddR_array.sel(wavelength=w1, method='nearest')
+#             ddR_xda = client.compute(ddR_wave_slice)
+#             # ddR_xda = ddR_xda.result()
+#             ddR_xda.rio.write_crs(ddR_xda.rio.crs, inplace=True)
+#             # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+#             ddR_xda.rio.update_encoding(ddR_xda.encoding, inplace=True)
+#             return ddR_xda
+#     else:
+#         # unfold data cube 3D to 2D
+#         if isinstance(spectral_array, np.ndarray):
+#             # unfold data cube 3D to 2D
+#             unfold_spec = spectral_array.reshape(-1, len(bands))
+#         else:
+#             unfold_spec = spectral_array.to_numpy()
+#             bands = list(spectral_array.columns.values)
+#             samples = list(spectral_array.index.values)
+#
+#         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
+#         # interpolation functions dont work
+#         min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+#         unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
+#
+#         # crop spectral region where AUC will be applied
+#         crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
+#         # apply continuum removal
+#         cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
+#
+#         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+#         AUC = np.trapz(cr_unfold_spec, bands, axis=1)
+#
+#         if isinstance(spectral_array, np.ndarray):
+#             AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+#             return AUC
+#         else:
+#             AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC'])  # 1st row as the column names
+#             return AUC
+#
+# def f_ddR_AUC(spectral_array, w1, w2, bands=None, client=None):
+#     """
+# derivatives, does not work for numpy yet
+#     """
+#     if isinstance(spectral_array, xr.DataArray):
+#          if spectral_array.rio.crs == None:
+#             spectral_array.rio.write_crs(4326, inplace=True)
+#             ddR_array = spectral_array.differentiate('wavelength')  #
+#             peak = ddR_array.sel(wavelength=slice(w1, w2))
+#             endpoints = peak.isel(wavelength=[0, -1])
+#             continuum = endpoints.interp_like(peak, method='linear')
+#             crs = 1 - (peak / continuum).clip(1e-8, 1)
+#             ddR_AUC = crs.integrate('wavelength')  # / Apeak.max('W')
+#             ddR_AUC_xda = client.compute(ddR_AUC)
+#             ddR_AUC_xda = ddR_AUC_xda.result()
+#             ddR_AUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+#             ddR_AUC_xda_np = ddR_AUC_xda.data
+#             return ddR_AUC_xda_np
+#         else:
+#             ddR_array = spectral_array.differentiate('wavelength')  #
+#             peak = ddR_array.sel(wavelength=slice(w1, w2))
+#             endpoints = peak.isel(wavelength=[0, -1])
+#             continuum = endpoints.interp_like(peak, method='linear')
+#             crs = 1 - (peak / continuum).clip(1e-8, 1)
+#             ddR_AUC = crs.integrate('wavelength')  # / Apeak.max('W')
+#             ddR_AUC_xda = client.compute(ddR_AUC)
+#             ddR_AUC_xda = ddR_AUC_xda.result()
+#             ddR_AUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+#             return ddR_AUC_xda
+#     else:
+#         # unfold data cube 3D to 2D
+#         if isinstance(spectral_array, np.ndarray):
+#             # unfold data cube 3D to 2D
+#             unfold_spec = spectral_array.reshape(-1, len(bands))
+#         else:
+#             unfold_spec = spectral_array.to_numpy()
+#             bands = list(spectral_array.columns.values)
+#             samples = list(spectral_array.index.values)
+#
+#         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
+#         # interpolation functions dont work
+#         min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+#         unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
+#
+#         # crop spectral region where AUC will be applied
+#         crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
+#         # apply continuum removal
+#         cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
+#
+#         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
+#         AUC = np.trapz(cr_unfold_spec, bands, axis=1)
+#
+#         if isinstance(spectral_array, np.ndarray):
+#             AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+#             return AUC
+#         else:
+#             AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC'])  # 1st row as the column names
+#             return AUC
 
 # # %% ##########################################################################
 # normalized difference nitrogen index (NDNI, Serrano et al., 2002), normalized difference

@@ -52,8 +52,6 @@ out_image=np.zeros((master.shape[0],master.shape[1]))
 
 #forest = joblib.load('D:\HS-RFM\model\HW_Cab_model.pkl')
 
-
-
 locations=np.zeros((10000,2))
 input_data=np.zeros((10000,nbands+3))
 i_count=0 
