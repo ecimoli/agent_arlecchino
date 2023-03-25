@@ -68,7 +68,7 @@ prob_thresh = float(2)
 cell_size = (norm_max - norm_min) / n_cells
 ndim = 3
 kernel_nan_thresh = None
-nan_fill_value = 0.01
+nan_fill_value = [0.01, 0.01, 0.01] # add more per each trait
 
 # dask array chunking
 band = 3
@@ -85,9 +85,12 @@ GTiff_stack(trait_1_file, trait_2_file, trait_3_file, outfile=outfile, model=tra
 
 traits_xr = load_traits_rioxr(outfile, traits=trait_names)
 
-#fill nan with minium trait value value
+#fill nan with minium trait value
+filled_data = xr.DataArray(np.apply_along_axis(lambda x: np.nan_to_num(x, nan=np.nanmean(x)), nan_fill_value[0], traits_xr ))
 
 
+
+traits_xr.isnull()
 
 traits_xr_norm = xr.apply_ufunc(normalise_traits_xr, traits_xr.groupby('traits'), dask='parallelized', keep_attrs=True,
                                 kwargs={"percentiles": percentiles})
