@@ -11,11 +11,7 @@ __version__ = '0.1'
 
 import numpy as np
 from dask.distributed import performance_report
-from data_imp.numpy_imp import *
 from specidx.hyperspec_idx_wrap import *
-from modules.visual import *
-from data_imp.xarray_imp import *
-from modules.filters_xr import *
 from modules.spec_func import *
 from modules.utilities_xr import *
 
@@ -51,7 +47,7 @@ nan2zero = False
 ref_norm = 0
 
 # define if smoothing
-smoothing = 1
+smoothing = 0
 savgol_window = 5
 savgol_polyorder = 3
 

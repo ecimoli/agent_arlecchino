@@ -5,27 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/calib/inputs/output/DC.pdf" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/inputs/output/calib_coef_AVG.pdf" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/inputs/output/calib_coeff_IT.csv" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/inputs/output/calib_coeff_IT.pdf" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/inputs/output/lamp.pdf" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/inputs/output/sensor_response.pdf" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/calib/inputs/output/sphere.pdf" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_traits/out/div_test.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_traits/out/ric_test.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_traits/out/stacked_traits_3d.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_traits/out/stacked_traits_3d_norm.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/copy_specidx.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/calib/rad_calib_point_sensors.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/rad_calib_point_sensors.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/calib/rad_calib_pushbroom.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/rad_calib_pushbroom.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/dataset_prepare.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/dataset_prepare.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/linear_regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/linear_regress.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/rfm_img_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/rfm_img_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/spatial_analysis.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/spatial_analysis.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -481,14 +464,8 @@
       <workItem from="1679197521253" duration="593000" />
       <workItem from="1679282251514" duration="621000" />
       <workItem from="1679287274469" duration="15143000" />
-      <workItem from="1679619823090" duration="2297000" />
-    </task>
-    <task id="LOCAL-00007" summary="std upload">
-      <created>1634076625652</created>
-      <option name="number" value="00007" />
-      <option name="presentableId" value="LOCAL-00007" />
-      <option name="project" value="LOCAL" />
-      <updated>1634076625652</updated>
+      <workItem from="1679619823090" duration="13809000" />
+      <workItem from="1679700331492" duration="2617000" />
     </task>
     <task id="LOCAL-00008" summary="std upload">
       <created>1634106807264</created>
@@ -826,7 +803,14 @@
       <option name="project" value="LOCAL" />
       <updated>1676613096362</updated>
     </task>
-    <option name="localTasksCounter" value="56" />
+    <task id="LOCAL-00056" summary="std upload">
+      <created>1679622212584</created>
+      <option name="number" value="00056" />
+      <option name="presentableId" value="LOCAL-00056" />
+      <option name="project" value="LOCAL" />
+      <updated>1679622212584</updated>
+    </task>
+    <option name="localTasksCounter" value="57" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

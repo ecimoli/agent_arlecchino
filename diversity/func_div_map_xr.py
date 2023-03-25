@@ -26,19 +26,19 @@ import bottleneck
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\UAS\permissive_min_smooth_0.6_0.8")
+in_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
-# select folder with traits GeoTIFF data
-out_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\UAS\permissive_min_smooth_0.6_0.8\out")
+# select folder and files names for the outputs
+out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits\out")
+native_nan_mask_out = out_dir / "nan_mask.TIFF"  #
+custom_nan_mask_out = out_dir / "custom_nan_mask.TIFF"  #
 file_out_fric = out_dir / "ric_test.TIFF"  #
 file_out_fdiv = out_dir / "div_test.TIFF"  #
 file_out_feve = out_dir / "eve_test.TIFF"  #
-mask_out = out_dir / "nan_mask.TIFF"  #
-custom_mask_out = out_dir / "custom_nan_mask.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -60,8 +60,8 @@ norm_max = 1.
 kernel_size = int(61)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 15
-long_stride = 15
+lat_stride = 20
+long_stride = 20
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
@@ -84,6 +84,10 @@ print("Open browser and enter the following URL for Dask dashboard: " + str(clie
 GTiff_stack(trait_1_file, trait_2_file, trait_3_file, outfile=outfile, model=trait_1_file)
 
 traits_xr = load_traits_rioxr(outfile, traits=trait_names)
+
+#fill nan with minium trait value value
+
+
 
 traits_xr_norm = xr.apply_ufunc(normalise_traits_xr, traits_xr.groupby('traits'), dask='parallelized', keep_attrs=True,
                                 kwargs={"percentiles": percentiles})
@@ -154,7 +158,7 @@ sav_gridcell_dim = kernels_xr.indexes["gridcell"]
 
 kernels_xr.coords['gridcell'] = np.linspace(0, kernels_xr.shape[0], kernels_xr.shape[0])
 
-# kernels_xr = kernels_xr.fillna(0.01)
+kernels_xr = kernels_xr.fillna(0.01)
 
 # ffill & mean approach
 # kernels_xr = kernels_xr.ffill(dim='gridcell')  # convert nans to zeros, temporary solution to interpolate nans
@@ -183,6 +187,8 @@ tdiff = t1 - t0
 kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_names(["latitude", "longitude"]))
 
 # %% Apply functional metrics to kernels by groups
+
+
 # %% Plot export FRic
 kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              kernel_density.groupby('gridcell'),
