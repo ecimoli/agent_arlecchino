@@ -33,12 +33,11 @@ if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder and files names for the outputs
-out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits\out")
-native_nan_mask_out = out_dir / "nan_mask.TIFF"  #
-custom_nan_mask_out = out_dir / "custom_nan_mask.TIFF"  #
-file_out_fric = out_dir / "ric_test.TIFF"  #
-file_out_fdiv = out_dir / "div_test.TIFF"  #
-file_out_feve = out_dir / "eve_test.TIFF"  #
+out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_traits\out") #
+nan_mask_out = out_dir / "nan_mask.TIFF"  #
+file_out_fric = out_dir / "ric_test_mean.TIFF"  #
+file_out_fdiv = out_dir / "div_test_mean.TIFF"  #
+file_out_feve = out_dir / "eve_test_mean.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -67,8 +66,8 @@ percentiles = (0.5, 99.5)
 prob_thresh = float(2)
 cell_size = (norm_max - norm_min) / n_cells
 ndim = 3
-kernel_nan_thresh = None
-nan_fill_value = [0.01, 0.01, 0.01] # add more per each trait
+kernel_nan_thresh = 70 # percentage of non-NaN pixels inside a kernel beyond which calculating the kernel TPD is omitted.
+nan_fill_value = 0.01
 
 # dask array chunking
 band = 3
@@ -85,12 +84,8 @@ GTiff_stack(trait_1_file, trait_2_file, trait_3_file, outfile=outfile, model=tra
 
 traits_xr = load_traits_rioxr(outfile, traits=trait_names)
 
-#fill nan with minium trait value
-filled_data = xr.DataArray(np.apply_along_axis(lambda x: np.nan_to_num(x, nan=np.nanmean(x)), nan_fill_value[0], traits_xr ))
-
-
-
-traits_xr.isnull()
+plt.figure()
+traits_xr.isel(traits=0).plot()
 
 traits_xr_norm = xr.apply_ufunc(normalise_traits_xr, traits_xr.groupby('traits'), dask='parallelized', keep_attrs=True,
                                 kwargs={"percentiles": percentiles})
@@ -115,16 +110,18 @@ rolling_window = traits_xr.rolling(latitude=kernel_size, longitude=kernel_size,
 window_construct = rolling_window.construct(latitude='x_window', longitude='y_window',
                                             stride={'latitude': lat_stride, 'longitude': long_stride})
 
+# threshold aims to drop empty areas at the boundaries of the raster, can add thresh
 kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose(
     'gridcell', 'window', 'traits').dropna('gridcell', how='all',
-                                           thresh=kernel_nan_thresh)  # dropna aims to drop empty areas at the boundaries of the raster, can add thresh
+                                           thresh=((kernel_nan_thresh * kernel_size**2)/100))
 
 # %% plotting
 traits_np = traits_xr.values.T
 traits_np = np.transpose(traits_xr.values, (1, 0, 2))
 
 # plot check per trait
-traits_xr_norm.isel(traits=1).plot()
+plt.figure()
+traits_xr_norm.isel(traits=2).plot()
 
 # plot scatter of image (max 3d)
 trait_scatter(traits_np[:, :, :])  # select range of pixels in the image
@@ -161,11 +158,10 @@ sav_gridcell_dim = kernels_xr.indexes["gridcell"]
 
 kernels_xr.coords['gridcell'] = np.linspace(0, kernels_xr.shape[0], kernels_xr.shape[0])
 
-kernels_xr = kernels_xr.fillna(0.01)
 
-# ffill & mean approach
-# kernels_xr = kernels_xr.ffill(dim='gridcell')  # convert nans to zeros, temporary solution to interpolate nans
-kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell'))
+# kernels_xr = kernels_xr.fillna(0.001) # defined value
+kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell')) # mean within each kernel
+# kernels_xr = kernels_xr.ffill(dim='gridcell')  # ffill & mean approach
 
 # kernels_xr = kernels_xr.chunk({'gridcell': 800, 'window': 900, 'traits': 3})  # change chunking if deemed necessary
 
@@ -191,7 +187,6 @@ kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_name
 
 # %% Apply functional metrics to kernels by groups
 
-
 # %% Plot export FRic
 kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              kernel_density.groupby('gridcell'),
@@ -208,8 +203,12 @@ kde_fric_map = kde_fric_uf.unstack('gridcell')
 
 
 traits_xr.isel(traits=1).plot()
-kde_fric_map = kde_fric_map.where(kde_fric_map > 0.04)  # restore NaN mask
+plt.figure()
 kde_fric_map.plot()
+mask_nan = kde_fric_map.where(kde_fric_map)  # restore NaN mask
+plt.figure()
+mask_nan.plot()
+nan_mask = xr.DataArray(mask_nan, dims=("latitude", "longitude"))
 
 kde_fric_map.rio.to_raster(file_out_fric)
 # %% Plot export FDiv
@@ -228,7 +227,10 @@ kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
 # kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
 # kde_fdiv_map = kde_fdiv_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 
-kde_fdiv_map = kde_fdiv_map.where(kde_fdiv_map > 0.2)
+div_masked = kde_fdiv_map.where(np.isfinite(mask_nan), np.nan)
+plt.figure()
+div_masked.plot()
+
 kde_fdiv_map.plot()
 kde_fdiv_map.rio.to_raster(file_out_fdiv)
 
@@ -248,30 +250,6 @@ kde_feve_map = kde_feve_uf.unstack('gridcell')
 # kde_feve_map = kde_feve_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
 kde_feve_map.rio.to_raster(file_out_feve)
 kde_feve_map.plot()
-
-# %% Plot export an inverted nan-mask for
-# raw mask without coarsening
-is_nan = np.isnan(traits_xr.isel(traits=1))
-is_nan.plot()
-nan_mask = xr.DataArray(is_nan, dims=("latitude", "longitude"))
-nan_mask = nan_mask.where(~is_nan, other=-999)
-nan_mask_export = nan_mask.where(nan_mask != 0, np.nan)
-nan_mask_export.rio.to_raster(mask_out)
-nan_mask_export.plot()
-
-# Rich mask to account for NaNs to apply to richness and div
-traits_xr.isel(traits=1).plot()
-kde_fric_map = kde_fric_map.where(kde_fric_map > 0.04)  # restore NaN mask
-
-# coarsened mask
-coars_mask = np.isnan(traits_xr_norm.isel(traits=1).coarsen(latitude=lat_stride, longitude=long_stride, boundary="trim").mean())
-coars_mask = xr.DataArray(coars_mask, dims=("latitude", "longitude"))
-coars_mask = coars_mask.where(~is_nan, other=-999)
-coars_mask_export = coars_mask.where(nan_mask != 0, np.nan)
-coars_mask_export.rio.to_raster(coars_mask_out)
-coars_mask_export.plot()
-
-coars_mask.plot()
 
 # %% print stats
 # find original image centroid
@@ -456,24 +434,3 @@ drop_density_pix = np.exp(drop_kde.score_samples(cells_xr))
 drop_test_pixel = kernel_density_pix_nan(group_test, cells_xr, bandwidth)
 
 np.array_equal(density_pix, drop_density_pix)
-
-# %% padding approach
-
-# padding to support edges issues, pads every edge values according to the method selected
-
-pad_calc = (kernel_size - 1) / 2
-lat_pad = int(pad_calc)
-long_pad = int(pad_calc)
-mode_pad = 'minimum'
-
-# padding at edges if needed
-# stores edges of polygon to remove later
-# lat_1 = traits_xr.coords['latitude'][0].to_numpy()
-# lat_2 = traits_xr.coords['latitude'][len(traits_xr.coords['latitude']) - 1].to_numpy()
-# long_1 = traits_xr.coords['longitude'][0].to_numpy()
-# long_2 = traits_xr.coords['longitude'][len(traits_xr.coords['longitude']) - 1].to_numpy()
-#
-# traits_xr.isel(traits=1).plot()
-# traits_xr = traits_xr.pad(longitude=long_pad, latitude=lat_pad, mode=mode_pad)
-# plt.figure()
-# traits_xr.isel(traits=1).plot()
