@@ -18,55 +18,6 @@ start = time.time()
 np.set_printoptions(suppress=True)
 
 
-def calculate_kde(rescale_option="normalise", cutoff_percentile=(0.5, 99.5), kernel_size=3, bandwidth=0.05,
-                  prob_thresh=2, voxel_size=10, in_dir=None):
-    """
-    This function acts as a wrapper around the main processing workflow. It parses the key input variables to a subprocess
-    that executes via the command line. This allows for the workflow to be more easily imported and reused in other scripts.
-    It also allows for more control over the input variables without needing to alter the main script body, which can lead
-    to errors.
-
-    :param rescale_option: Method to use for image scaling. Available options are given in 'norm_options' list. String.
-    :param cutoff_percentile: Lower and upper bounds to use when rescaling to pre-defined range. Input values must be floats. Tuple.
-    :param kernel_size: Size of the kernel used in the density estimator. Kernel will be nxn pixels. Integer.
-    :param bandwidth: Bandwidth value to use in the density estimator. Controls the degree of smoothing. Float.
-    :param prob_thresh: Minimum value taken as acceptable in the final trait probability distribution. Float or integer.
-    :param voxel_size: Size of the voxel space to generate, represents the number of intervals to sample in the distribution space. Integer
-    :param in_dir: Path to directory containing the required input files. Will also be used as the output subdirectory.
-    :return:
-    """
-    # check that the rescaling option is valid
-    norm_options = ["normalise", "cutoff", "rescale", "standardise"]
-    if not rescale_option in norm_options:
-        raise ValueError("Invalid rescaling option, please select from %s" % norm_options)
-    if in_dir == None:
-        # have to give a folder
-        raise ValueError("in_dir (input folder) must be given")
-    else:
-        # replace all back slashes with a forward slash, removes issues with escapes
-        in_dir = in_dir.replace('\\', '/')
-    # parse the arguments to the main function that will run by a command line subprocess (see main doc for info)
-    subprocess.run(
-        [sys.executable, "Processing.py", rescale_option, str(cutoff_percentile[0]), str(cutoff_percentile[1]),
-         str(kernel_size), str(bandwidth), str(voxel_size), str(prob_thresh), in_dir])
-    return
-
-
-def generate_voxel(voxel_size, min, max, ndim):
-    """
-    Generates a 3D voxel space that represents regularly spaced intervals along a dimension.
-    Values represent each possible combination of values between the number of input axes.
-
-    :param voxel_size:
-    :param ndim: number of input variables (number of input files originally)
-    :return: Array. N-dimensional array
-    """
-    voxrange = np.linspace(min, max, voxel_size + 1)
-    voxmesh = np.array(np.meshgrid(*[voxrange] * ndim))
-    voxgrid = voxmesh.T.reshape(-1, ndim)
-    return voxgrid, voxmesh
-
-
 def generate_ndcell_xr(n_cells, min, max, ndim, trait_names):
     """
     Generates a 3D voxel space that represents regularly spaced intervals along a dimension.
@@ -83,27 +34,6 @@ def generate_ndcell_xr(n_cells, min, max, ndim, trait_names):
     cells_xr = xr.DataArray(cells, dims=['nd_cell', 'traits'],
                             coords={'nd_cell': cells_label, 'traits': trait_names})
     return cells_xr
-
-
-def kernel_density(kernel, kernel_bandwidth, voxgrid):
-    """
-    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
-
-    :param kernel: Array. Kernel to calculate the density for
-    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
-    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
-    :return: Array. Log density for each pixel in each voxel interval
-    """
-    kde = KernelDensity(kernel='gaussian', bandwidth=kernel_bandwidth)
-    holding_array = np.zeros((voxgrid.shape[0], kernel.shape[-1]))
-    # Keeping the for loop here is marginally faster than using apply_along_axis, so it's here for now
-    for pix in list(range(kernel.shape[-1])):
-        sub_array = kernel[:, :, pix].T
-        kde.fit(sub_array)
-        holding_array[:, pix] = np.exp(kde.score_samples(voxgrid))
-    # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-    return holding_array
-
 
 def kernel_density_xr(kernels_xr, cells_xr, bandwidth):
     """
@@ -124,25 +54,6 @@ def kernel_density_xr(kernels_xr, cells_xr, bandwidth):
     return density_pix
 
 
-def kernel_density_pix_nan(kernel_group, cells_xr, bandwidth, n_nan):
-    """
-    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
-
-    :param kernel: Array. Kernel to calculate the density for
-    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
-    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
-    :return: Array. Log density for each pixel in each voxel interval
-    """
-    kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
-    if np.count_nonzero(np.isnan(kernel_group)) > n_nan:
-        return np.full(len(cells_xr), np.nan)
-    else:
-        kernel_group[np.isnan(kernel_group)] = 0.01
-        kde.fit(kernel_group)
-        density_pix = np.exp(kde.score_samples(cells_xr))
-        # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-        return density_pix
-
 def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     """
     Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
@@ -158,38 +69,6 @@ def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     density_pix = np.exp(kde.score_samples(cells_xr))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
     return density_pix
-
-def kernel_density_pix_nan(kernel_group, cells_xr, bandwidth):
-    """
-    Calculates the kernel density estimate and returns the log density for each pixel in each voxel interval
-
-    :param kernel: Array. Kernel to calculate the density for
-    :param kernel_bandwidth: Float/Integer. Factor used to smooth the KDE
-    :param voxgrid: Array. Voxel space representing a sample of the probability space, density is fit through this space
-    :return: Array. Log density for each pixel in each voxel interval
-    """
-    kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
-    print(type(kernel_group))
-    # kernel_group = np.asarray(kernel_group)
-    # kernel_group = kernel_group.map(lambda x: x.dropna(dim='window'))
-    # kernel_group = kernel_group.dropna(dim='window')
-    kde.fit(kernel_group)
-    density_pix = np.exp(kde.score_samples(cells_xr))
-    # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel
-    return density_pix
-
-def drop_nans(block):
-    # Create a boolean mask of where NaN values are located in the block
-    mask = np.isnan(block)
-    # Use the mask to filter out the NaN values in the block
-    return block[~mask]
-
-# Create a random Dask array with some NaN values
-x = da.from_array(np.random.random((10, 10)), chunks=(5, 5))
-x[2, 2] = np.nan
-
-# Use map_blocks to apply the `drop_nans` function to every block in the Dask array
-y = x.map_blocks(drop_nans, dtype=x.dtype)
 
 def kde_fric_pix(density_pix, norm=None, prob_thresh=None):
     """
@@ -212,7 +91,6 @@ def kde_fric_pix(density_pix, norm=None, prob_thresh=None):
         return fric_cell
     elif norm == 100:
         return fric_perc
-
 
 def kde_feve_pix(density_pix, ndim, n_cells, prob_thresh=None):
     """
@@ -269,27 +147,6 @@ def kde_fdiv_pix(density_pix, cells_xr, ndim, n_cells, prob_thresh=None):
     # final divergence metric  Carmona 2019 eq 9
     divergence_pix = (delta_diff + mean_dist_pix_kernel) / (delta_diff_abs + mean_dist_pix_kernel)
     return divergence_pix
-
-
-def calculate_kde_fric(density, norm=None, prob_thresh=None):
-    """
-    Calculates the functional richness index
-
-    :param density: Array. Calculated kernel density estimate for a pixel given as a log density
-    :param prob: User defined probability threshold
-    :return: Float. Functional Richness value for pixel
-    """
-    if prob_thresh is None:
-        prob_thresh = 0
-
-    if norm is None:
-        fric = density.where(density > prob_thresh).count(axis=0)
-    elif norm == 1:
-        fric = density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)
-    elif norm == 100:
-        fric = (density.where(density > prob_thresh).count(axis=0) / np.count_nonzero(density > 0, axis=0)) * 100
-
-    return fric
 
 
 def calculate_kde_feve(density, ndim, n_cells, prob_thresh=None):
@@ -469,53 +326,3 @@ def convex_hull_fdiv(stack, colormap=None):
 # species based on clustering of
 # the reflectance signal.Feret and Asner
 # (2014)
-
-
-if __name__ == '__main__':
-    # set up an argument parser for the cmd line execution (sorry :()
-    parser = argparse.ArgumentParser(description='Parser for key variables to use')
-    parser.add_argument('rescale_method', type=str, help='Method you want to use to rescale')
-    parser.add_argument('cutoff', nargs="+", action='append', help='Cutoff threshold for normalisation as a tuple')
-    parser.add_argument('kernel_size', type=int)
-    parser.add_argument('bandwidth', type=float, help='bandwidth for kernel density estimation (smoothing parameter)')
-    parser.add_argument('voxel_size', type=int, help='size of the 3d voxel, i.e. number of points to sample in the kde')
-    parser.add_argument('prob_threshold', type=int, help='base probability threshold for TPD')
-    parser.add_argument('input_folder', type=str, help='folder containing input datasets')
-    args = parser.parse_args()
-    print(args)
-
-    # write the args to variables which we can use in processing
-    kernel_size = int(args.kernel_size)
-    bandwidth = float(args.bandwidth)
-    voxel_size = int(args.voxel_size)
-    scaling_method = args.rescale_method
-    # unpack and convert to a tuple of floats
-    cutoff = tuple(float(x) for x in args.cutoff[0])
-    prob_thresh = float(args.prob_threshold)
-    in_dir = args.input_folder
-    if not os.path.exists(os.path.join(in_dir, 'out')):
-        os.mkdir(os.path.join(in_dir, 'out'))
-    # run the data management subroutine to get the data ready to process
-    from diversity import data_manager
-
-    data, profile = data_manager.prepare_datasets(in_dir, scaling_method, cutoff, kernel_size)
-
-    # generate voxel space to fit the data through, ndim is represented in dimension 1 of each array chunk
-    voxel = generate_voxel(voxel_size, data[0].shape[0])
-    # Create a pool to run process
-    pool = mp.Pool(processes=mp.cpu_count())  # this pool will have the same number of processes as we have CPUs
-    # this notation unpacks the list and sends the tuple of arguments to a subprocess operating on a CPU node
-    log_density = pool.starmap(kernel_density, [(x, bandwidth, voxel) for x in data])
-    # calculate the key functional traits and write to raster files
-    functional_richness = pool.starmap(calculate_fric, [(x, prob_thresh) for x in log_density])
-    data_manager.write_files_out(functional_richness, profile, kernel_size,
-                                 os.path.join(in_dir, 'out', 'functional_richness.tif'))
-    functional_evenness = pool.starmap(calculate_fre, [(x, voxel_size) for x in log_density])
-    data_manager.write_files_out(functional_evenness, profile, kernel_size,
-                                 os.path.join(in_dir, 'out', 'functional_evenness.tif'))
-    functional_diversity = pool.starmap(calculate_fdev, [(x, prob_thresh, voxel, kernel_size) for x in log_density])
-    data_manager.write_files_out(functional_diversity, profile, kernel_size,
-                                 os.path.join(in_dir, 'out', 'functional_diversity.tif'))
-    print("Completed processing in %.3f seconds" % (time.time() - start))
-    # close off multiprocessing pool
-    pool.close()

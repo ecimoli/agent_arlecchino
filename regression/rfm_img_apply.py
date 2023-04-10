@@ -16,13 +16,13 @@ import gdal
 # from sklearn.externals import joblib
 
 # read im master image
-image_dir = "D:/ASPA_POND_NO_GOOD"
-data_dir =  "D:/ASPA_POND_NO_GOOD"
+image_dir = r"F:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\calibrations"
+data_dir = r"F:\2019_Cape_Evans_data\2018-19_processed_data\regress\rfm_regress"
  
-filename= image_dir+"/pass6_refl.hdr" 
-filename2= image_dir+"/pass6_refl.dat"
-outfilename= image_dir+"/pass6_moisture.hdr"
-outfilename2= image_dir+"/pass6_moisture.img"
+filename = image_dir+"/pass6_refl.hdr"
+filename2 = image_dir+"/pass6_refl.dat"
+outfilename = image_dir+"/pass6_moisture.hdr"
+outfilename2 = image_dir+"/pass6_moisture.img"
 
 dataset1 = gdal.Open(filename2)
 projection = dataset1.GetProjection()

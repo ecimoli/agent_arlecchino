@@ -25,17 +25,17 @@ from sklearn.ensemble import RandomForestRegressor
 # %% Read data
 
 # define folders
-data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\rfm_regress")
-spec_file = data_folder_in / "rfm_chla_spectra.csv"
-outfile_csv = data_folder_in / "rfm_coeff.csv"  # select your output file with model info
+data_folder_in = Path(r"F:\2019_Cape_Evans_data\2018-19_processed_data\regress\rfm_regress")
+spec_file = data_folder_in / "rfm_fuc_dR_spectra.csv"
+outfile_csv = data_folder_in / "rfm_fuc_dR_coeff.csv"  # select your output file with model info
 # import files
 os.chdir(data_folder_in)
 data = pd.read_csv(spec_file, sep=',', index_col=0)
-data = np.genfromtxt('rfm_chla_spectra.csv', delimiter=',',skip_header=1)
-data = np.genfromtxt('rfm_input.csv', delimiter=',',skip_header=1)
+data = np.genfromtxt('rfm_fuc_dR_spectra.csv', delimiter=',', skip_header=1)
+#data = np.genfromtxt('rfm_input.csv', delimiter=',', skip_header=1)
 data = np.delete(data, 0, 1)
 
-outmodel = 'model.pkl'
+outmodel = 'model_fuc_dR_rfm.pkl'
 
 # %% RUN MODEL
 
@@ -52,9 +52,9 @@ print(num_vars, num_sites)
 # print(y.shape)
 
 # Set output file
-f = open('performance.csv', 'w')
+f = open('performance_fuco_rfm.csv', 'w')
 
-num_iterations = 5
+num_iterations = 10
 best_score = 0.0
 best_rmse = 99.0
 best_r2 = 0.0
@@ -122,11 +122,11 @@ for itera in range(0, num_iterations):
         best_y_test = y_test
         print(itera)
 
-    #            f.write("     ")
+    # f.write("     ")
     print(rmse, model.score(x_test, y_test), itera)
     # for j in range(x_train.shape[1]):
     #     f.write("%f, " % (importances[j]))
-    # f.write("\n")    
+    #     f.write("\n")
 
 f.close()
 
@@ -134,10 +134,10 @@ joblib.dump(best_model, outmodel)
 
 print(np.mean(rmses))
 
-model = best_model
-importances = model.feature_importances_
-expected = best_y_test
-predicted = model.predict(best_x_test)
+# model = best_model
+# importances = model.feature_importances_
+# expected = best_y_test
+# predicted = model.predict(best_x_test)
 
 # predicted_test = model.predict(X_t)
 
@@ -149,7 +149,7 @@ predicted = model.predict(best_x_test)
 # slope, intercept, r_value, p_value, std_err = scipy.stats.linregress(ground,sky)
 # print(r_value)
 # a, b = np.polyfit(ground,sky, 1)
-# plt.scatter(ground,sky)    
+# plt.scatter(ground,sky)
 # plt.plot(ground, a*ground+b)
 # plt.show()
 
@@ -159,7 +159,7 @@ predicted = model.predict(best_x_test)
 
 # print(rmse)
 # print(best_score)
-f = open('results.csv', 'w')
+f = open('results_pcsc.csv', 'w')
 # f.write(expected)
 # f.write(predicted)
 
@@ -171,10 +171,6 @@ f = open('results.csv', 'w')
 # for j in range(int(predicted_test.shape[0]/2)):
 #    print(j,j+24)
 # f.write("%s,%f,%f,%f\n" % ("test",predicted_test[j],predicted_test[j+29],sponges[j]))
-
-
-for j in range(x_train.shape[1]):
-    f.write("%f\n" % (importances[j]))
 
 # f.write("\n")
 # for j in range(X.shape[1]):

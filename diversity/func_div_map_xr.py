@@ -11,7 +11,6 @@ input_folder = folder containing input datasets
 by Emiliano Cimoli @EC_lambda
 '''
 
-import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from dask.distributed import Client
@@ -19,10 +18,6 @@ from diversity.data_manager import *
 from diversity.div_algorithms import *
 from data_imp.xarray_imp import *
 from modules.visual import trait_rgb, trait_composite, trait_hist, trait_scatter, kde_plot
-from scipy import stats
-import rioxarray
-import xarray
-import bottleneck
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
@@ -36,15 +31,15 @@ if not os.path.exists(os.path.join(in_dir, 'out')):
 out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set\out")
 
 nan_mask_out = out_dir / "nan_mask.TIFF"  #
-file_out_fric = out_dir / "ric_005_20.TIFF"  #
-file_out_fdiv = out_dir / "div_005_20.TIFF"  #
-file_out_feve = out_dir / "eve_test_mean.TIFF"  #
+file_out_fric = out_dir / "ric_61_005_20_10_2_70.TIFF"  #
+file_out_fdiv = out_dir / "div_61_005_20_10_2_70.TIFF"  #
+file_out_feve = out_dir / "eve_61_005_20_10_2_70.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
-trait_2_file = str(in_dir / "TO_proc.TIFF")  #
+trait_2_file = str(in_dir / "Datt_Cab_proc.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
-# ... add more traits if needed using same line
+# ... add more traits if needed replicating the same line
 
 # name the traits for plotting and analysis in the same order as above
 trait_names = ['trait_1', 'trait_2', 'trait_3']
@@ -67,7 +62,7 @@ percentiles = (0.5, 99.5)
 prob_thresh = float(2)
 cell_size = (norm_max - norm_min) / n_cells
 ndim = 3
-kernel_nan_thresh = 70 # percentage of non-NaN pixels inside a kernel beyond which calculating the kernel TPD is omitted.nannasdffff
+kernel_nan_thresh = 70  # percentage of non-NaN pixels inside a kernel beyond which calculating the kernel TPD is omitted
 
 # dask array chunking
 band = 3
@@ -114,9 +109,127 @@ window_construct = rolling_window.construct(latitude='x_window', longitude='y_wi
 # threshold aims to drop empty areas at the boundaries of the raster, can add thresh
 kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose(
     'gridcell', 'window', 'traits').dropna('gridcell', how='all',
-                                           thresh=((kernel_nan_thresh * kernel_size**2)/100))
+                                           thresh=((kernel_nan_thresh * kernel_size ** 2) / 100))
+# %% kernel density operation
 
-# %% plotting
+# A work around that saves gridcell information to be reused later
+sav_gridcell_dim = kernels_xr.indexes["gridcell"]
+
+# A work around that saves gridcell information to be reused later
+print("Please ignore this warning")
+kernels_xr.coords['gridcell'] = np.linspace(0, kernels_xr.shape[0], kernels_xr.shape[0])
+
+# fill any of the few remaining NaNs with mean within each kernel, so it does not affect metric value
+kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell'))
+
+# grouping by gridcell so
+kernel_groups = kernels_xr.groupby('gridcell')
+
+# compute kernel density
+t0 = time.perf_counter()
+kernel_density = xr.apply_ufunc(kernel_density_pix,
+                                kernel_groups,
+                                cells_xr,
+                                input_core_dims=[['window', 'traits'], ['nd_cell', 'traits']],
+                                output_core_dims=[['nd_cell']],
+                                exclude_dims=set(('window',)),
+                                join='exact',
+                                dask='allowed',
+                                keep_attrs=True,
+                                kwargs={'bandwidth': bandwidth},
+                                vectorize=False)
+t1 = time.perf_counter()
+tdiff = t1 - t0
+
+kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_names(["latitude", "longitude"]))
+
+# %% Apply functional metrics to kernels by groups
+
+# %% Compute and export FRic
+kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
+                             kernel_density.groupby('gridcell'),
+                             input_core_dims=[['nd_cell', 'gridcell']],
+                             exclude_dims=set(('nd_cell',)),
+                             join='exact',
+                             dask='allowed',
+                             keep_attrs=True,
+                             kwargs={'prob_thresh': prob_thresh, 'norm': 1},
+                             vectorize=False)
+
+kde_fric_map = kde_fric_uf.unstack('gridcell')
+kde_fric_map.rio.to_raster(file_out_fric)
+plt.figure()
+kde_fric_map.plot()
+# %% Compute and export FDiv
+kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
+                             kernel_density.groupby('gridcell'),
+                             cells_xr,
+                             input_core_dims=[['gridcell', 'nd_cell'], ['nd_cell', 'traits']],
+                             exclude_dims=set(('nd_cell',)),
+                             join='exact',
+                             dask='allowed',
+                             keep_attrs=True,
+                             kwargs={'ndim': kernels_xr.shape[2], "n_cells": n_cells, 'prob_thresh': prob_thresh},
+                             vectorize=False)
+
+kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
+kde_fdiv_map.rio.to_raster(file_out_fdiv)
+plt.figure()
+plt.title('Functional Divergence')
+kde_fdiv_map.plot()
+plt.show()
+
+# %% Compute and export FEve
+# TODO Implement computation of Functional Evenness (FEve). Needs to be completed.
+
+kde_feve_uf = xr.apply_ufunc(kde_feve_pix,
+                             kernel_density.groupby('gridcell'),
+                             input_core_dims=[['nd_cell']],
+                             exclude_dims=set(('nd_cell',)),
+                             join='exact',
+                             dask='allowed',
+                             keep_attrs=True,
+                             kwargs={'ndim': kernels_xr.shape[2], "n_cells": n_cells, 'prob_thresh': prob_thresh},
+                             vectorize=False)
+
+kde_feve_map = kde_feve_uf.unstack('gridcell')
+kde_feve_map.rio.to_raster(file_out_feve)
+plt.figure('Functional Evenness')
+plt.title()
+kde_feve_map.plot()
+
+# %% Outputs other useful things
+
+# exports also the nan_mask
+mask_nan = kde_fric_map.where(kde_fric_map)  #
+nan_mask = xr.DataArray(mask_nan, dims=("latitude", "longitude"))
+nan_mask.rio.to_raster(nan_mask_out)
+
+# Calculates statistics
+# find original image centroid
+lat_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
+    'latitude'].values
+long_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
+    'longitude'].values
+
+# get the value at the center of an area for an FD metric
+ric_centroid = kde_fric_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+div_centroid = kde_fdiv_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+eve_centroid = kde_feve_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+
+# get the mean FD metric of an area
+
+ric_mean = kde_fric_map.mean(skipna=True).values
+div_mean = kde_fdiv_map.mean(skipna=True).values
+eve_mean = kde_feve_map.mean(skipna=True).values
+
+# Print stats of traits
+image_FD_stats = (ric_centroid, ric_mean, eve_centroid, eve_mean, div_centroid, div_mean)
+
+print(*image_FD_stats, sep=',')
+print("It took %.3f second to run the kernel" % (tdiff))
+
+# %% Optional plotting
 
 traits_np = traits_xr.values.T
 traits_np = np.transpose(traits_xr.values, (1, 0, 2))
@@ -150,126 +263,3 @@ kernels_xr_plot = kernels_xr[150:220, :, [0, 1, 2]]
 
 kde_plot(kernels_xr_plot, n_cells=n_cells, pixel=1, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
          bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2)
-
-# %% kernel density operation
-
-# grouping
-sav_gridcell_dim = kernels_xr.indexes["gridcell"]
-
-# kernels_xr = kernels_xr.set_index(gridcell='gridcell', append=True)
-
-kernels_xr.coords['gridcell'] = np.linspace(0, kernels_xr.shape[0], kernels_xr.shape[0])
-
-kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell')) # mean within each kernel
-
-# kernels_xr = kernels_xr.chunk({'gridcell': 800, 'window': 900, 'traits': 3})  # change chunking if deemed necessary
-
-kernel_groups = kernels_xr.groupby('gridcell')
-
-# compute kernel density
-t0 = time.perf_counter()
-kernel_density = xr.apply_ufunc(kernel_density_pix,
-                                kernel_groups,
-                                cells_xr,
-                                input_core_dims=[['window', 'traits'], ['nd_cell', 'traits']],
-                                output_core_dims=[['nd_cell']],
-                                exclude_dims=set(('window',)),
-                                join='exact',
-                                dask='allowed',
-                                keep_attrs=True,
-                                kwargs={'bandwidth': bandwidth},
-                                vectorize=False)
-t1 = time.perf_counter()
-tdiff = t1 - t0
-
-kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_names(["latitude", "longitude"]))
-
-# %% Apply functional metrics to kernels by groups
-
-# %% Plot export FRic
-kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
-                             kernel_density.groupby('gridcell'),
-                             input_core_dims=[['nd_cell', 'gridcell']],
-                             exclude_dims=set(('nd_cell',)),
-                             join='exact',
-                             dask='allowed',
-                             keep_attrs=True,
-                             kwargs={'prob_thresh': prob_thresh, 'norm': 1},
-                             vectorize=False)
-
-kde_fric_map = kde_fric_uf.unstack('gridcell')
-# kde_fric_map = kde_fric_map.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
-
-
-traits_xr.isel(traits=1).plot()
-plt.figure()
-kde_fric_map.plot()
-mask_nan = kde_fric_map.where(kde_fric_map)  # restore NaN mask
-plt.figure()
-mask_nan.plot()
-nan_mask = xr.DataArray(mask_nan, dims=("latitude", "longitude"))
-
-kde_fric_map.rio.to_raster(file_out_fric)
-# %% Plot export FDiv
-kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
-                             kernel_density.groupby('gridcell'),
-                             cells_xr,
-                             input_core_dims=[['gridcell', 'nd_cell'], ['nd_cell', 'traits']],
-                             exclude_dims=set(('nd_cell',)),
-                             join='exact',
-                             dask='allowed',
-                             keep_attrs=True,
-                             kwargs={'ndim': kernels_xr.shape[2], "n_cells": n_cells, 'prob_thresh': prob_thresh},
-                             vectorize=False)
-
-kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
-# kde_fdiv_map = kde_fdiv_map.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
-# kde_fdiv_map = kde_fdiv_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
-
-div_masked = kde_fdiv_map.where(np.isfinite(mask_nan), np.nan)
-plt.figure()
-div_masked.plot()
-
-kde_fdiv_map.plot()
-kde_fdiv_map.rio.to_raster(file_out_fdiv)
-
-# %% Plot export FEve
-kde_feve_uf = xr.apply_ufunc(kde_feve_pix,
-                             kernel_density.groupby('gridcell'),
-                             input_core_dims=[['nd_cell']],
-                             exclude_dims=set(('nd_cell',)),
-                             join='exact',
-                             dask='allowed',
-                             keep_attrs=True,
-                             kwargs={'ndim': kernels_xr.shape[2], "n_cells": n_cells, 'prob_thresh': prob_thresh},
-                             vectorize=False)
-
-kde_feve_map = kde_feve_uf.unstack('gridcell')
-# kde_feve_map = kde_feve_map.rename({'gridcell_level_0': 'latitude', 'gridcell_level_1': 'longitude'})
-# kde_feve_map = kde_feve_map.rio.set_spatial_dims('latitude', 'longitude', inplace=True)
-kde_feve_map.rio.to_raster(file_out_feve)
-kde_feve_map.plot()
-
-# %% print stats
-# find original image centroid
-lat_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
-    'latitude'].values
-long_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
-    'longitude'].values
-
-# get the value at the center of an area for an FD metric
-ric_centroid = kde_fric_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
-div_centroid = kde_fdiv_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
-eve_centroid = kde_feve_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
-
-# get the mean FD metric of an area
-
-ric_mean = kde_fric_map.mean(skipna=True).values
-div_mean = kde_fdiv_map.mean(skipna=True).values
-eve_mean = kde_feve_map.mean(skipna=True).values
-
-# Print stats of traits
-image_FD_stats = (ric_centroid, ric_mean,eve_centroid, eve_mean, div_centroid, div_mean)
-
-print(*image_FD_stats, sep=',')
-print("It took %.3f second to run the kernel" % (tdiff))

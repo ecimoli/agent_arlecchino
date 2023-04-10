@@ -25,11 +25,107 @@ from dask.distributed import Client, progress
 from modules.spec_func import spectra_crop, continuum_removal
 from scipy.signal import savgol_filter
 
-
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
 
 # TODO add a wrapper function to avoid code repetition
+
+def f_R(spectral_array, w1, bands=None, client=None):
+    """
+    Index computation for one
+    """
+    if isinstance(spectral_array, xr.DataArray):
+        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        R = w1
+        R_xda = client.compute(R)
+        R_xda = R_xda.result()
+        R_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        R_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return R_xda
+    else:
+        # unfold data cube 3D to 2D
+        if isinstance(spectral_array, np.ndarray):
+            # unfold data cube 3D to 2D
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
+
+        # find array index of selected target bands
+        temp = [abs(x - w1) for x in bands]
+        w1_index = temp.index(min(temp))
+
+        # calculate number of pixels to process
+        rows = unfold_spec.shape[0]
+        R = np.zeros(rows, dtype=float)
+        R[:] = -1
+
+        # perform index computation formula for each row (pixel)
+        for r in range(rows):
+            w1 = unfold_spec[r, w1_index]
+            if w1 != 0:
+                R[r] = w1
+
+    if isinstance(spectral_array, np.ndarray):
+        R = np.reshape(R, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return R
+    else:
+        R = pd.DataFrame(data=SR, index=samples, columns=['SR'])  # 1st row as the column names
+        return R
+
+def f_SR(spectral_array, w1, w2, bands=None, client=None):
+    """
+    Index computation for two simple bands
+    Several options available, some examples:
+    Pigment Specific Simple Ratio PSSR PSSRc = R800/R500 Blackburn (1998)
+    Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
+    """
+    if isinstance(spectral_array, xr.DataArray):
+        w2 = spectral_array.sel(wavelength=w2, method='nearest')
+        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        SR = w2 / w1
+        SR_xda = client.compute(SR)
+        SR_xda = SR_xda.result()
+        SR_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
+        SR_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return SR_xda
+    else:
+        # unfold data cube 3D to 2D
+        if isinstance(spectral_array, np.ndarray):
+            # unfold data cube 3D to 2D
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
+
+        # find array index of selected target bands
+        temp = [abs(x - w1) for x in bands]
+        w1_index = temp.index(min(temp))
+        temp = [abs(x - w2) for x in bands]
+        w2_index = temp.index(min(temp))
+
+        # calculate number of pixels to process
+        rows = unfold_spec.shape[0]
+        SR = np.zeros(rows, dtype=float)
+        SR[:] = -1
+
+        # perform index computation formula for each row (pixel)
+        for r in range(rows):
+            w1 = unfold_spec[r, w1_index]
+            w2 = unfold_spec[r, w2_index]
+            if w1 != 0 and w2 != 0:
+                SR[r] = w2 / w1
+
+    if isinstance(spectral_array, np.ndarray):
+        SR = np.reshape(SR, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return SR
+    else:
+        SR = pd.DataFrame(data=SR, index=samples, columns=['SR'])  # 1st row as the column names
+        return SR
 
 def f_NDI(spectral_array, w1, w2, bands=None, client=None):
     """
@@ -852,7 +948,7 @@ def f_PSRI(spectral_array, w1, w2, w3, bands=None, client=None):
         processes one line of HS image data
     bands = vector of wavelengths [nm] entering of the input spectra
     spectral_array = 2D or 3D Array of spectral data, rows x bands per each wavelength defined in bands vector
-    wl = wavelength at 531 nm
+    wl =
     w2 = reference wavelength
     """
     if isinstance(spectral_array, xr.DataArray):
@@ -1286,62 +1382,6 @@ def f_TTVI(spectral_array, w1, w2, w3, bands=None, client=None):
     else:
         TTVI = pd.DataFrame(data=TTVI, index=samples, columns=['TTVI'])  # 1st row as the column names
         return TTVI
-
-    # %% ##########################################################################
-
-
-def f_SR(spectral_array, w1, w2, bands=None, client=None):
-    """
-    Index computation for two simple bands
-    Several options available, some examples:
-    Pigment Specific Simple Ratio PSSR PSSRc = R800/R500 Blackburn (1998)
-    Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
-    """
-    if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        SR = w2 / w1
-        SR_xda = client.compute(SR)
-        SR_xda = SR_xda.result()
-        SR_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        SR_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return SR_xda
-    else:
-        # unfold data cube 3D to 2D
-        if isinstance(spectral_array, np.ndarray):
-            # unfold data cube 3D to 2D
-            unfold_spec = spectral_array.reshape(-1, len(bands))
-        else:
-            unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.columns.values)
-            samples = list(spectral_array.index.values)
-
-        # find array index of selected target bands
-        temp = [abs(x - w1) for x in bands]
-        w1_index = temp.index(min(temp))
-        temp = [abs(x - w2) for x in bands]
-        w2_index = temp.index(min(temp))
-
-        # calculate number of pixels to process
-        rows = unfold_spec.shape[0]
-        SR = np.zeros(rows, dtype=float)
-        SR[:] = -1
-
-        # perform index computation formula for each row (pixel)
-        for r in range(rows):
-            w1 = unfold_spec[r, w1_index]
-            w2 = unfold_spec[r, w2_index]
-            if w1 != 0 and w2 != 0:
-                SR[r] = w2 / w1
-
-    if isinstance(spectral_array, np.ndarray):
-        SR = np.reshape(SR, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return SR
-    else:
-        SR = pd.DataFrame(data=SR, index=samples, columns=['SR'])  # 1st row as the column names
-        return SR
-
 
 # %% ##########################################################################
 
@@ -1832,10 +1872,10 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
         Datt_Car = pd.DataFrame(data=Datt_Car, index=samples, columns=['Datt_Cab'])  # 1st row as the column names
         return Datt_Car
 # %% ##########################################################################
-# TODO add first derivative reflectance
-
-# TODO add first derivative AUC
-
+# #TODO add first derivative reflectance
+#
+# #TODO add first derivative AUC
+#
 # def f_ddR(spectral_array, w1, bands=None, client=None):
 #     """
 # derivatives, does not work for numpy yet
@@ -1871,32 +1911,47 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
 #             bands = list(spectral_array.columns.values)
 #             samples = list(spectral_array.index.values)
 #
-#         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
-#         # interpolation functions dont work
+#         # Assigns negative and zero values the minimum value found in the data else continuum removal and
+#         # interpolation functions doesn't work
 #         min_unfold_spec = unfold_spec[unfold_spec > 0].min()
 #         unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
 #
-#         # crop spectral region where AUC will be applied
-#         crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
-#         # apply continuum removal
-#         cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
+#         # calculate 1st derivative
+#         dR_array = unfold_spec.diff(axis=1)
+#         dR_array = dR_array.iloc[:, 1:]
+#         bands = bands[]
+#         # calculate 2nd derivative
+#         ddR_array = dR_array.diff(axis=1)
+#         ddR_array = ddR_array.iloc[:, 1:]
+#         bands = bands[]
 #
-#         # % computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-#         AUC = np.trapz(cr_unfold_spec, bands, axis=1)
+#         # find array index of selected target bands
+#         temp = [abs(x - w1) for x in bands]
+#         w1_index = temp.index(min(temp))
+#         temp = [abs(x - w2) for x in bands]
+#         w2_index = temp.index(min(temp))
+#         temp = [abs(x - w3) for x in bands]
+#         w3_index = temp.index(min(temp))
 #
-#         if isinstance(spectral_array, np.ndarray):
-#             AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-#             return AUC
-#         else:
-#             AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC'])  # 1st row as the column names
-#             return AUC
+#         # calculate number of pixels to process
+#         rows = unfold_spec.shape[0]
+#         Datt_Car = np.zeros(rows, dtype=float)
+#         Datt_Car[:] = -1
+#
+#         # perform index computation formula for each row (pixel)
+#         for r in range(rows):
+#             w1 = unfold_spec[r, w1_index]
+#             w2 = unfold_spec[r, w2_index]
+#             w3 = unfold_spec[r, w3_index]
+#             if w1 != 0 and w2 != 0 and w3 != 0:
+#                 Datt_Car[r] = w3 / (w1 * w2)
 #
 # def f_ddR_AUC(spectral_array, w1, w2, bands=None, client=None):
 #     """
 # derivatives, does not work for numpy yet
 #     """
 #     if isinstance(spectral_array, xr.DataArray):
-#          if spectral_array.rio.crs == None:
+#         if spectral_array.rio.crs == None:
 #             spectral_array.rio.write_crs(4326, inplace=True)
 #             ddR_array = spectral_array.differentiate('wavelength')  #
 #             peak = ddR_array.sel(wavelength=slice(w1, w2))
@@ -1930,13 +1985,20 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
 #             bands = list(spectral_array.columns.values)
 #             samples = list(spectral_array.index.values)
 #
-#         # Assigns negative and zero values the minimum value found in the imager else continuum removal and
-#         # interpolation functions dont work
+#         # Assigns negative and zero values the minimum value found in the data else continuum removal and
+#         # interpolation functions doesn't work
 #         min_unfold_spec = unfold_spec[unfold_spec > 0].min()
 #         unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
 #
+#         # calculate 1st derivative
+#         dR_array = unfold_spec.diff(axis=1)
+#         dR_array = dR_array.iloc[:, 1:]
+#         # calculate 2nd derivative
+#         ddR_array = dR_array.diff(axis=1)
+#         ddR_array = ddR_array.iloc[:, 1:]
+#
 #         # crop spectral region where AUC will be applied
-#         crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
+#         crop_unfold_spec, bands = spectra_crop(ddR_array, bands, w1, w2)
 #         # apply continuum removal
 #         cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
 #
@@ -1949,6 +2011,7 @@ def f_Datt_Car(spectral_array, w1, w2, w3, bands=None, client=None):
 #         else:
 #             AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC'])  # 1st row as the column names
 #             return AUC
+
 
 # # %% ##########################################################################
 # normalized difference nitrogen index (NDNI, Serrano et al., 2002), normalized difference

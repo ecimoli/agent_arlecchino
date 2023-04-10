@@ -4,6 +4,9 @@ Created on Tue May 11 12:22:54 2021
 
 @author: ecimoli
 """
+
+__version__ = '0.1'
+
 # %% ##########################################################################
 # IMPORT STATEMENTS & DEPENDECIES
 import seaborn as sns
@@ -55,7 +58,7 @@ def optimise_pls_cv(X, y, n_comp):
     return (y_cv, r2, mse, rpd)
 
 
-y = np.log(samp_array[['Chl-a(mg/m2)']]).values.reshape(-1,1)
+y = samp_array[['Chl-a(mg/m2)']].values.reshape(-1,1)
 
 X2.shape
 
