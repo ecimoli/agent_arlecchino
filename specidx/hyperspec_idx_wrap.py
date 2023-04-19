@@ -35,8 +35,7 @@ def f_R(spectral_array, w1, bands=None, client=None):
     Index computation for one
     """
     if isinstance(spectral_array, xr.DataArray):
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        R = w1
+        R = spectral_array.sel(wavelength=w1, method='nearest')
         R_xda = client.compute(R)
         R_xda = R_xda.result()
         R_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -64,15 +63,15 @@ def f_R(spectral_array, w1, bands=None, client=None):
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
-            w1 = unfold_spec[r, w1_index]
-            if w1 != 0:
-                R[r] = w1
+            w1_refl = unfold_spec[r, w1_index]
+            if w1_refl != 0:
+                R[r] = w1_refl
 
     if isinstance(spectral_array, np.ndarray):
         R = np.reshape(R, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return R
     else:
-        R = pd.DataFrame(data=SR, index=samples, columns=['SR'])  # 1st row as the column names
+        R = pd.DataFrame(data=R, index=samples, columns=['R_' + str(w1)])  # 1st row as the column names
         return R
 
 def f_SR(spectral_array, w1, w2, bands=None, client=None):
@@ -83,9 +82,9 @@ def f_SR(spectral_array, w1, w2, bands=None, client=None):
     Pigment Specific Simple Ratio PSSR PSSRa = r800/r671 Blackburn (1998, 1999); PSSRb = r800/r652 Sims and Gamon (2002)
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        SR = w2 / w1
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        SR = w2_refl / w1_refl
         SR_xda = client.compute(SR)
         SR_xda = SR_xda.result()
         SR_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -115,16 +114,16 @@ def f_SR(spectral_array, w1, w2, bands=None, client=None):
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
-            w1 = unfold_spec[r, w1_index]
-            w2 = unfold_spec[r, w2_index]
-            if w1 != 0 and w2 != 0:
-                SR[r] = w2 / w1
+            w1_refl = unfold_spec[r, w1_index]
+            w2_refl = unfold_spec[r, w2_index]
+            if w1_refl != 0 and w2 != 0:
+                SR[r] = w2_refl / w1_refl
 
     if isinstance(spectral_array, np.ndarray):
         SR = np.reshape(SR, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return SR
     else:
-        SR = pd.DataFrame(data=SR, index=samples, columns=['SR'])  # 1st row as the column names
+        SR = pd.DataFrame(data=SR, index=samples, columns=['SR_'+ str(w1)+ '_'+ str(w2)])  # 1st row as the column names
         return SR
 
 def f_NDI(spectral_array, w1, w2, bands=None, client=None):
@@ -136,9 +135,9 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
     if isinstance(spectral_array, xr.DataArray):
         if spectral_array.rio.crs == None:
             spectral_array.rio.write_crs(4326, inplace=True)
-            w2 = spectral_array.sel(wavelength=w2, method='nearest')
-            w1 = spectral_array.sel(wavelength=w1, method='nearest')
-            NDI = (w2 - w1) / (w2 + w1)
+            w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+            w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+            NDI = (w2_refl - w1_refl) / (w2_refl + w1_refl)
             NDI_xda = client.compute(NDI)
             # NDI_xda = NDI_xda.result()
             NDI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -147,9 +146,9 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
             NDI_np = NDI_xda.data
             return NDI_np
         else:
-            w2 = spectral_array.sel(wavelength=w2, method='nearest')
-            w1 = spectral_array.sel(wavelength=w1, method='nearest')
-            NDI = (w2 - w1) / (w2 + w1)
+            w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+            w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+            NDI = (w2_refl - w1_refl) / (w2_refl + w1_refl)
             NDI_xda = client.compute(NDI)
             NDI_xda = NDI_xda.result()
             NDI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -179,16 +178,16 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
-            w1 = unfold_spec[r, w1_index]
-            w2 = unfold_spec[r, w2_index]
-            if w1 != 0 and w2 != 0:
-                NDI[r] = (w2 - w1) / (w2 + w1)
+            w1_refl = unfold_spec[r, w1_index]
+            w2_refl = unfold_spec[r, w2_index]
+            if w1_refl != 0 and w2_refl != 0:
+                NDI[r] = (w2_refl - w1_refl) / (w2_refl + w1_refl)
 
     if isinstance(spectral_array, np.ndarray):
         NDI = np.reshape(NDI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return NDI
     else:
-        NDI = pd.DataFrame(data=NDI, index=samples, columns=['NDI'])  # 1st row as the column names
+        NDI = pd.DataFrame(data=NDI, index=samples, columns=['NDI_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return NDI
 
 
@@ -202,9 +201,9 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
     Range: − 1 to 1
     """
     if isinstance(spectral_array, xr.DataArray):
-        w2 = spectral_array.sel(wavelength=w2, method='nearest')
-        w1 = spectral_array.sel(wavelength=w1, method='nearest')
-        NDVI = (w2 - w1) / (w2 + w1)
+        w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
+        w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+        NDVI = (w2_refl - w1_refl) / (w2_refl + w1_refl)
         NDVI_xda = client.compute(NDVI)
         NDVI_xda = NDVI_xda.result()
         NDVI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
@@ -234,16 +233,16 @@ def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
-            w1 = unfold_spec[r, w1_index]
-            w2 = unfold_spec[r, w2_index]
-            if w1 != 0 and w2 != 0:
-                NDVI[r] = (w2 - w1) / (w2 + w1)
+            w1_refl = unfold_spec[r, w1_index]
+            w2_refl = unfold_spec[r, w2_index]
+            if w1_refl != 0 and w2_refl != 0:
+                NDVI[r] = (w2_refl - w1_refl) / (w2_refl + w1_refl)
 
         if isinstance(spectral_array, np.ndarray):
             NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
             return NDVI
         else:
-            NDVI = pd.DataFrame(data=NDVI, columns=['NDVI'], index=samples)  # 1st row as the column names
+            NDVI = pd.DataFrame(data=NDVI, columns=['NDVI_'+ str(w1)+'_'+ str(w2)], index=samples)  # 1st row as the column names
             return NDVI
 
 
@@ -260,13 +259,13 @@ def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, c
     """
     if isinstance(spectral_array, xr.DataArray):
 
-        w3 = spectral_array.sel(wavelength=slice(w3a, w3b))
-        w2 = spectral_array.sel(wavelength=slice(w2a, w2b))
-        w1 = spectral_array.sel(wavelength=slice(w1a, w1b))
+        w3_sensor = spectral_array.sel(wavelength=slice(w3a, w3b))
+        w2_sensor = spectral_array.sel(wavelength=slice(w2a, w2b))
+        w1_sensor = spectral_array.sel(wavelength=slice(w1a, w1b))
 
-        w3_mean = w3.mean(dim='wavelength')
-        w2_mean = w2.mean(dim='wavelength')
-        w1_mean = w1.mean(dim='wavelength')
+        w3_mean = w3_sensor.mean(dim='wavelength')
+        w2_mean = w2_sensor.mean(dim='wavelength')
+        w1_mean = w1_sensor.mean(dim='wavelength')
 
         GIT_THREE_BAND = (1 / w1_mean - 1 / w2_mean) * w3_mean
         GIT_THREE_BAND_xda = client.compute(GIT_THREE_BAND)
@@ -308,11 +307,11 @@ def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, c
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
-            w1 = unfold_spec[r, w1a_index:w1b_index].mean()
-            w2 = unfold_spec[r, w2a_index:w2b_index].mean()
-            w3 = unfold_spec[r, w3a_index:w3b_index].mean()
-            if w1 != 0 and w2 != 0 and w3 != 0:
-                GIT_THREE_BAND[r] = (1 / w1 - 1 / w2) * w3
+            w1_refl = unfold_spec[r, w1a_index:w1b_index].mean()
+            w2_refl = unfold_spec[r, w2a_index:w2b_index].mean()
+            w3_refl = unfold_spec[r, w3a_index:w3b_index].mean()
+            if w1_refl != 0 and w2_refl != 0 and w3_refl != 0:
+                GIT_THREE_BAND[r] = (1 / w1_refl - 1 / w2_refl) * w3_refl
 
     if isinstance(spectral_array, np.ndarray):
         GIT_THREE_BAND = np.reshape(GIT_THREE_BAND, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
@@ -560,7 +559,7 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
             AUC = np.reshape(AUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
             return AUC
         else:
-            AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC'])  # 1st row as the column names
+            AUC = pd.DataFrame(data=AUC, index=samples, columns=['AUC_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
             return AUC
 
 # %% ##########################################################################
@@ -632,7 +631,7 @@ def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
         LAUC = np.reshape(LAUC, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return LAUC
     else:
-        LAUC = pd.DataFrame(data=LAUC, index=samples, columns=['LAUC'])  # 1st row as the column names
+        LAUC = pd.DataFrame(data=LAUC, index=samples, columns=['LAUC_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return LAUC
 
 # %% ##########################################################################
@@ -686,7 +685,7 @@ def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
         ANMB = np.reshape(ANMB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANMB
     else:
-        ANMB = pd.DataFrame(data=ANMB, index=samples, columns=['ANMB'])  # 1st row as the column names
+        ANMB = pd.DataFrame(data=ANMB, index=samples, columns=['ANMB_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return ANMB
 
 # %% ##########################################################################
@@ -734,7 +733,7 @@ def f_CBD(spectral_array, w1, w2, bands=None, client=None):
         CBD = np.reshape(CBD, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CBD
     else:
-        CBD = pd.DataFrame(data=CBD, index=samples, columns=['CBD'])  # 1st row as the column names
+        CBD = pd.DataFrame(data=CBD, index=samples, columns=['CBD_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return CBD
 
 
@@ -795,7 +794,7 @@ def f_ANCB(spectral_array, w1, w2, constant_band, bands=None, client=None):
         ANCB = np.reshape(ANCB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return ANCB
     else:
-        ANCB = pd.DataFrame(data=ANCB, index=samples, columns=['ANCB'])  # 1st row as the column names
+        ANCB = pd.DataFrame(data=ANCB, index=samples, columns=['ANCB_' + str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return ANCB
 
 
@@ -868,7 +867,7 @@ def f_triPRI(spectral_array, w1, w2, w3, bands=None, client=None):
         triPRI = np.reshape(triPRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return triPRI
     else:
-        triPRI = pd.DataFrame(data=triPRI, index=samples, columns=['triPR'])  # 1st row as the column names
+        triPRI = pd.DataFrame(data=triPRI, index=samples, columns=['triPRI'])  # 1st row as the column names
         return triPRI
 
     # %% ##########################################################################
@@ -925,16 +924,16 @@ def f_PRI(spectral_array, w1, w2, bands=None, client=None):
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
-            w1 = unfold_spec[r, w1_index]
-            w2 = unfold_spec[r, w2_index]
-            if w1 != 0 and w2 != 0:
-                PRI[r] = (w2 - w1) / (w2 + w1)
+            w1_refl = unfold_spec[r, w1_index]
+            w2_refl = unfold_spec[r, w2_index]
+            if w1_refl != 0 and w2 != 0:
+                PRI[r] = (w2_refl - w1_refl) / (w2_refl + w1_refl)
 
     if isinstance(spectral_array, np.ndarray):
         PRI = np.reshape(PRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return PRI
     else:
-        PRI = pd.DataFrame(data=PRI, index=samples, columns=['PRI'])  # 1st row as the column names
+        PRI = pd.DataFrame(data=PRI, index=samples, columns=['PRI_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return PRI
 
 
@@ -1110,16 +1109,16 @@ stress-related pigments. Reflectance data should be scaled from 0 to 1.
 
         # perform index computation formula for each row (pixel)
         for r in range(rows):
-            w1 = unfold_spec[r, w1_index]
-            w2 = unfold_spec[r, w2_index]
-            if w1 != 0 and w2 != 0:
-                CRI[r] = 1 / w1 - 1 / w2
+            w1_refl = unfold_spec[r, w1_index]
+            w2_refl = unfold_spec[r, w2_index]
+            if w1_refl != 0 and w2_refl != 0:
+                CRI[r] = 1 / w1_refl - 1 / w2_refl
 
     if isinstance(spectral_array, np.ndarray):
         CRI = np.reshape(CRI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return CRI
     else:
-        CRI = pd.DataFrame(data=CRI, index=samples, columns=['CRI'])  # 1st row as the column names
+        CRI = pd.DataFrame(data=CRI, index=samples, columns=['CRI_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return CRI
 
     # %% ##########################################################################

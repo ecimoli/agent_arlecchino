@@ -54,7 +54,7 @@ savgol_polyorder = 1
 # define if cropping
 cropping = 1
 w1_crop = 430
-w2_crop = 750
+w2_crop = 810
 
 first_derivative = 1
 second_derivative = 1
@@ -62,11 +62,15 @@ second_derivative = 1
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
-              'TO', 'AUC', 'LAUC', 'ANMB_chla', 'ANMB_dddt' 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio']
-
-index_list = ['NDI', 'NDI2', 'AUC', 'ANMB', 'ANCB', 'LAUC', 'ddR', 'ddR_AUC']
+index_list = ['R1_487', 'R2_508', 'R3_710', 'R4_730', 'NDI1_587_621', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
+              'TO', 'AUC', 'LAUC', 'ANMB_chla', 'ANMB_dddt', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2',
+              'MTVI2', 'PSRI', 'SIPI', 'RGRI','PSSRa', 'PSSRb', 'PSSRc', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio',
+              'dR1_487', 'dR2_508', 'dR3_710', 'dR4_730', 'dR5_548', 'dR_SR1_487_630', 'dR_SR2_508_630', 'dR_SR3_487_675', 'dR_SR4_508_675', 'dR_NDI1_dddt_487_675',
+              'dR_NDI2_dddt_508_630', 'dR_NDI_fuco_499_509', 'dR_PRI_canopy', 'dR_PRI_leaf',
+              'ddR_1_487', 'ddR_2_508', 'ddR_3_710', 'ddR_4_730', 'ddR_5_548', 'ddR_SR1_487_630',
+              'ddR_SR2_508_630', 'ddR_SR3_487_675', 'ddR_SR4_508_675', 'ddR_NDI1_dddt_487_675',
+              'ddR_NDI2_dddt_508_630', 'ddR_NDI_fuco_499_509', 'ddR_PRI_canopy', 'ddR_PRI_leaf'
+              ]
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
@@ -140,23 +144,29 @@ if first_derivative == 1:
 
 # %% APPLY SPECTRAL INDICES REFL/TRANS
 with performance_report(filename=daskreport_name):
-    if 'R1' in index_list:
-        R1_proc = f_R(spectral_array=spectra_df, w1=487)
+    if 'R1_487' in index_list:
+        R1_487_proc = f_R(spectral_array=spectra_df, w1=487)
 
-    if 'R2' in index_list:
-        R2_proc = f_R(spectral_array=spectra_df, w1=508)
+    if 'R2_508' in index_list:
+        R2_508_proc = f_R(spectral_array=spectra_df, w1=508)
 
-    if 'NDI1' in index_list:
-        NDI_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
+    if 'R3_710' in index_list:
+        R3_710_proc = f_R(spectral_array=spectra_df, w1=710)
 
-    if 'NDI2' in index_list:
-        NDI2_proc = f_NDI(spectral_array=spectra_df, w1=517, w2=449)
+    if 'R4_730' in index_list:
+        R4_730_proc = f_R(spectral_array=spectra_df, w1=730)
 
-    if 'NDI3' in index_list:
-        NDI_fuco_499_509_proc = f_NDI(spectral_array=spectra_df, w1=499, w2=509)
+    if 'NDI1_587_621' in index_list:
+        NDI1_587_621_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
+
+    if 'NDI2_517_449' in index_list:
+        NDI2_517_449_proc = f_NDI(spectral_array=spectra_df, w1=517, w2=449)
+
+    if 'NDI3_fuco_499_509' in index_list:
+        NDI3_fuco_499_509_proc = f_NDI(spectral_array=spectra_df, w1=499, w2=509)
 
     if 'NDVI' in index_list:
-        NDVI_proc = f_NDVI(spectral_array=spectra_df, w1=800, w2=550)  # Other NDVIs 490:570  800:550  750:705
+        NDVI_proc = f_NDVI(spectral_array=spectra_df, w1=550, w2=800)  # Other NDVIs 490:570  800:550  750:705
 
     if 'MSAVI2' in index_list:
         MSAVI2_proc = f_MSAVI2(spectra_df, w1=670, w2=800, client=client)
@@ -188,10 +198,10 @@ with performance_report(filename=daskreport_name):
         LAUC_proc = f_LAUC(spectra_df, w1=650, w2=700,  client=client)
 
     if 'ANMB_chla' in index_list:
-        ANMB_proc = f_ANMB(spectra_df, w1=650, w2=700,  client=client)
+        ANMB_chla_proc = f_ANMB(spectra_df, w1=650, w2=700,  client=client)
 
     if 'ANMB_dddt' in index_list:
-        ANMB_proc = f_ANMB(spectra_df, w1=507, w2=556,  client=client)
+        ANMB_dddt_proc = f_ANMB(spectra_df, w1=507, w2=556,  client=client)
 
     if 'ANCB' in index_list:
         ANCB_proc = f_ANCB(spectra_df, w1=650, w2=700, client=client, constant_band=677)
@@ -232,8 +242,14 @@ with performance_report(filename=daskreport_name):
     if 'PRI_norm' in index_list:
         PRI_norm_proc = f_PRI_norm(spectra_df, w1=531, w2=570, w3=670, w4=700, w5=800, client=client)
 
+    if 'PSSRa' in index_list:
+        PSSRa_proc = f_SR(spectral_array=spectra_df, w1=680, w2=800, client=client)
+
     if 'PSSRb' in index_list:
         PSSRb_proc = f_SR(spectra_df, w1=652, w2=800, client=client)
+
+    if 'PSSRc' in index_list:
+        PSSRc_proc = f_SR(spectra_df, w1=470, w2=800, client=client)
 
     if 'REIP' in index_list:
         REIP_proc = f_REIP(spectra_df, w1=670, w2=700, w3=740, w4=780, client=client)
@@ -242,44 +258,44 @@ with performance_report(filename=daskreport_name):
         Datt_Cab_proc = f_Datt_Cab(spectra_df, w1=680, w2=710, w3=850, client=client)
 
     if 'Datt_Ccar' in index_list:
-        Datt_Ccar_proc = f_Datt_Car(spectra_df, w1=550, w2=708, w3=860, client=client)
+        Datt_Ccar_proc = f_Datt_Car(spectra_df, w1=550, w2=708, w3=672, client=client)
 
 # %% APPLY SPECTRAL INDICES TO FIRST DERIVATIVE
 
-    if 'dR_1' in index_list:
-        dR_487_proc = f_R(spectra_dR_df, w1=487, client=client)
+    if 'dR1_487' in index_list:
+        dR1_487_proc = f_R(spectra_dR_df, w1=487, client=client)
 
-    if 'dR_2' in index_list:
-        dR_508_proc = f_R(spectra_dR_df, w1=508, client=client)
+    if 'dR2_508' in index_list:
+        dR2_508_proc = f_R(spectra_dR_df, w1=508, client=client)
 
-    if 'dR_3' in index_list:
-        dR_710_proc = f_R(spectra_dR_df, w1=710, client=client)
+    if 'dR3_710' in index_list:
+        dR3_710_proc = f_R(spectra_dR_df, w1=710, client=client)
 
-    if 'dR_3' in index_list:
-        dR_730_proc = f_R(spectra_dR_df, w1=730, client=client)
+    if 'dR4_730' in index_list:
+        dR4_730_proc = f_R(spectra_dR_df, w1=730, client=client)
 
-    if 'dR_4' in index_list:
-        dR_548_proc = f_R(spectra_dR_df, w1=548, client=client)
+    if 'dR5_548' in index_list:
+        dR5_548_proc = f_R(spectra_dR_df, w1=548, client=client)
 
-    if 'dR_SR_1' in index_list:
-        dR_SR_487_630_proc = f_SR(spectra_dR_df, w1=487, w2=630,  client=client)
+    if 'dR_SR1_487_630' in index_list:
+        dR_SR1_487_630_proc = f_SR(spectra_dR_df, w1=487, w2=630,  client=client)
 
-    if 'dR_SR_2' in index_list:
-        dR_SR_508_630_proc = f_SR(spectra_dR_df, w1=508, w2=630,  client=client)
+    if 'dR_SR2_508_630' in index_list:
+        dR_SR2_508_630_proc = f_SR(spectra_dR_df, w1=508, w2=630,  client=client)
 
-    if 'dR_SR_3' in index_list:
-        dR_SR_487_675_proc = f_SR(spectra_dR_df, w1=487, w2=675,  client=client)
+    if 'dR_SR3_487_675' in index_list:
+        dR_SR3_487_675_proc = f_SR(spectra_dR_df, w1=487, w2=675,  client=client)
 
-    if 'dR_SR_4' in index_list:
-        dR_SR_508_675_proc = f_SR(spectra_dR_df, w1=508, w2=675,  client=client)
+    if 'dR_SR4_508_675' in index_list:
+        dR_SR4_508_675_proc = f_SR(spectra_dR_df, w1=508, w2=675,  client=client)
 
-    if 'dR_NDI1_dddt' in index_list:
+    if 'dR_NDI1_dddt_487_675' in index_list:
         dR_NDI1_dddt_487_675_proc = f_NDI(spectra_dR_df, w1=487, w2=675)
 
-    if 'dR_NDI2_dddt' in index_list:
+    if 'dR_NDI2_dddt_508_630' in index_list:
         dR_NDI2_dddt_508_630_proc = f_NDI(spectra_dR_df, w1=508, w2=630)
 
-    if 'dR_NDI_fuco' in index_list:
+    if 'dR_NDI_fuco_499_509' in index_list:
         dR_NDI_fuco_499_509_proc = f_NDI(spectra_dR_df, w1=499, w2=509)
 
     if 'dR_PRI_canopy' in index_list:
@@ -294,40 +310,40 @@ with performance_report(filename=daskreport_name):
 
 # %% APPLY SPECTRAL INDICES TO SECOND DERIVATIVE
 
-    if 'ddR_1' in index_list:
-        ddR_487_proc = f_R(spectra_ddR_df, w1=487, client=client)
+    if 'ddR_1_487' in index_list:
+        ddR_1_487_proc = f_R(spectra_ddR_df, w1=487, client=client)
 
-    if 'ddR_2' in index_list:
-        ddR_508_proc = f_R(spectra_ddR_df, w1=508, client=client)
+    if 'ddR_2_508' in index_list:
+        ddR_2_508_proc = f_R(spectra_ddR_df, w1=508, client=client)
 
-    if 'ddR_3' in index_list:
-        ddR_710_proc = f_R(spectra_ddR_df, w1=710, client=client)
+    if 'ddR_3_710' in index_list:
+        ddR_3_710_proc = f_R(spectra_ddR_df, w1=710, client=client)
 
-    if 'ddR_3' in index_list:
-        ddR_730_proc = f_R(spectra_ddR_df, w1=730, client=client)
+    if 'ddR_4_730' in index_list:
+        ddR_4_730_proc = f_R(spectra_ddR_df, w1=730, client=client)
 
-    if 'ddR_4' in index_list:
-        ddR_548_proc = f_R(spectra_ddR_df, w1=548, client=client)
+    if 'ddR_5_548' in index_list:
+        ddR_5_548_proc = f_R(spectra_ddR_df, w1=548, client=client)
 
-    if 'ddR_SR_1' in index_list:
-        ddR_SR_487_630_proc = f_SR(spectra_ddR_df, w1=487, w2=630,  client=client)
+    if 'ddR_SR1_487_630' in index_list:
+        ddR_SR1_487_630_proc = f_SR(spectra_ddR_df, w1=487, w2=630,  client=client)
 
-    if 'ddR_SR_2' in index_list:
-        ddR_SR_508_630_proc = f_SR(spectra_ddR_df, w1=508, w2=630,  client=client)
+    if 'ddR_SR2_508_630' in index_list:
+        ddR_SR2_508_630_proc = f_SR(spectra_ddR_df, w1=508, w2=630,  client=client)
 
-    if 'ddR_SR_3' in index_list:
-        ddR_SR_487_675_proc = f_SR(spectra_ddR_df, w1=487, w2=675,  client=client)
+    if 'ddR_SR3_487_675' in index_list:
+        ddR_SR3_487_675_proc = f_SR(spectra_ddR_df, w1=487, w2=675,  client=client)
 
-    if 'ddR_SR_4' in index_list:
-        ddR_SR_508_675_proc = f_SR(spectra_ddR_df, w1=508, w2=675,  client=client)
+    if 'ddR_SR4_508_675' in index_list:
+        ddR_SR4_508_675_proc = f_SR(spectra_ddR_df, w1=508, w2=675,  client=client)
 
-    if 'ddR_NDI1_dddt' in index_list:
+    if 'ddR_NDI1_dddt_487_675' in index_list:
         ddR_NDI1_dddt_487_675_proc = f_NDI(spectra_ddR_df, w1=487, w2=675)
 
-    if 'ddR_NDI2_dddt' in index_list:
+    if 'ddR_NDI2_dddt_508_630' in index_list:
         ddR_NDI2_dddt_508_630_proc = f_NDI(spectra_ddR_df, w1=508, w2=630)
 
-    if 'ddR_NDI_fuco' in index_list:
+    if 'ddR_NDI_fuco_499_509' in index_list:
         ddR_NDI_fuco_499_509_proc = f_NDI(spectra_ddR_df, w1=499, w2=509)
 
     if 'ddR_PRI_canopy' in index_list:

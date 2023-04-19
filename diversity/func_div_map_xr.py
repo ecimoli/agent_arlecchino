@@ -21,19 +21,19 @@ from modules.visual import trait_rgb, trait_composite, trait_hist, trait_scatter
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set")
+in_dir = Path(r"E:\remake_analyses\indices_traits_Swansea_remake\UAS\conservative_min_smooth_0.6_0.08")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder and files names for the outputs
-out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set\out")
+out_dir = Path(r"E:\remake_analyses\indices_traits_Swansea_remake\UAS\conservative_min_smooth_0.6_0.08\out")
 
 nan_mask_out = out_dir / "nan_mask.TIFF"  #
-file_out_fric = out_dir / "ric_61_005_20_10_2_70.TIFF"  #
-file_out_fdiv = out_dir / "div_61_005_20_10_2_70.TIFF"  #
-file_out_feve = out_dir / "eve_61_005_20_10_2_70.TIFF"  #
+file_out_fric = out_dir / "ric_swan_UAS_61_005_20_10_2_70.TIFF"  #
+file_out_fdiv = out_dir / "div_swan_UAS_61_005_20_10_2_70.TIFF"  #
+file_out_feve = out_dir / "eve_swan_UAS_61_005_20_10_2_70.TIFF"  #
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -45,8 +45,8 @@ trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
 trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # name output file for stack array of traits selected
-outfile = str(out_dir / 'stacked_traits_3d.TIFF')
-outfile_norm = str(out_dir / 'stacked_traits_3d_norm.TIFF')
+outfile = str(out_dir / 'stacked_traits_3d_triPRI_Datt_Cab_mARI.TIFF')
+outfile_norm = str(out_dir / 'stacked_traits_3d_norm_triPRI_Datt_Cab_mARI.TIFF')
 
 # define variables
 scaling_method = 'normalise'
@@ -55,8 +55,8 @@ norm_max = 1.
 kernel_size = int(61)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 20
-long_stride = 20
+lat_stride = 40
+long_stride = 40
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)

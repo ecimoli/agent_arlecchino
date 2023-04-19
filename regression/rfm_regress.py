@@ -26,16 +26,23 @@ from sklearn.ensemble import RandomForestRegressor
 
 # define folders
 data_folder_in = Path(r"F:\2019_Cape_Evans_data\2018-19_processed_data\regress\rfm_regress")
-spec_file = data_folder_in / "rfm_fuc_dR_spectra.csv"
-outfile_csv = data_folder_in / "rfm_fuc_dR_coeff.csv"  # select your output file with model info
+spec_file = data_folder_in / "rfm_pcsc.csv"
+outfile_csv = data_folder_in / "rfm_pcsc_coeff.csv"  # select your output file with model info
 # import files
 os.chdir(data_folder_in)
-data = pd.read_csv(spec_file, sep=',', index_col=0)
-data = np.genfromtxt('rfm_fuc_dR_spectra.csv', delimiter=',', skip_header=1)
+dataframe = pd.read_csv(spec_file, sep=',', index_col=0)
+
+# extract labels
+predictors = dataframe.columns[1::]
+samples = dataframe.index[1::]
+
+dataframe.drop(columns=dataframe.columns[0], axis=1, inplace=True)
+# convert to numpy
+data = np.genfromtxt('rfm_pcsc.csv', delimiter=',', skip_header=1)
 #data = np.genfromtxt('rfm_input.csv', delimiter=',', skip_header=1)
 data = np.delete(data, 0, 1)
 
-outmodel = 'model_fuc_dR_rfm.pkl'
+outmodel = 'model_rfm_pcsc.pkl'
 
 # %% RUN MODEL
 
@@ -52,7 +59,7 @@ print(num_vars, num_sites)
 # print(y.shape)
 
 # Set output file
-f = open('performance_fuco_rfm.csv', 'w')
+f = open('performance_rfm_pcsc.csv', 'w')
 
 num_iterations = 10
 best_score = 0.0
@@ -92,8 +99,8 @@ for itera in range(0, num_iterations):
     y_train = y_train[0:train_count]
 
     # fit a random forest model to the data
-    n_estimators = 512
-    min_estimators = 512
+    n_estimators = 250
+    min_estimators = 250
     model = RandomForestRegressor(warm_start=False, oob_score=True, max_features="auto", n_jobs=-1)
     #            f.write(str(current_comb))
     #            f.write("\n")
@@ -176,8 +183,20 @@ f = open('results_pcsc.csv', 'w')
 # for j in range(X.shape[1]):
 #         f.write("%d. feature %d (%f)\n" % (j + 1, indices[j], importances[indices[j]]))
 
+dataframe.loc['importances'] = importances
 
-f.close()
+row_to_plot = dataframe.loc['importances']
+
+# create a barplot of the row
+plt.bar(row_to_plot.index, row_to_plot.values)
+
+plt.xticks(rotation=90)
+
+# add labels and title to the plot
+plt.xlabel('Columns')
+plt.ylabel('Values')
+plt.title('Barplot of a single row')
+
 
 # fig = plt.figure()
 # ax = plt.axes()

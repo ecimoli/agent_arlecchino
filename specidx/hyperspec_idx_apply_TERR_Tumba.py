@@ -23,41 +23,26 @@ from modules.utilities_xr import *
 
 # define folder and file of hyperspectral image
 folder_in = Path(
-    r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
-file_name = "Swansea_test_subset_XXS"
+    r"E:\remake_analyses")
+file_name = "Tumba_Flight1_rad_savgol_geo_mosaic_refl_pi_savgol"
 spectra_file = folder_in / str(file_name + ".bsq")  #
 hdr_file = folder_in / str(file_name + ".hdr")
 
 data_folder_out = Path(
-    r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\out_traits_tiff_XXS")
-
-# define folder and file of hyperspectral image
-folder_in = Path(
-    r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
-file_name = "Swansea_test_subset_XXS"
-spectra_file = folder_in / str(file_name + ".bsq") #
-hdr_file = folder_in / str(file_name + ".hdr") #
+    r"E:\remake_analyses\indices_traits_Tumba_remake\UAS\conservative_smooth_0.7_0.15")
 
 # define folder and file reference vector to normalize image
-ref_folder_in = Path(
-    r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10")
-ref_file = ref_folder_in / "light_zone.csv"
-
-# define output folders
-# create output folder in case not existent
-if not os.path.exists(os.path.join(folder_in, 'out_' + file_name)):
-    os.mkdir(os.path.join(folder_in, 'out_' + file_name))
-
-data_folder_out = Path(
-    r"E:\Swansea\FX10\ROI_test_subset_Swansea_FX10\out_traits_tiff_XXS\out_" + file_name)
+# ref_folder_in = Path(
+#     r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set")
+# ref_file = ref_folder_in / "e.g., Spectral Evo.csv"
 
 daskreport_name = folder_in / 'dask-report.html'
 
 # name of the preprocessed file output
-proc_hdr_file = data_folder_out / str("trs_" + file_name + ".hdr")
-
-proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
-data_folder_out = folder_in
+# proc_hdr_file = data_folder_out / str("trs_" + file_name + ".hdr")
+#
+# proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
+# data_folder_out = folder_in
 
 # %% Set variables
 
@@ -69,18 +54,24 @@ zero2nan = True
 nan2zero = False
 interp = False
 
-# define shadowing
-shadow_band = 750
-shadow_threshold = 0.08
-
 # define coarsening options
-spatial_res = 0
-native_res = 0.000624
-desired_res = 0.01
+spatial_res = 1
+native_res = 0.06
+desired_res = 0.1
 res_ratio = int(math.ceil(desired_res / native_res))
 
+# define NDVI mask settings
+NDVI_mask = 1
+w1_NDVI = 550
+w2_NDVI = 800
+NDVI_thres = 0.7
+
+# define shadowing
+shadow_band = 800
+shadow_threshold = 0.15
+
 # define if image should be normalized by a reference wavelength
-ref_norm = 1
+ref_norm = 0
 
 # define if smoothing
 smoothing = 0
@@ -92,16 +83,15 @@ cropping = 0
 w1_crop = 500
 w2_crop = 720
 
-# define NDVI mask settings
-NDVI_mask = 1
-w1_NDVI = 550
-w2_NDVI = 800
-NDVI_thres = 0.6
-
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
-              'TO', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio']
+
+index_list = ['GIT_THREEBAND_ANT',
+              'TO', 'triPRI',
+              'PSSRcar', 'Datt_Cab']
+#
+# index_list = ['NDI', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
+#               'TO', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
+#               'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio']
 
 
 # %% import data
@@ -143,7 +133,7 @@ if isinstance(img_array, xr.DataArray):
 
         if spatial_res == 1:
             img_array = img_array.coarsen(latitude=res_ratio, longitude=res_ratio, boundary="pad").mean()
-            plt.figure()
+            # plt.figure()
             img_array.isel(wavelength=80).plot()
 
         if cropping == 1:
@@ -190,53 +180,54 @@ print("It took %.3f second for this code to run" % (tdiff))
 with performance_report(filename=daskreport_name):
 # VNIR indices
 
-    # chlorophylls
-    if 'NDI' in index_list:
-        NDI_proc = f_NDI(spectral_array=img_array, w1=587, w2=621, bands=img_bands, client=client)
-        file_out = data_folder_out / "NDI_proc.TIFF"  #
-        if isinstance(NDI_proc, np.ndarray):
-            array2tiff(NDI_proc, file_out)
-        elif isinstance(img_array, xr.DataArray):
-            NDI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(NDI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'NDVI' in index_list:
-        NDVI_proc = f_NDVI(spectral_array=img_array, w1=449, w2=517, bands=img_bands,
-                           client=client)  # 490:570  800:550  750:705
-        file_out = data_folder_out / "NDVI_proc.TIFF"
-        if isinstance(NDVI_proc, np.ndarray):
-            array2tiff(NDVI_proc, file_out)
-        if isinstance(img_array, xr.DataArray):
-            NDVI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(NDVI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'MSAVI2' in index_list:
-        MSAVI2_proc = f_MSAVI2(img_array, w1=670, w2=800, bands=img_bands, client=client)
-        file_out = data_folder_out / "MSAVI2_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            MSAVI2_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(MSAVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'GIT_THREEBAND_CHL' in index_list:
-        GIT_THREEBAND_CHL_proc = f_GIT_THREE_BAND(img_array, bands=img_bands, w1a=540, w1b=560, w2a=760, w2b=800,
-                                                  w3a=760, w3b=800, client=client)
-
-        file_out = data_folder_out / "GIT_THREEBAND_CHL_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            GIT_THREEBAND_CHL_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(GIT_THREEBAND_CHL_proc, geodata, str(file_out), gdal_driver='GTiff')
+    # # chlorophylls
+    # if 'NDI' in index_list:
+    #     NDI_proc = f_NDI(spectral_array=img_array, w1=587, w2=621, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "NDI_proc.TIFF"  #
+    #     if isinstance(NDI_proc, np.ndarray):
+    #         array2tiff(NDI_proc, file_out)
+    #     elif isinstance(img_array, xr.DataArray):
+    #         NDI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(NDI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'NDVI' in index_list:
+    #     NDVI_proc = f_NDVI(spectral_array=img_array, w1=550, w2=800, bands=img_bands,
+    #                        client=client)  # 490:570  800:550  750:705
+    #     file_out = data_folder_out / "NDVI_proc.TIFF"
+    #     if isinstance(NDVI_proc, np.ndarray):
+    #         array2tiff(NDVI_proc, file_out)
+    #     if isinstance(img_array, xr.DataArray):
+    #         NDVI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(NDVI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'MSAVI2' in index_list:
+    #     MSAVI2_proc = f_MSAVI2(img_array, w1=670, w2=800, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "MSAVI2_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         MSAVI2_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(MSAVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'GIT_THREEBAND_CHL' in index_list:
+    #     GIT_THREEBAND_CHL_proc = f_GIT_THREE_BAND(img_array, bands=img_bands, w1a=540, w1b=560, w2a=760, w2b=800,
+    #                                               w3a=760, w3b=800, client=client)
+    #
+    #     file_out = data_folder_out / "GIT_THREEBAND_CHL_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         GIT_THREEBAND_CHL_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(GIT_THREEBAND_CHL_proc, geodata, str(file_out), gdal_driver='GTiff')
 
     if 'Datt_Cab' in index_list:
-        Datt_Cab_proc = f_Datt_Cab(img_array, w1=680, w2=710, w3=850, bands=img_bands, client=client)
-        file_out = data_folder_out / "Datt_Cab.TIFF"  #
+        Datt_Cab_proc = f_Datt_Cab(img_array, w1=680, w2=710, w3=800, bands=img_bands, client=client)
+        file_out = data_folder_out / "Datt_Cab_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             Datt_Cab_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(Datt_Cab_proc, geodata, str(file_out), gdal_driver='GTiff')
+
     if 'TO' in index_list:
         TO_proc = f_TO(img_array, w1=550, w2=670, w3=700, w4=800, bands=img_bands, client=client)
         file_out = data_folder_out / "TO_proc.TIFF"  #
@@ -244,63 +235,63 @@ with performance_report(filename=daskreport_name):
             TO_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(TO_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'AUC' in index_list:
-        AUC_proc = f_AUC(img_array, w1=650, w2=700, bands=img_bands, client=client)
-        file_out = data_folder_out / "AUC_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            AUC_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(AUC_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'LAUC' in index_list:
-        LAUC_proc = f_LAUC(img_array, w1=650, w2=700, bands=img_bands, client=client)
-        file_out = data_folder_out / "LAUC_proc.TIFF"
-        if isinstance(LAUC_proc, np.ndarray):
-            array2tiff(LAUC_proc, file_out)
-        if isinstance(img_array, xr.DataArray):
-            LAUC_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(LAUC_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'ANMB_chla' in index_list:
-        ANMB_proc = f_ANMB(img_array, w1=650, w2=725, bands=img_bands, client=client)
-        file_out = data_folder_out / "ANMB_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            ANMB_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(ANMB_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'ANCB' in index_list:
-        ANCB_proc = f_ANCB(img_array, w1=650, w2=700, constant_band=681, bands=img_bands, client=client)
-        file_out = data_folder_out / "ANCB_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            ANCB_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(ANCB_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'TVI' in index_list:
-        TVI_proc = f_TVI(img_array, w1=650, w2=700, w3=675, bands=img_bands, client=client)
-        file_out = data_folder_out / "TVI_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            TVI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(TVI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'TTVI' in index_list:
-        TTVI_proc = f_TTVI(img_array, w1=740, w2=783, w3=865, bands=img_bands, client=client)
-        file_out = data_folder_out / "TTVI_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            TTVI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(TTVI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'MTVI2' or 'MCARI2' in index_list:
-        MTVI2_proc = f_MTVI2(img_array, w1=550, w2=670, w3=800, bands=img_bands, client=client)
-        file_out = data_folder_out / "MTVI2_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            MTVI2_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
+    #
+    # if 'AUC' in index_list:
+    #     AUC_proc = f_AUC(img_array, w1=650, w2=700, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "AUC_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         AUC_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(AUC_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'LAUC' in index_list:
+    #     LAUC_proc = f_LAUC(img_array, w1=650, w2=700, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "LAUC_proc.TIFF"
+    #     if isinstance(LAUC_proc, np.ndarray):
+    #         array2tiff(LAUC_proc, file_out)
+    #     if isinstance(img_array, xr.DataArray):
+    #         LAUC_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(LAUC_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'ANMB_chla' in index_list:
+    #     ANMB_proc = f_ANMB(img_array, w1=650, w2=725, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "ANMB_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         ANMB_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(ANMB_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'ANCB' in index_list:
+    #     ANCB_proc = f_ANCB(img_array, w1=650, w2=700, constant_band=681, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "ANCB_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         ANCB_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(ANCB_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'TVI' in index_list:
+    #     TVI_proc = f_TVI(img_array, w1=650, w2=700, w3=675, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "TVI_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         TVI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(TVI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'TTVI' in index_list:
+    #     TTVI_proc = f_TTVI(img_array, w1=740, w2=783, w3=865, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "TTVI_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         TTVI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(TTVI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'MTVI2' or 'MCARI2' in index_list:
+    #     MTVI2_proc = f_MTVI2(img_array, w1=550, w2=670, w3=800, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "MTVI2_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         MTVI2_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
             array2geotiff(MTVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 # anthocyanins
@@ -388,38 +379,38 @@ with performance_report(filename=daskreport_name):
             triPRI_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(triPRI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'CCI' in index_list:
-        CCI_proc = f_CCI(img_array, w1=664, w2=560, bands=img_bands, client=client)
-        file_out = data_folder_out / "CCI_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            CCI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(CCI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'PSRI' in index_list:
-        PSRI_proc = f_PSRI(img_array, w1=500, w2=678, w3=750, bands=img_bands, client=client)
-        file_out = data_folder_out / "PSRI_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            PSRI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(PSRI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'SIPI' in index_list:
-        SIPI_proc = f_SIPI(img_array, w1=445, w2=680, w3=800, bands=img_bands, client=client)
-        file_out = data_folder_out / "SIPI_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            SIPI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(SIPI_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-    if 'RGRI' in index_list:
-        RGRI_proc = f_RGRI(img_array, w1=699, w2=599, bands=img_bands, client=client)
-        file_out = data_folder_out / "RGRI_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            RGRI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'CCI' in index_list:
+    #     CCI_proc = f_CCI(img_array, w1=664, w2=560, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "CCI_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         CCI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(CCI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'PSRI' in index_list:
+    #     PSRI_proc = f_PSRI(img_array, w1=500, w2=678, w3=750, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "PSRI_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         PSRI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(PSRI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'SIPI' in index_list:
+    #     SIPI_proc = f_SIPI(img_array, w1=445, w2=680, w3=800, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "SIPI_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         SIPI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(SIPI_proc, geodata, str(file_out), gdal_driver='GTiff')
+    #
+    # if 'RGRI' in index_list:
+    #     RGRI_proc = f_RGRI(img_array, w1=699, w2=599, bands=img_bands, client=client)
+    #     file_out = data_folder_out / "RGRI_proc.TIFF"  #
+    #     if isinstance(img_array, xr.DataArray):
+    #         RGRI_proc.rio.to_raster(file_out)
+    #     elif isinstance(img_array, np.ndarray):
+    #         array2geotiff(RGRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
     if 'PRI_norm' in index_list:
         PRI_norm_proc = f_PRI_norm(img_array, w1=531, w2=570, w3=670, w4=700, w5=800, bands=img_bands, client=client)
@@ -471,92 +462,92 @@ with performance_report(filename=daskreport_name):
 
     if 'Datt_Ccar' in index_list:
         Datt_Ccar_proc = f_Datt_Car(img_array, w1=550, w2=708, w3=672, bands=img_bands, client=client)
-        file_out = data_folder_out / "Datt_Ccar.TIFF"  #
+        file_out = data_folder_out / "Datt_Ccar_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             Datt_Ccar_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(Datt_Ccar_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 # SWIR indices
-
-        if 'NRI1' in index_list:
-            NRI1_proc = f_NDI(spectral_array=img_array, w1=1567, w2=1584, bands=img_bands, client=client)
-            file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                NRI1_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(NRI1_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'NRI2' in index_list:
-            NRI2_proc = f_NDI(spectral_array=img_array, w1=1243, w2=1294, bands=img_bands, client=client)
-            file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                NRI2_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(NRI2_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'LWVI2' in index_list:
-            LWVI2_proc = f_LWVI2(spectral_array=img_array, w1=1094, w2=1205, bands=img_bands, client=client)
-            file_out = data_folder_out / "LWVI_2_proc.TIFF"  # OUTPUT GeoTIFF FILES
-            if isinstance(img_array, xr.DataArray):
-                LWVI2_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(LWVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'AUC1200' in index_list:
-            AUC1200_proc = f_AUC(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-            file_out = data_folder_out / "AUC1200_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                AUC1200_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(AUC1200_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'AUC1450' in index_list:
-            AUC1450_proc = f_AUC(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-            file_out = data_folder_out / "AUC1450_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                AUC1450_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(AUC1450_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'ANMB1200' in index_list:
-            ANMB1200_proc = f_ANMB(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-            file_out = data_folder_out / "ANMB1200_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                ANMB1200_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(ANMB1200_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'ANMB1450' in index_list:
-            ANMB1450_proc = f_ANMB(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-            file_out = data_folder_out / "ANMB1450_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                ANMB1450_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(ANMB1450_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'CBD1200' in index_list:
-            CBD1200_proc = f_CBD(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
-            file_out = data_folder_out / "CBD1200_proc.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                CBD1200_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(CBD1200_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'CBD1450' in index_list:
-            CBD1450_proc = f_CBD(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
-            file_out = data_folder_out / "CBD1450_proc.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                CBD1450_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(CBD1450_proc, geodata, str(file_out), gdal_driver='GTiff')
-
-        if 'IOW2' in index_list:
-            IOW2_proc = f_IOW2(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
-            file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
-            if isinstance(img_array, xr.DataArray):
-                IOW2_proc.rio.to_raster(file_out)
-            elif isinstance(img_array, np.ndarray):
-                array2geotiff(IOW2_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'NRI1' in index_list:
+#             NRI1_proc = f_NDI(spectral_array=img_array, w1=1567, w2=1584, bands=img_bands, client=client)
+#             file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 NRI1_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(NRI1_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'NRI2' in index_list:
+#             NRI2_proc = f_NDI(spectral_array=img_array, w1=1243, w2=1294, bands=img_bands, client=client)
+#             file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 NRI2_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(NRI2_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'LWVI2' in index_list:
+#             LWVI2_proc = f_LWVI2(spectral_array=img_array, w1=1094, w2=1205, bands=img_bands, client=client)
+#             file_out = data_folder_out / "LWVI_2_proc.TIFF"  # OUTPUT GeoTIFF FILES
+#             if isinstance(img_array, xr.DataArray):
+#                 LWVI2_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(LWVI2_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'AUC1200' in index_list:
+#             AUC1200_proc = f_AUC(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
+#             file_out = data_folder_out / "AUC1200_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 AUC1200_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(AUC1200_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'AUC1450' in index_list:
+#             AUC1450_proc = f_AUC(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
+#             file_out = data_folder_out / "AUC1450_norm_proc_morning.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 AUC1450_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(AUC1450_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'ANMB1200' in index_list:
+#             ANMB1200_proc = f_ANMB(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
+#             file_out = data_folder_out / "ANMB1200_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 ANMB1200_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(ANMB1200_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'ANMB1450' in index_list:
+#             ANMB1450_proc = f_ANMB(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
+#             file_out = data_folder_out / "ANMB1450_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 ANMB1450_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(ANMB1450_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'CBD1200' in index_list:
+#             CBD1200_proc = f_CBD(spectral_array=img_array, w1=1120, w2=1268, bands=img_bands, client=client)
+#             file_out = data_folder_out / "CBD1200_proc.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 CBD1200_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(CBD1200_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'CBD1450' in index_list:
+#             CBD1450_proc = f_CBD(spectral_array=img_array, w1=1305, w2=1648, bands=img_bands, client=client)
+#             file_out = data_folder_out / "CBD1450_proc.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 CBD1450_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(CBD1450_proc, geodata, str(file_out), gdal_driver='GTiff')
+#
+#         if 'IOW2' in index_list:
+#             IOW2_proc = f_IOW2(spectral_array=img_array, w1=1126, w2=1193, bands=img_bands, client=client)
+#             file_out = data_folder_out / "IOW2_norm_proc.TIFF"  # OUTPUT GeoTIFF FILE
+#             if isinstance(img_array, xr.DataArray):
+#                 IOW2_proc.rio.to_raster(file_out)
+#             elif isinstance(img_array, np.ndarray):
+#                 array2geotiff(IOW2_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 # %% TODO stack output

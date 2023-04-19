@@ -4,62 +4,58 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/Car_ratio_proc.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/Datt_Cab_proc.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/Datt_Ccar_proc.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_61_005_20_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/nan_mask.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_61_005_20_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/plotting/pie_chart.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/specidx/hyperspec_id_apply_TERR.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/HSS.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/HSS.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+    <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/data_imp/TriOS_data_imp.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_TERR_Swan.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/div_algorithms.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/div_algorithms.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/ANCB_proc.TIFF" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/ANMB_proc.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/ARI1_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/ARI1_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/ARI2_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/ARI2_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/AUC_proc.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/CCI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/CCI_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/CRI1_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/CRI1_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/CRI2_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/CRI2_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/Car_ratio_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/Datt_Cab_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/Datt_Cab_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/Datt_Ccar_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/Datt_Ccar_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_ANT_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_ANT_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_CAR_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_CAR_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_CHL_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_CHL_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/LAUC_proc.TIFF" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/MSAVI2_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/MSAVI2_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/MSAVI2_proc.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/MTVI2_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/MTVI2_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/NDI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/NDI_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/NDI_proc.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/NDVI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/NDVI_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/PRI_canopy.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/PRI_canopy.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/PRI_canopy.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/PRI_leaf_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/PRI_leaf_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/PRI_norm_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/PRI_norm_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/PSRI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/PSRI_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/PSSR_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/PSSR_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/REIP_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/REIP_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/REIP_proc.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/RGRI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/RGRI_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/SIPI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/SIPI_proc.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/TO_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/TO_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/TTVI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/TTVI_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test.TIFF" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_mean.TIFF" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test.TIFF" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_mean.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/TTVI_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_61_005_20_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/nan_mask.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_61_005_20_10_2_70.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_NaN_min.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_norm.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_norm.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/GIT_THREEBAND_ANT_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/NaN_min_GIT_THREEBAND_ANT_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/NaN_min_TO_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/NaN_min_triPRI_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/TO_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/out/stacked_traits_3d.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/out/stacked_traits_3d_norm.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/stacked_traits_3d_NaN_min.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/trait_NaN_min/triPRI_proc.TIFF" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/test_set/triPRI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/triPRI_proc.TIFF" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/PLS_Regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/PLS_Regress.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/regression/dataset_prepare.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/dataset_prepare.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/rfm_img_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/rfm_img_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/regression/linear_regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/linear_regress.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/regression/rfm_regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/rfm_regress.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SEA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/plotting/correlation_matrix.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/plotting/correlation_matrix.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_id_apply_TERR.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_TERR_Tumba.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/nan_deal.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -121,8 +117,8 @@
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\calib" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_imp" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\calib" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts" />
       <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
     </key>
@@ -134,7 +130,7 @@
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.func_div_map_xr">
+  <component name="RunManager" selected="Python.classification_stats">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
       <module name="HSS" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -161,9 +157,6 @@
       <module name="HSS" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
       <option name="SDK_HOME" value="" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/modules" />
       <option name="IS_MODULE_SDK" value="true" />
@@ -269,11 +262,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.classification_stats" />
         <item itemvalue="Python.func_div_map_xr" />
         <item itemvalue="Python.visual" />
         <item itemvalue="Python.scale_area_plotting_mean" />
         <item itemvalue="Python.spectral_index_apply" />
-        <item itemvalue="Python.classification_stats" />
       </list>
     </recent_temporary>
   </component>
@@ -570,14 +563,18 @@
       <workItem from="1680317880152" duration="17515000" />
       <workItem from="1680569444709" duration="26217000" />
       <workItem from="1680740606340" duration="5825000" />
-      <workItem from="1680763018847" duration="51078000" />
-    </task>
-    <task id="LOCAL-00011" summary="std upload">
-      <created>1634794403270</created>
-      <option name="number" value="00011" />
-      <option name="presentableId" value="LOCAL-00011" />
-      <option name="project" value="LOCAL" />
-      <updated>1634794403270</updated>
+      <workItem from="1680763018847" duration="71648000" />
+      <workItem from="1681255549896" duration="24808000" />
+      <workItem from="1681340624788" duration="6307000" />
+      <workItem from="1681349296653" duration="24126000" />
+      <workItem from="1681517589213" duration="7124000" />
+      <workItem from="1681687663708" duration="831000" />
+      <workItem from="1681693389942" duration="13862000" />
+      <workItem from="1681720894493" duration="998000" />
+      <workItem from="1681769283694" duration="17921000" />
+      <workItem from="1681794477490" duration="19700000" />
+      <workItem from="1681869754083" duration="183000" />
+      <workItem from="1681869943056" duration="400000" />
     </task>
     <task id="LOCAL-00012" summary="std upload">
       <created>1635478885607</created>
@@ -915,7 +912,14 @@
       <option name="project" value="LOCAL" />
       <updated>1680049523658</updated>
     </task>
-    <option name="localTasksCounter" value="60" />
+    <task id="LOCAL-00060" summary="std upload">
+      <created>1681108408275</created>
+      <option name="number" value="00060" />
+      <option name="presentableId" value="LOCAL-00060" />
+      <option name="project" value="LOCAL" />
+      <updated>1681108408275</updated>
+    </task>
+    <option name="localTasksCounter" value="61" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
