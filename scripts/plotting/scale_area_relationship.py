@@ -7,9 +7,9 @@ import math
 import numpy as np
 from scipy.optimize import curve_fit
 
-in_dir = Path(r"D:\scale_area_dataset")
+in_dir = Path(r"E:\remake_analyses")
 file_merge = in_dir / "processing_record_area_FD_merge.xlsx"  #
-sheet_to_df_map = pd.read_excel(file_merge, sheet_name='Div')
+sheet_to_df_map = pd.read_excel(file_merge, sheet_name='Swan_Ric')
 
 fig, ax1 = plt.subplots()
 ax1.set_xlabel('FD', fontsize=16)
@@ -29,11 +29,10 @@ def log_law(x, a, b, c): # x-shifted log
 
 # UAS points
 plt.scatter(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['S1_Mean'][0:10],  marker='.', s=70, color='#0051a2', alpha=0.7, label='line with select markers')
-plt.scatter(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['S2_Mean'][0:10],  marker='.',s=70, color='#97964a', alpha=0.7, label='line with select markers')
+plt.scatter(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['S2_Mean'][0:10],  marker='.', s=70, color='#97964a', alpha=0.7, label='line with select markers')
 plt.scatter(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['S3_Mean'][0:10],  marker='.', s=70, color='#ffd44f', alpha=0.7, label='line with select markers')
 # plt.scatter(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['S4_Mean'][0:10],  marker='.', s=70,color='#f4777f', alpha=0.7, label='line with select markers')
-plt.scatter(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['T1_Mean'][0:10],  marker='.',s=70, color='#93003a', alpha=0.7, label='line with select markers')
-
+plt.scatter(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['T1_Mean'][0:10],  marker='.', s=70, color='#93003a', alpha=0.7, label='line with select markers')
 
 #
 ax1.plot(sheet_to_df_map['Win_size(m)'][0:10], sheet_to_df_map['S1_Mean'][0:10], color='#0051a2', alpha=0.5)

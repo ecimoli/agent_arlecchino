@@ -173,7 +173,7 @@ def index_view(index_array):  # TODO improve index visualization figure, add tit
 
 
 def kde_plot(kernels_xr, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2,  kernel_type='gaussian', bandwidth=0.1,
-             ):
+             trait_names=None):
     """
      Plots kernel densities for different dimension up to three dimension of a selected pixel in the raveled
      (np.ravel) image
@@ -189,9 +189,9 @@ def kde_plot(kernels_xr, n_cells, pixel, minv, maxv, sel_trait_1, sel_trait_2,  
     pixel_3d = kernels_xr.T[:, :, pixel].values.T
 
     # creates the kde sample values and plot grids between the specified ranges
-    voxgrid_1d, voxmesh_1d = generate_voxel(n_cells, minv, maxv, 1)
-    voxgrid_2d, voxmesh_2d = generate_voxel(n_cells, minv, maxv, 2)
-    voxgrid_3d, voxmesh_3d = generate_voxel(n_cells, minv, maxv, 3)
+    voxgrid_1d, voxmesh_1d = generate_ndcell_xr(n_cells, minv, maxv, 1, trait_names=trait_names)
+    voxgrid_2d, voxmesh_2d = generate_ndcell_xr(n_cells, minv, maxv, 2, trait_names=trait_names)
+    voxgrid_3d, voxmesh_3d = generate_ndcell_xr(n_cells, minv, maxv, 3, trait_names=trait_names)
 
     # Calculate the pixel KDE
     kde_1d = KernelDensity(kernel=kernel_type, bandwidth=bandwidth).fit(pixel_1d)
