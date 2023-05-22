@@ -30,9 +30,9 @@ if not os.path.exists(os.path.join(in_dir, 'out')):
 # select folder and files names for the outputs
 out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set\out")
 
-nan_mask_out = out_dir / "nan_mask.TIFF"  #
-file_out_fric = out_dir / "test_UAS_61_005_1_10_2_70.TIFF"  #
-file_out_fdiv = out_dir / "div2_UAS_61_005_1_10_2_70.TIFF"  #
+nan_mask_out = out_dir / "test_nan_mask.TIFF"  #
+file_out_fric = out_dir / "mask_test_subset_UAS_61_005_10_10_4_70.TIFF"  #
+file_out_fdiv = out_dir / "mask_test_subset_UAS_61_005_10_10_4_70.TIFF"  #
 # file_out_feve = out_dir / "eve_swan_airborne_31_005_10_10_2_100.TIFF"  # TODO finish implementation of FEve
 
 # select traits you are going to analyze
@@ -55,11 +55,11 @@ norm_max = 1.
 kernel_size = int(61)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 10
-long_stride = 10
-n_cells = int(10)
+lat_stride = 20
+long_stride = 20
+n_cells = int(20)
 percentiles = (0.5, 99.5)
-prob_thresh = float(2)
+prob_thresh = float(4)
 cell_size = (norm_max - norm_min) / n_cells
 ndim = 3
 kernel_nan_thresh = 70  # percentage of non-NaN pixels inside a kernel beyond which calculating the kernel TPD is omitted
@@ -180,7 +180,7 @@ plt.title('Functional Divergence')
 kde_fdiv_map.plot()
 plt.show()
 
-# # %% Compute and export FEve
+# %% Compute and export FEve
 # # TODO Implement computation of Functional Evenness (FEve). Needs to be completed.
 #
 # kde_feve_uf = xr.apply_ufunc(kde_feve_pix,
@@ -206,30 +206,33 @@ mask_nan = kde_fric_map.where(kde_fric_map)  #
 nan_mask = xr.DataArray(mask_nan, dims=("latitude", "longitude"))
 nan_mask.rio.to_raster(nan_mask_out)
 
-# Calculates statistics
-# find original image centroid
-lat_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
-    'latitude'].values
-long_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
-    'longitude'].values
 
-# # get the value at the center of an area for an FD metric
-# ric_centroid = kde_fric_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
-# div_centroid = kde_fdiv_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
-# eve_centroid = kde_feve_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
-#
-# # get the mean FD metric of an area
-#
-# ric_mean = kde_fric_map.mean(skipna=True).values
-# div_mean = kde_fdiv_map.mean(skipna=True).values
-# eve_mean = kde_feve_map.mean(skipna=True).values
-#
-# # Print stats of traits
-# image_FD_stats = (ric_centroid, ric_mean, eve_centroid, eve_mean, div_centroid, div_mean)
-#
-# print(*image_FD_stats, sep=',')
-# print("It took %.3f second to run the kernel" % (tdiff))
-#
+# %% Attempt to mask end trait image
+
+coars_mask = traits_xr.isel(traits=1).coarsen(latitude=lat_stride, longitude=long_stride, boundary="pad").mean()
+coars_mask.plot()
+
+mask = coars_mask * 0
+mask.plot()
+# coars_mask = coars_mask.reindex(latitude=list(reversed(coars_mask.latitude)))
+coars_mask = coars_mask.assign_coords({"longitude": kde_fric_map.coords["longitude"].values})
+coars_mask = coars_mask.assign_coords({"latitude": kde_fric_map.coords["latitude"].values})
+coars_mask = coars_mask.isel(latitude=slice(None, None, -1))
+coars_mask.plot()
+
+np_mask = coars_mask.to_numpy()
+plt.imshow(np_mask)
+flipped = np.flip(np_mask, axis=0)
+plt.imshow(flipped)
+ws10_masked = kde_fric_map.where(np.isfinite(coars_mask), np.nan)
+ws10_masked.plot()
+
+plt.imshow(np.isfinite(flipped))
+ws10_masked = kde_fric_map.where(np.isfinite(coars_mask), np.nan)
+
+ws10_masked = flipped.where(np.isnan(flipped), 1)
+
+
 # %% Optional plotting
 
 traits_np = traits_xr.values.T
@@ -261,3 +264,27 @@ kernels_xr_plot = kernels_xr[150:220, :, [0, 1, 2]]
 
 kde_plot(kernels_xr_plot, n_cells=n_cells, pixel=1, minv=norm_min, maxv=norm_max, kernel_type=kernel_type,
          bandwidth=bandwidth, sel_trait_1=0, sel_trait_2=2, trait_names=trait_names)
+
+# Calculates statistics
+# find original image centroid
+lat_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
+    'latitude'].values
+long_centroid = traits_xr[0][int(len(traits_xr['latitude']) / 2)][int(len(traits_xr['longitude']) / 2)].coords[
+    'longitude'].values
+
+# # get the value at the center of an area for an FD metric
+# ric_centroid = kde_fric_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+# div_centroid = kde_fdiv_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+# eve_centroid = kde_feve_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
+#
+# # get the mean FD metric of an area
+#
+# ric_mean = kde_fric_map.mean(skipna=True).values
+# div_mean = kde_fdiv_map.mean(skipna=True).values
+# eve_mean = kde_feve_map.mean(skipna=True).values
+#
+# # Print stats of traits
+# image_FD_stats = (ric_centroid, ric_mean, eve_centroid, eve_mean, div_centroid, div_mean)
+#
+# print(*image_FD_stats, sep=',')
+# print("It took %.3f second to run the kernel" % (tdiff))

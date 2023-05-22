@@ -8,7 +8,7 @@ import numpy as np
 from scipy.optimize import curve_fit
 
 in_dir = Path(r"E:\remake_analyses")
-file_merge = in_dir / "processing_record_area_FD_merge.xlsx"  #
+file_merge = in_dir / "processing_record_area_FD_merge_old.xlsx"  #
 sheet_to_df_map = pd.read_excel(file_merge, sheet_name='Swan_Ric')
 
 fig, ax1 = plt.subplots()
