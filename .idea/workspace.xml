@@ -5,35 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.29.58.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.31.07 - 3d render aerial canopy image of tree of colorful leafs of different shapes.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.31.27 - 3d render tree of colorful leaves of different shapes making a vortex.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.31.40 - a vortex made of tree canopies of different color leaves and shapes.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.32.17 - forest plant diversity mosaic on a diego rivera style.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.32.26 - forest plant diversity mosaic on a diego rivera style.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/Swansea_test_subset.bsq" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/Swansea_test_subset.hdr" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_10_1_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_15_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_20_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_1_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_30_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_5_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_01_1_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/nan_mask.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_1_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_4_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_15_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_20_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_1_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_30_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_5_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_01_1_10_2_70.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_norm_triPRI_Datt_Cab_mARI_5.TIFF" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_triPRI_Datt_Cab_mARI_5.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/correct_mask_FD.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_4_70.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_4_70.TIFF" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -575,14 +550,7 @@
       <workItem from="1683872972038" duration="766000" />
       <workItem from="1684134945531" duration="1410000" />
       <workItem from="1684193306782" duration="54963000" />
-      <workItem from="1684710547513" duration="1715000" />
-    </task>
-    <task id="LOCAL-00014" summary="std upload">
-      <created>1636335718090</created>
-      <option name="number" value="00014" />
-      <option name="presentableId" value="LOCAL-00014" />
-      <option name="project" value="LOCAL" />
-      <updated>1636335718090</updated>
+      <workItem from="1684710547513" duration="19744000" />
     </task>
     <task id="LOCAL-00015" summary="std upload">
       <created>1636349554342</created>
@@ -920,7 +888,14 @@
       <option name="project" value="LOCAL" />
       <updated>1684295141544</updated>
     </task>
-    <option name="localTasksCounter" value="63" />
+    <task id="LOCAL-00063" summary="std upload">
+      <created>1684714526437</created>
+      <option name="number" value="00063" />
+      <option name="presentableId" value="LOCAL-00063" />
+      <option name="project" value="LOCAL" />
+      <updated>1684714526437</updated>
+    </task>
+    <option name="localTasksCounter" value="64" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

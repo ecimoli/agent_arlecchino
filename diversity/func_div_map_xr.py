@@ -21,19 +21,20 @@ from modules.visual import trait_rgb, trait_composite, trait_hist, trait_scatter
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set")
+in_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\pseudo_airborne\conservative_min_smooth_0.7_0.15")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder and files names for the outputs
-out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set\out")
+out_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\pseudo_airborne\conservative_min_smooth_0.7_0.15\out")
 
-nan_mask_out = out_dir / "test_nan_mask.TIFF"  #
-file_out_fric = out_dir / "mask_test_subset_UAS_61_005_10_10_4_70.TIFF"  #
-file_out_fdiv = out_dir / "mask_test_subset_UAS_61_005_10_10_4_70.TIFF"  #
+
+file_out_fric = out_dir / "mask_ric_test_airborne_61_005_1_10_2_70.TIFF"  # Functional Richness map output
+file_out_fdiv = out_dir / "mask_div_test_airborne_61_005_1_10_2_70.TIFF"  # Functional Richness map output
 # file_out_feve = out_dir / "eve_swan_airborne_31_005_10_10_2_100.TIFF"  # TODO finish implementation of FEve
+nan_mask_out = out_dir / "tumba_nan_mask.TIFF"  # nan_mask_utility map output
 
 # select traits you are going to analyze
 trait_1_file = str(in_dir / "triPRI_proc.TIFF")  #
@@ -52,14 +53,14 @@ outfile_norm = str(out_dir / 'stacked_traits_3d_norm_triPRI_Datt_Cab_mARI_5.TIFF
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(61)
+kernel_size = int(3)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 20
-long_stride = 20
-n_cells = int(20)
+lat_stride = 1
+long_stride = 1
+n_cells = int(10)
 percentiles = (0.5, 99.5)
-prob_thresh = float(4)
+prob_thresh = float(2)
 cell_size = (norm_max - norm_min) / n_cells
 ndim = 3
 kernel_nan_thresh = 70  # percentage of non-NaN pixels inside a kernel beyond which calculating the kernel TPD is omitted
@@ -158,9 +159,9 @@ kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              vectorize=False)
 
 kde_fric_map = kde_fric_uf.unstack('gridcell')
-kde_fric_map.rio.to_raster(file_out_fric)
-plt.figure()
+
 kde_fric_map.plot()
+
 # %% Compute and export FDiv
 kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
                              kernel_density.groupby('gridcell'),
@@ -174,11 +175,7 @@ kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
                              vectorize=False)
 
 kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
-kde_fdiv_map.rio.to_raster(file_out_fdiv)
-plt.figure()
-plt.title('Functional Divergence')
-kde_fdiv_map.plot()
-plt.show()
+
 
 # %% Compute and export FEve
 # # TODO Implement computation of Functional Evenness (FEve). Needs to be completed.
@@ -194,44 +191,52 @@ plt.show()
 #                              vectorize=False)
 #
 # kde_feve_map = kde_feve_uf.unstack('gridcell')
-# kde_feve_map.rio.to_raster(file_out_feve)
-# plt.figure('Functional Evenness')
-# plt.title()
-# kde_feve_map.plot()
-#
-# # %% Outputs other useful things
-#
-# exports also the nan_mask
-mask_nan = kde_fric_map.where(kde_fric_map)  #
-nan_mask = xr.DataArray(mask_nan, dims=("latitude", "longitude"))
-nan_mask.rio.to_raster(nan_mask_out)
 
 
-# %% Attempt to mask end trait image
+# %% create mask file to remove accidental nans
 
 coars_mask = traits_xr.isel(traits=1).coarsen(latitude=lat_stride, longitude=long_stride, boundary="pad").mean()
 coars_mask.plot()
 
 mask = coars_mask * 0
+
+mask = mask.assign_coords({"longitude": kde_fric_map.coords["longitude"].values})
+mask = mask.assign_coords({"latitude": kde_fric_map.coords["latitude"].values})
+
+mask = mask.T
+
+mask = xr.DataArray(np.rot90(mask.data), dims=("latitude", "longitude"))
 mask.plot()
-# coars_mask = coars_mask.reindex(latitude=list(reversed(coars_mask.latitude)))
-coars_mask = coars_mask.assign_coords({"longitude": kde_fric_map.coords["longitude"].values})
-coars_mask = coars_mask.assign_coords({"latitude": kde_fric_map.coords["latitude"].values})
-coars_mask = coars_mask.isel(latitude=slice(None, None, -1))
-coars_mask.plot()
 
-np_mask = coars_mask.to_numpy()
-plt.imshow(np_mask)
-flipped = np.flip(np_mask, axis=0)
-plt.imshow(flipped)
-ws10_masked = kde_fric_map.where(np.isfinite(coars_mask), np.nan)
-ws10_masked.plot()
+nan_mask = mask.where(mask != 0, 1).where(mask == 0, 0)
+nan_mask.plot()
 
-plt.imshow(np.isfinite(flipped))
-ws10_masked = kde_fric_map.where(np.isfinite(coars_mask), np.nan)
+nan_mask = kde_fric_map.copy(deep=True, data=nan_mask)
 
-ws10_masked = flipped.where(np.isnan(flipped), 1)
+# %% export files
+# export mask file for
+nan_mask.rio.to_raster(nan_mask_out)
 
+# export FRic mask file for
+masked_fric = nan_mask * kde_fric_map # applies mask
+masked_fric = masked_fric.where(masked_fric != 0, np.nan)
+plt.figure()
+masked_fric.plot()
+masked_fric.rio.to_raster(file_out_fric)
+
+# export FDiv file for
+masked_fdiv = nan_mask * kde_fdiv_map # applies mask
+masked_fdiv = masked_fdiv.where(masked_fdiv != 0, np.nan)
+plt.figure()
+masked_fdiv.plot()
+masked_fdiv.rio.to_raster(file_out_fdiv)
+
+# # export FEve mask file for
+# masked_feve = nan_mask * kde_feve_map # applies mask
+# masked_feve = masked_fdiv.where(masked_feve != 0, np.nan)
+# plt.figure()
+# masked_feve.plot()
+# masked_feve.rio.to_raster(file_out_feve)
 
 # %% Optional plotting
 
