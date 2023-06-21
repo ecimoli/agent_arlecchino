@@ -21,18 +21,18 @@ from modules.visual import trait_rgb, trait_composite, trait_hist, trait_scatter
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
-in_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\pseudo_airborne\conservative_min_smooth_0.7_0.15")
+in_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set")
 
 # create output folder in case not existent
 if not os.path.exists(os.path.join(in_dir, 'out')):
     os.mkdir(os.path.join(in_dir, 'out'))
 
 # select folder and files names for the outputs
-out_dir = Path(r"E:\remake_analyses\indices_traits_Tumba_remake\pseudo_airborne\conservative_min_smooth_0.7_0.15\out")
+out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set\out")
 
 
-file_out_fric = out_dir / "mask_ric_test_airborne_61_005_1_10_2_70.TIFF"  # Functional Richness map output
-file_out_fdiv = out_dir / "mask_div_test_airborne_61_005_1_10_2_70.TIFF"  # Functional Richness map output
+file_out_fric = out_dir / "new_test_ric_UAS_61_005_10_10_2_70.TIFF"  # Functional Richness map output
+file_out_fdiv = out_dir / "new_test_div_UAS_61_005_10_10_2_70.TIFF"  # Functional Richness map output
 # file_out_feve = out_dir / "eve_swan_airborne_31_005_10_10_2_100.TIFF"  # TODO finish implementation of FEve
 nan_mask_out = out_dir / "tumba_nan_mask.TIFF"  # nan_mask_utility map output
 
@@ -53,17 +53,17 @@ outfile_norm = str(out_dir / 'stacked_traits_3d_norm_triPRI_Datt_Cab_mARI_5.TIFF
 scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
-kernel_size = int(3)
+kernel_size = int(61)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 1
-long_stride = 1
+lat_stride = 30
+long_stride = 30
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
 cell_size = (norm_max - norm_min) / n_cells
 ndim = 3
-kernel_nan_thresh = 70  # percentage of non-NaN pixels inside a kernel beyond which calculating the kernel TPD is omitted
+kernel_nan_thresh = 0  # percentage of non-NaN pixels inside a kernel beyond which calculating the kernel TPD is omitted
 
 # dask array chunking
 band = 3
@@ -123,6 +123,11 @@ kernels_xr.coords['gridcell'] = np.linspace(0, kernels_xr.shape[0], kernels_xr.s
 # fill any of the few remaining NaNs with mean within each kernel, so it does not affect metric value
 kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell'))
 
+# kernels_xr = kernels_xr.fillna(0)
+
+# fill any of the few remaining NaNs with mean within each kernel, so it does not affect metric value # TODO find a better way to fill missing NaNs inside kernel
+# kernels_xr = kernels_xr.fillna(np.random.random())
+
 # grouping by gridcell so
 kernel_groups = kernels_xr.groupby('gridcell')
 
@@ -144,7 +149,23 @@ tdiff = t1 - t0
 
 kernel_density = kernel_density.assign_coords(gridcell=sav_gridcell_dim.set_names(["latitude", "longitude"]))
 
+kernel_density.to_netcdf()
 
+kernel_density[500].plot()
+
+row_max = kernel_density.max(dim='nd_cell')
+
+data_modified = kernel_density.where(kernel_density != row_max, 0)
+
+data_modified[900].plot()
+
+pixel_density = kernel_density[0]
+
+pixel_density.plot()
+
+cells_xr[:, 0]
+
+test = pixel_density.unstack('nd_cell')
 # %% Apply functional metrics to kernels by groups
 
 # %% Compute and export FRic
@@ -155,7 +176,7 @@ kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              join='exact',
                              dask='allowed',
                              keep_attrs=True,
-                             kwargs={'prob_thresh': prob_thresh, 'norm': 1},
+                             kwargs={'prob_thresh': None, 'norm': 1},
                              vectorize=False)
 
 kde_fric_map = kde_fric_uf.unstack('gridcell')
@@ -176,7 +197,7 @@ kde_fdiv_uf = xr.apply_ufunc(kde_fdiv_pix,
 
 kde_fdiv_map = kde_fdiv_uf.unstack('gridcell')
 
-
+kde_fdiv_map.plot()
 # %% Compute and export FEve
 # # TODO Implement computation of Functional Evenness (FEve). Needs to be completed.
 #

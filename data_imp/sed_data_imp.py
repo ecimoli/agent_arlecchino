@@ -45,7 +45,7 @@ elif file_format == 1:
     spectra_outfile_csv = data_folder / "last_swansea_day2_solar_irrad.csv" # select your output file
     
 #%% creates necessary variables
-all_files = glob.glob(str(data_folder)  + "/*.sed")
+all_files = glob.glob(str(data_folder) + "/*.sed")
 
 file_n = []
 meta_df = []        

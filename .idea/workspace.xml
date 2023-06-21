@@ -5,10 +5,59 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/scripts/correct_mask_FD.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/func_div_map_xr_loop.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/func_div_map_xr_subplot.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_01_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_01_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_mask.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_mask_norm.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_1_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_1_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_4_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_4_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_15_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_15_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_20_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_20_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_30_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_30_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_5_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_5_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_01_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_01_10_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_1_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_1_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_4_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_4_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_15_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_15_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_20_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_20_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_30_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_30_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_5_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_5_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_01_10_10_2_70.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_01_10_10_2_70.TIFF.aux.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/out_masked/test_set_nan_mask.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/ANOVA.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/cacca" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/test.tif" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/sed_data_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/sed_data_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/div_algorithms.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/div_algorithms.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_4_70.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_4_70.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_1_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_01_1_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_1_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_01_1_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/correct_mask_FD.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/correct_mask_FD.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -53,7 +102,7 @@
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/specidx&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/diversity&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
@@ -69,11 +118,11 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_imp" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\calib" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts" />
-      <recent name="C:\Users\ecimoli\gitlab\HSS\data_proc_scripts" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts\plotting" />
@@ -83,7 +132,7 @@
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.classification_stats">
+  <component name="RunManager" selected="Python.visual">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
       <module name="HSS" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -550,14 +599,14 @@
       <workItem from="1683872972038" duration="766000" />
       <workItem from="1684134945531" duration="1410000" />
       <workItem from="1684193306782" duration="54963000" />
-      <workItem from="1684710547513" duration="19744000" />
-    </task>
-    <task id="LOCAL-00015" summary="std upload">
-      <created>1636349554342</created>
-      <option name="number" value="00015" />
-      <option name="presentableId" value="LOCAL-00015" />
-      <option name="project" value="LOCAL" />
-      <updated>1636349554342</updated>
+      <workItem from="1684710547513" duration="96914000" />
+      <workItem from="1685341257588" duration="29206000" />
+      <workItem from="1685581047469" duration="23648000" />
+      <workItem from="1686618508715" duration="45972000" />
+      <workItem from="1687131298968" duration="22172000" />
+      <workItem from="1687159564468" duration="1342000" />
+      <workItem from="1687242712006" duration="596000" />
+      <workItem from="1687244655594" duration="16142000" />
     </task>
     <task id="LOCAL-00016" summary="std upload">
       <created>1636684857978</created>
@@ -895,7 +944,14 @@
       <option name="project" value="LOCAL" />
       <updated>1684714526437</updated>
     </task>
-    <option name="localTasksCounter" value="64" />
+    <task id="LOCAL-00064" summary="std upload">
+      <created>1684741400354</created>
+      <option name="number" value="00064" />
+      <option name="presentableId" value="LOCAL-00064" />
+      <option name="project" value="LOCAL" />
+      <updated>1684741400354</updated>
+    </task>
+    <option name="localTasksCounter" value="65" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

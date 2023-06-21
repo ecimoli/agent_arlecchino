@@ -82,7 +82,8 @@ def kde_fric_pix(density_pix, norm=None, prob_thresh=None):
         prob_thresh = 0
 
     richness_pix = np.count_nonzero(density_pix > prob_thresh)
-    fric_cell = richness_pix / np.count_nonzero(density_pix)
+    # fric_cell = richness_pix / np.count_nonzero(density_pix)
+    fric_cell = richness_pix / len(density_pix)
     fric_perc = (richness_pix / np.count_nonzero(density_pix)) * 100
 
     if norm is None:
