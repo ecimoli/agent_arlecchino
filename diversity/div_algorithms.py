@@ -64,7 +64,8 @@ def kernel_density_pix(kernel_group, cells_xr, bandwidth):
     :return: Array. Log density for each pixel in each voxel interval
     """
     kde = KernelDensity(kernel='gaussian', bandwidth=bandwidth)
-
+    # fills any missing nan values with random choices from the same kernel
+    kernel_group = np.where(np.isnan(kernel_group), np.random.choice(kernel_group [~np.isnan(kernel_group)]), kernel_group )
     kde.fit(kernel_group)
     density_pix = np.exp(kde.score_samples(cells_xr))
     # this will return an array where the columns represent the pixels, and the rows are the densities across the voxel

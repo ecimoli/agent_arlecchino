@@ -169,6 +169,10 @@ test = pixel_density.unstack('nd_cell')
 # %% Apply functional metrics to kernels by groups
 
 # %% Compute and export FRic
+prob_thresh_kernels = np.quantile(kernel_density, 0.95, axis=1)
+
+prob_thresh_kernels.mean()
+
 kde_fric_uf = xr.apply_ufunc(kde_fric_pix,
                              kernel_density.groupby('gridcell'),
                              input_core_dims=[['nd_cell', 'gridcell']],

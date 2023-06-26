@@ -43,10 +43,10 @@ scaling_method = 'normalise'
 norm_min = 0.
 norm_max = 1.
 pixels_subset = 600 # UAS
-kernel_sizes = [5, 11, 19, 29, 39, 61, 89] # UAS
+kernel_sizes = [3, 5, 11, 19, 29, 39, 49, 61, 79, 89] # UAS
 # pixels_subset = 30 # airborne
 # kernel_sizes = [3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31] # airborne
-kernel_sizes = [89] # test
+# kernel_sizes = [89] # test
 results = []
 kernel_size = int(61)
 kernel_type = 'gaussian'
@@ -95,7 +95,7 @@ for i in kernel_sizes:
     # threshold aims to drop empty areas at the boundaries of the raster, can add threshold
     kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose(
         'gridcell', 'window', 'traits').dropna('gridcell', how='all',
-                                               thresh=((kernel_nan_thresh * i ** 2) / 100))  #(kernel_nan_thresh * kernel_size ** 2) / 100)
+                                               thresh=(kernel_nan_thresh * i ** 2) / 100)  #(kernel_nan_thresh * kernel_size ** 2) / 100)
 
     # %% kernel density operation
 
@@ -106,13 +106,13 @@ for i in kernel_sizes:
     print("Please ignore this warning")
     kernels_xr.coords['gridcell'] = np.linspace(0, kernels_xr.shape[0], kernels_xr.shape[0])
 
-    # fill any of the few remaining NaNs with mean within each kernel, so it does not affect metric value
-    kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell'))
-
-    # kernels_xr = kernels_xr.fillna(0)
-
-    # fill any of the few remaining NaNs with mean within each kernel, so it does not affect metric value # TODO find a better way to fill missing NaNs inside kernel
-    # kernels_xr = kernels_xr.fillna(np.random.random())
+    # # fill any of the few remaining NaNs with mean within each kernel, so it does not affect metric value
+    # kernels_xr = kernels_xr.fillna(kernels_xr.mean(dim='gridcell'))
+    # # fill any of the few remaining NaNs with mean within each kernel, if trait values in masked areas
+    # # kernels_xr = kernels_xr.fillna(0)
+    #
+    # # fill any of the few remaining NaNs with samples from the same trait distribution # TODO find a better way to fill missing NaNs inside kernel
+    # kernels_xr = kernels_xr.fillna(np.random.random)
 
     # grouping by gridcell so
     kernel_groups = kernels_xr.groupby('gridcell')
@@ -275,13 +275,13 @@ for i in kernel_sizes:
     image_FD_stats = (ric_centroid, ric_mean,  div_centroid, div_mean)
 
     results.append(image_FD_stats)
-    #
+
     print(*image_FD_stats, sep=',')
     print("It took %.3f second to run the kernel" % (tdiff))
 
 #%%
 
-outfile_csv = out_dir / "scale_area.csv" # select your output file
+outfile_csv = out_dir / "UAS_scale_area_upto61.csv" # select your output file
 
 # Create a DataFrame from the list
 df = pd.DataFrame(results)
