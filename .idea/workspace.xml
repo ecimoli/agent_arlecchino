@@ -5,11 +5,40 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/UHI/SupClass_standaradized_combined.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/UHI/UHI_image_exploration.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/UHI/unmixing.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/data_imp/nav_data_imp.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/test_set/test_trait_stack.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/External_NAV_Converter.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/panel_removal_CE19.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/plotting/plot_spectra.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/unsupervised/explore_ArcWatch.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/div_algorithms.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/div_algorithms.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/TriOS_data_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/TriOS_data_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/sed_data_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/sed_data_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.29.58.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.31.07 - 3d render aerial canopy image of tree of colorful leafs of different shapes.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.31.27 - 3d render tree of colorful leaves of different shapes making a vortex.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.31.40 - a vortex made of tree canopies of different color leaves and shapes.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.32.17 - forest plant diversity mosaic on a diego rivera style.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/docs/DALL·E 2023-05-15 17.32.26 - forest plant diversity mosaic on a diego rivera style.png" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr_loop.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr_loop.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr_subplot.py" beforeDir="false" afterPath="$PROJECT_DIR$/UHI/UHI_processing.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/read_nav.py" beforeDir="false" afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/read_nav.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/read_nav_offset.py" beforeDir="false" afterPath="$PROJECT_DIR$/misc/rad_geo_proc_scripts/read_nav_offset.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/regression/dataset_prepare.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/dataset_CE18_19.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/cacca" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/test.tif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SEA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_TERR_Swan.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_TERR_Tumba.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/unsupervised/exploration.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/explore_CE18_19.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/unsupervised/uns_algorithms.py" beforeDir="false" afterPath="$PROJECT_DIR$/unsupervised/uns_algorithms.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -41,6 +70,9 @@
   <component name="ProblemsViewState">
     <option name="selectedIndex" value="1" />
   </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
   <component name="ProjectId" id="1wxzEXw6rwNwUr3wEIUK2gUBLmW" />
   <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="2" id="Add" />
@@ -51,13 +83,17 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/diversity&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/diversity/FTD&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -70,23 +106,24 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity\FTD" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\unsupervised" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_imp" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\calib" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts\plotting" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts\plotting" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\modules" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.visual">
+  <component name="RunManager" selected="Python.classification_stats">
     <configuration default="true" type="PythonConfigurationType" factoryName="Python">
       <module name="HSS" />
+      <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <envs>
@@ -109,6 +146,7 @@
     </configuration>
     <configuration name="classification_stats" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="HSS" />
+      <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <envs>
@@ -131,6 +169,7 @@
     </configuration>
     <configuration name="func_div_map_xr" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="HSS" />
+      <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <envs>
@@ -153,6 +192,7 @@
     </configuration>
     <configuration name="scale_area_plotting_mean" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="HSS" />
+      <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <envs>
@@ -175,6 +215,7 @@
     </configuration>
     <configuration name="spectral_index_apply" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="HSS" />
+      <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <envs>
@@ -197,6 +238,7 @@
     </configuration>
     <configuration name="visual" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="HSS" />
+      <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
       <envs>
@@ -220,12 +262,19 @@
     <recent_temporary>
       <list>
         <item itemvalue="Python.classification_stats" />
-        <item itemvalue="Python.func_div_map_xr" />
         <item itemvalue="Python.visual" />
+        <item itemvalue="Python.func_div_map_xr" />
         <item itemvalue="Python.scale_area_plotting_mean" />
         <item itemvalue="Python.spectral_index_apply" />
       </list>
     </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-5a2391486177-2887949eec09-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-233.13763.11" />
+      </set>
+    </attachedChunks>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -560,14 +609,75 @@
       <workItem from="1687242712006" duration="596000" />
       <workItem from="1687244655594" duration="27963000" />
       <workItem from="1687412209314" duration="11482000" />
-      <workItem from="1687653881019" duration="16572000" />
-    </task>
-    <task id="LOCAL-00017" summary="std upload">
-      <created>1636955979570</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1636955979570</updated>
+      <workItem from="1687653881019" duration="44617000" />
+      <workItem from="1687924097558" duration="598000" />
+      <workItem from="1688953174626" duration="1138000" />
+      <workItem from="1690603571818" duration="302000" />
+      <workItem from="1690730814575" duration="3029000" />
+      <workItem from="1690779383504" duration="2218000" />
+      <workItem from="1690784228474" duration="1885000" />
+      <workItem from="1690788318246" duration="2017000" />
+      <workItem from="1691055577935" duration="122000" />
+      <workItem from="1691847395651" duration="7370000" />
+      <workItem from="1692440554012" duration="393000" />
+      <workItem from="1692442456968" duration="937000" />
+      <workItem from="1692799205102" duration="1270000" />
+      <workItem from="1693085915809" duration="1237000" />
+      <workItem from="1693087176426" duration="922000" />
+      <workItem from="1693203260551" duration="6201000" />
+      <workItem from="1693903344356" duration="1971000" />
+      <workItem from="1694423483950" duration="12025000" />
+      <workItem from="1694781372760" duration="3016000" />
+      <workItem from="1694890753536" duration="621000" />
+      <workItem from="1694949887547" duration="3775000" />
+      <workItem from="1695649941647" duration="81000" />
+      <workItem from="1696462384764" duration="631000" />
+      <workItem from="1696554561569" duration="612000" />
+      <workItem from="1700606403110" duration="1479000" />
+      <workItem from="1700607904169" duration="11794000" />
+      <workItem from="1700627012184" duration="2687000" />
+      <workItem from="1700634324229" duration="79000" />
+      <workItem from="1700634411033" duration="361000" />
+      <workItem from="1700634781562" duration="1270000" />
+      <workItem from="1700636147954" duration="1389000" />
+      <workItem from="1700637556475" duration="631000" />
+      <workItem from="1700638200496" duration="2926000" />
+      <workItem from="1700641189689" duration="1568000" />
+      <workItem from="1701397316757" duration="2232000" />
+      <workItem from="1701644567111" duration="17263000" />
+      <workItem from="1701922042191" duration="1436000" />
+      <workItem from="1701925952530" duration="7983000" />
+      <workItem from="1702007198265" duration="2570000" />
+      <workItem from="1702245516847" duration="1643000" />
+      <workItem from="1702252871961" duration="85000" />
+      <workItem from="1702252973841" duration="555000" />
+      <workItem from="1702253566238" duration="8899000" />
+      <workItem from="1702270034023" duration="3934000" />
+      <workItem from="1704326649320" duration="85000" />
+      <workItem from="1704326747735" duration="170000" />
+      <workItem from="1704676584605" duration="595000" />
+      <workItem from="1704689362861" duration="770000" />
+      <workItem from="1704843251896" duration="5156000" />
+      <workItem from="1704860104908" duration="609000" />
+      <workItem from="1704944173137" duration="618000" />
+      <workItem from="1705382886122" duration="16800000" />
+      <workItem from="1705900604865" duration="593000" />
+      <workItem from="1705966577440" duration="1666000" />
+      <workItem from="1706053978552" duration="9216000" />
+      <workItem from="1706141981654" duration="4783000" />
+      <workItem from="1706568639950" duration="752000" />
+      <workItem from="1706569473494" duration="144000" />
+      <workItem from="1706569713009" duration="397000" />
+      <workItem from="1706570269092" duration="38000" />
+      <workItem from="1706570315805" duration="569000" />
+      <workItem from="1706570895874" duration="22160000" />
+      <workItem from="1706662601355" duration="7225000" />
+      <workItem from="1706740148994" duration="1201000" />
+      <workItem from="1706741603268" duration="11631000" />
+      <workItem from="1706759557170" duration="3282000" />
+      <workItem from="1706824336358" duration="7352000" />
+      <workItem from="1707111080474" duration="7035000" />
+      <workItem from="1707170756748" duration="21974000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -905,7 +1015,14 @@
       <option name="project" value="LOCAL" />
       <updated>1687322587524</updated>
     </task>
-    <option name="localTasksCounter" value="66" />
+    <task id="LOCAL-00066" summary="std upload">
+      <created>1687743606527</created>
+      <option name="number" value="00066" />
+      <option name="presentableId" value="LOCAL-00066" />
+      <option name="project" value="LOCAL" />
+      <updated>1687743606527</updated>
+    </task>
+    <option name="localTasksCounter" value="67" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

@@ -18,13 +18,13 @@ import glob
 import numpy as np
 from pathlib import Path
 
-file_n_start = 123 # character in the file name where naming starts
-file_n_end = -20 # character in the file name where naming starts
-meta_lines = 13 # number of metadata lines associated with the file
+file_n_start = 50 # character in the file name where naming starts
+file_n_end = -2 # character in the file name where naming starts
+meta_lines = 46 # number of metadata lines associated with the file
 
 # set the path of your files folder 
 
-data_folder = Path(r"F:\2019_Cape_Evans_data\2019_Auxiliary_data\Spectra_Panels_TriOS")
+data_folder = Path(r"D:\2019_Cape_Evans_data\2019_Auxiliary_data\Spectra_Panels_TriOS")
 
 # for rad/irrad files
 outfile_csv = data_folder / "2019_TriOS_panels.csv" # select your output file
@@ -54,7 +54,8 @@ for filename in all_files:
         row = {}
         for i, line in enumerate(f_in):
             if i<=meta_lines: # indicates the line from which the metadata ends
-             line = line.strip().split(':', maxsplit=1)
+             # line = line.strip().split(':', maxsplit=1)
+             line = line.strip().split(None, 1)
             if len(line) != 2:
                 continue
             row[line[0]] = line[1]
@@ -69,7 +70,7 @@ for filename in all_files:
 
 for filename in all_files:
     
-         df = pd.read_csv(filename, sep='\s+', skiprows=meta_lines, header = None)
+         df = pd.read_csv(filename, sep='\s+', skiprows=meta_lines, header = None, skipfooter=3, engine='python')
          spectra_df.append(df)
          
 #%% format and output dataframes 

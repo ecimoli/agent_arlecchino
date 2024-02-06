@@ -4,10 +4,11 @@ Created on Fri Feb 12 15:55:18 2021
 
 @author: terraluma_new
 """
+import datetime
 
 
-nav_file=r"Z:\_data\Riveaux_HuonPine\20210107\Hyperspec\FX10e_Flight1_2021-01-07_03-47-56\capture\FX10e_Flight1_2021-01-07_03-47-56.nav"
-outnavfile=r"Z:\_data\Riveaux_HuonPine\20210107\Hyperspec\FX10e_Flight1_2021-01-07_03-47-56\capture\FX10e_Flight1_2021-01-07_03-47-56_offset.nav"
+nav_file=r"C:\Users\ecimoli\Dropbox\Sharing Groups\caligeo_antarctic\K882A_T1_CET2_2023-11-11_02-13-53\capture\K882A_T1_CET2_2023-11-11_02-13-53.nav"
+outnavfile=r"C:\Users\ecimoli\Dropbox\Sharing Groups\caligeo_antarctic\K882A_T1_CET2_2023-11-11_02-13-53\capture\corrected_K882A_T1_CET2_2023-11-11_02-13-53.nav"
 
 OFFSET = 200
 

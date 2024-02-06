@@ -7,8 +7,8 @@ Created on Fri Nov 27 16:12:00 2020
 
 import datetime
 
-nav_file=r"Z:\_data\Riveaux_HuonPine\20210107\Hyperspec\FX10e_Flight1_2021-01-07_03-47-56\capture\PARGE_input\FX10e_Flight1_2021-01-07_03-47-56.nav"
-outfile=r"Z:\_data\Riveaux_HuonPine\20210107\Hyperspec\FX10e_Flight1_2021-01-07_03-47-56\capture\PARGE_input\frames_f1.csv"
+nav_file=r"C:\Users\ecimoli\Dropbox\Sharing Groups\caligeo_antarctic\K882A_T1_CET2_2023-11-11_02-13-53\capture\K882A_T1_CET2_2023-11-11_02-13-53.nav"
+outfile=r"C:\Users\ecimoli\Dropbox\Sharing Groups\caligeo_antarctic\K882A_T1_CET2_2023-11-11_02-13-53\capture\corrected_K882A_T1_CET2_2023-11-11_02-13-53.nav"
 f = open(nav_file,'r')
 fo = open(outfile,'w')
 

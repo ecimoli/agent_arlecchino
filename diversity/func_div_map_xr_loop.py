@@ -30,7 +30,7 @@ if not os.path.exists(os.path.join(in_dir, 'out')):
 # select folder and files names for the outputs
 out_dir = Path(r"E:\remake_analyses\scale_area_subsets\swan\out")
 
-file_name = "S1_UAS.TIF"
+file_name = "T1_UAS.TIF"
 
 # select traits you are going to analyze
 stacked_subplot = str(in_dir / file_name)  #
@@ -39,20 +39,20 @@ stacked_subplot = str(in_dir / file_name)  #
 trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # define variables
-scaling_method = 'normalise'
-norm_min = 0.
-norm_max = 1.
-pixels_subset = 600 # UAS
-kernel_sizes = [3, 5, 11, 19, 29, 39, 49, 61, 79, 89] # UAS
-# pixels_subset = 30 # airborne
-# kernel_sizes = [3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31] # airborne
-# kernel_sizes = [89] # test
+scaling_method = 'normalise' # Method you want to use to rescale trait values
+norm_min = 0. # Method you want to use to rescale trait values
+norm_max = 1. # Method you want to use to rescale trait values
+# pixels_subset = 600 # UAS
+# kernel_sizes = [3, 5, 11, 19, 29, 39, 49, 61] # UAS
+pixels_subset = 35 # airborne
+kernel_sizes = [3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31] # airborne
+# kernel_sizes = [15] # test
 results = []
 kernel_size = int(61)
 kernel_type = 'gaussian'
 bandwidth = float(0.05)
-lat_stride = 10
-long_stride = 10
+lat_stride = 1
+long_stride = 1
 n_cells = int(10)
 percentiles = (0.5, 99.5)
 prob_thresh = float(2)
@@ -65,7 +65,7 @@ band = 3
 x = 300
 y = 300
 
-# %% stacks traits tiffs together and normalize, also produces file in the outfile folder
+    # %% stacks traits tiffs together and normalize, also produces file in the outfile folder
 
 # prompts link to Dask dashboard for monitoring processing
 client = Client(processes=False)
@@ -257,8 +257,8 @@ for i in kernel_sizes:
     ric_centroid = kde_fric_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
     div_centroid = kde_fdiv_map.sel(latitude=lat_centroid, longitude=long_centroid, method='nearest').values
 
-    subset_ric = masked_fric[lat_pix_left:lat_pix_right, long_pix_left:long_pix_right]
-    subset_div = masked_fdiv[lat_pix_left:lat_pix_right, long_pix_left:long_pix_right]
+    subset_ric = kde_fric_map[lat_pix_left:lat_pix_right, long_pix_left:long_pix_right]
+    subset_div = kde_fdiv_map[lat_pix_left:lat_pix_right, long_pix_left:long_pix_right]
 
     plt.figure()
     subset_ric.plot()
@@ -281,7 +281,7 @@ for i in kernel_sizes:
 
 #%%
 
-outfile_csv = out_dir / "UAS_scale_area_upto61.csv" # select your output file
+outfile_csv = out_dir / "S1_airborne_scale_area_random.csv" # select your output file
 
 # Create a DataFrame from the list
 df = pd.DataFrame(results)

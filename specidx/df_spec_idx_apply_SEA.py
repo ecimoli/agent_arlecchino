@@ -32,7 +32,7 @@ ref_file = ref_folder_in / "mid_zone.csv"
 # define output folders
 # create output folder in case not existent
 if not os.path.exists(os.path.join(folder_in, 'out_'+ file_name)):
-    os.mkdir(os.path.join(folder_in, 'out_'+ file_name))
+    os.mkdir(os.path.join(folder_in, 'out_' + file_name))
 
 data_folder_out = Path(r"F:\2019_Cape_Evans_data\2018-19_processed_data\regress" + file_name)
 
@@ -64,13 +64,12 @@ multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['R1_487', 'R2_508', 'R3_710', 'R4_730', 'NDI1_587_621', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB_chla', 'ANMB_dddt', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI','PSSRa', 'PSSRb', 'PSSRc', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio',
+              'MTVI2', 'PSRI', 'SIPI', 'RGRI','PSSRa', 'PSSRb', 'PSSRc', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio', 'PCKG_443_676'
               'dR1_487', 'dR2_508', 'dR3_710', 'dR4_730', 'dR5_548', 'dR_SR1_487_630', 'dR_SR2_508_630', 'dR_SR3_487_675', 'dR_SR4_508_675', 'dR_NDI1_dddt_487_675',
               'dR_NDI2_dddt_508_630', 'dR_NDI_fuco_499_509', 'dR_PRI_canopy', 'dR_PRI_leaf',
               'ddR_1_487', 'ddR_2_508', 'ddR_3_710', 'ddR_4_730', 'ddR_5_548', 'ddR_SR1_487_630',
               'ddR_SR2_508_630', 'ddR_SR3_487_675', 'ddR_SR4_508_675', 'ddR_NDI1_dddt_487_675',
-              'ddR_NDI2_dddt_508_630', 'ddR_NDI_fuco_499_509', 'ddR_PRI_canopy', 'ddR_PRI_leaf'
-              ]
+              'ddR_NDI2_dddt_508_630', 'ddR_NDI_fuco_499_509', 'ddR_PRI_canopy', 'ddR_PRI_leaf']
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
@@ -260,6 +259,9 @@ with performance_report(filename=daskreport_name):
     if 'Datt_Ccar' in index_list:
         Datt_Ccar_proc = f_Datt_Car(spectra_df, w1=550, w2=708, w3=672, client=client)
 
+    if 'PCKG_443_676' in index_list:
+        PCKG_443_676_proc = f_SR(spectra_df, w1=676, w2=443, client=client)
+
 # %% APPLY SPECTRAL INDICES TO FIRST DERIVATIVE
 
     if 'dR1_487' in index_list:
@@ -307,7 +309,6 @@ with performance_report(filename=daskreport_name):
     # if 'dR_AUC' in index_list:
     #     ddR_proc = f_AUC(spectra_dR_df, w1=550, w2=550, client=client)
 
-
 # %% APPLY SPECTRAL INDICES TO SECOND DERIVATIVE
 
     if 'ddR_1_487' in index_list:
@@ -351,9 +352,6 @@ with performance_report(filename=daskreport_name):
 
     if 'ddR_PRI_leaf' in index_list:
         ddR_PRI_leaf_proc = f_PRI(spectra_ddR_df, w1=531, w2=570,  client=client)
-
-    # if 'ddR_AUC' in index_list:
-    #     ddR_AUC_proc = f_AUC(spectra_ddR_df, w1=550, w2=708, client=client)
 
 # %% Merge indices in single dataframe
 

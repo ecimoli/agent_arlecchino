@@ -23,15 +23,15 @@ from modules.utilities_xr import *
 
 # define folder and file of hyperspectral image
 folder_in = Path(
-    r"F:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\calibrations")
-file_name = "CE2019_t6_forward_2019-11-24_10-28-11_radiance"
+    r"C:\Users\ecimoli\Dropbox\Sharing Groups\Caligeo_Antarctic_Proc\202311_selected_dives\K882A_T1_CET2_2023-11-09_23-37-49\calibrations")
+file_name = "K882A_T1_CET2_2023-11-09_23-37-49_radiance"
 spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(
-    r"F:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
-ref_file = ref_folder_in / "light_zone.csv"
+    r"C:\Users\ecimoli\Dropbox\Sharing Groups\Caligeo_Antarctic_Proc\202311_selected_dives\panels_spectra")
+ref_file = ref_folder_in / "UW_panels_spectra.csv"
 
 # define output folders
 # create output folder in case not existent
@@ -39,14 +39,14 @@ if not os.path.exists(os.path.join(folder_in, 'out_' + file_name)):
     os.mkdir(os.path.join(folder_in, 'out_' + file_name))
 
 data_folder_out = Path(
-    r"F:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_" + file_name)
+    r"C:\Users\ecimoli\Dropbox\Sharing Groups\Caligeo_Antarctic_Proc\202311_selected_dives\K882A_T1_CET2_2023-11-09_23-37-49\calibrations\out_" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 
 # name of the preprocessed file output
-proc_hdr_file = data_folder_out / str("trs_" + file_name + ".hdr")
+proc_hdr_file = data_folder_out / str("refl_" + file_name + ".hdr")
 
-proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
+proc_hdr_file = folder_in / str("refl_" + file_name + ".hdr")
 data_folder_out = folder_in
 # %% Set variables
 
@@ -63,7 +63,7 @@ shadow_band = 600
 shadow_threshold = 0.05
 
 # define coarsening options
-spatial_res = 1
+spatial_res = 0
 native_res = 0.000624
 desired_res = 0.01
 res_ratio = int(math.ceil(desired_res / native_res))
@@ -78,8 +78,8 @@ savgol_polyorder = 1
 
 # define if cropping
 cropping = 1
-w1_crop = 500
-w2_crop = 720
+w1_crop = 400
+w2_crop = 700
 
 # define NDVI mask settings
 NDVI_mask = 0
