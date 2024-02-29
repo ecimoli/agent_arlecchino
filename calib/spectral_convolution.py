@@ -24,8 +24,9 @@ import numpy as np
 import sys
 import pandas as pd
 
-from modules.calibration_functions import *
-from modules.import_export import read_array, array2geotiff, array2geoenvi
+from calib.calibration_functions import create_resampling_matrix, build_fwhm
+from data_imp.numpy_imp import read_array, array2geotiff, array2geoenvi
+
 
 t0 = time.perf_counter()
 
@@ -35,10 +36,10 @@ t0 = time.perf_counter()
 ### USER INPUT
 ##############################################################################
 # Input files for CSV
-convert_file = Path(r"D:\Tumba\Flox_data\data_20190918\Incoming_radiance_FULL_F190918.csv")
-ref_sensor_file = Path(r"D:\Auxiliary\MicaSense_FWHM.csv")
+convert_file = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\2024_TRS_panels_lab.csv")
+ref_sensor_file = Path(r"C:\Users\ecimoli\Dropbox\PostDoc_ACEAS\Writing\1_HI_HPLC_bio-optics\Figure_1_panels_light_trans\Specim_AK10_sensor_FWHM_4_2.csv")
 # Output file name with Labsphere radiance at sensor spectral resolution
-sensor_converted_file = Path(r"D:\Tumba\Flox_data\data_20190918\test.csv")
+sensor_converted_file = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\2024_TRS_panels_lab_AK10.csv")
 
 wvl_col = 0  # column ID for wavelengths
 
@@ -76,7 +77,7 @@ print("Minimum sensor wavelength = %.1f; maximum wavelength = %.1f" % (min_labwv
 
 # %%
 # Read radiance calibration file for CSV
-convert_rad = pd.read_csv(convert_file, sep=';', index_col=0)
+convert_rad = pd.read_csv(convert_file, sep=',', index_col=0)
 centres1 = list(convert_rad.index.values)
 fwhm1 = build_fwhm(centres1)  # derive FWHM of radiance spectrum from wavelengths if FWHM unknown
 min_labwvl = min(centres1)
@@ -110,7 +111,7 @@ convert_resrad = np.zeros((cols, rows), dtype=float)
 # for dataframe csv files
 for i in range(rows):
     # This is where the resampling 'magic' aka convolution happens
-    convert_resrad[:, i] = np.dot(M, list(convert_rad[:, i]))
+    convert_resrad[:, i] = np.dot(M, list(convert_rad.iloc[:, i]))
 
 outspec = np.column_stack((centres2, convert_resrad))
 # creates a dataframe to be outputted as CSV

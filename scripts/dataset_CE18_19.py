@@ -28,6 +28,8 @@ import math
 from sklearn.linear_model import LinearRegression
 from scipy.signal import savgol_filter
 from datetime import datetime, date
+from scipy.signal import convolve
+from scipy import stats
 
 # %% import dataframes
 
@@ -38,37 +40,63 @@ spec_file = data_folder_in / "2019_2018_ice_cores_means_refl.csv"
 idx_file = data_folder_in / "2019_2018_spec_idx.csv"
 samp_file = data_folder_in / "CE18_19_samples.xlsx"
 # light
-trs_panels_file = data_folder_in / "2024_TRS_panels_lab.xlsx"
+trs_panels_file = data_folder_in / "2024_TRS_panels_lab_AK10.csv"
 trios_panels_file = data_folder_in / "2019_TriOS_panels_mW_PFD.xlsx"
 com_light_file = data_folder_in / "2019_community_light_mW_PFD.xlsx"
 # transects trios
 trios_all_T_file = data_folder_in / "2019_TriOS_SAM_transects.csv"
 # TiFi air irradiance
 trios_air_T2_file = data_folder_in / "2019_TiFi_Air_20191118_T2.csv"
+trios_air_T2_AK10_file = data_folder_in / "2019_TiFi_Air_20191118_T2_AK10.csv"
 trios_air_T3_file = data_folder_in / "2019_TiFi_Air_BlueA4_20191120_T3.csv"
 trios_air_T4_file = data_folder_in / "2019_TiFi_Air_RedB4_20191120_T4.csv"
 trios_air_T6_file = data_folder_in / "2019_TiFi_Air_20191124_T6.csv"
-
+# species
+species_file = data_folder_in / "2019_species_data.csv"
+# Kd
+Kd_file = data_folder_in / "2018_Kd_TriOS_AK10.csv"
+# TS
+TS_file = data_folder_in / "2019_CapeEvans_Ice_T_S_Profiles.xlsx"
+# STS
+data_folder_in_STS = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
+spec_STS_file_refl = data_folder_in_STS / "2019_STS_refl.csv"
+spec_STS_file_trans = data_folder_in_STS / "2019_STS_trans.csv"
+samp_file_STS = data_folder_in_STS / "CE18_19_STS_samples.xlsx"
+STS_WR_file = data_folder_in_STS / "2019_STS_WR.xlsx"
 # import files--------------------------
 # cores
 spec_array = pd.read_csv(spec_file, sep=',', index_col=0).T
 idx_array = pd.read_csv(idx_file, sep=',', index_col=0)
 samp_array = pd.read_excel(samp_file, index_col=0)
 # light
-trs_panels_array = pd.read_excel(trs_panels_file, index_col=0)
+trs_panels_array = pd.read_csv(trs_panels_file, sep=',', index_col=0)
 com_light_mW = pd.read_excel(com_light_file, sheet_name='mW', index_col=0)
 com_light_PFD = pd.read_excel(com_light_file, sheet_name='PFD', index_col=0)
-trios_panels = pd.read_excel(trios_panels_file,  index_col=0)
-
+trios_panels_mW = pd.read_excel(trios_panels_file, sheet_name='mW',  index_col=0)
+trios_panels_PFD = pd.read_excel(trios_panels_file, sheet_name='PFD',  index_col=0)
 # transects trios
 trios_all_T = pd.read_csv(trios_all_T_file, sep=',', index_col=0)
 # TiFi air irradiance
 trios_air_T2 = pd.read_csv(trios_air_T2_file, sep=',', index_col=0)
+trios_air_T2_AK10 = pd.read_csv(trios_air_T2_AK10_file, sep=',', index_col=0)
 trios_air_T3 = pd.read_csv(trios_air_T3_file, sep=',', index_col=0)
 trios_air_T4 = pd.read_csv(trios_air_T4_file, sep=',', index_col=0)
 trios_air_T6 = pd.read_csv(trios_air_T6_file, sep=',', index_col=0)
+# species
+species_data = pd.read_csv(species_file, sep=',', index_col=0)
+# Kd
+Kd_data = pd.read_csv(Kd_file, sep=',', index_col=0)
+# TS
+TC_data = pd.read_excel(TS_file, sheet_name='TC',  index_col=0)
+S_data = pd.read_excel(TS_file, sheet_name='S',  index_col=0)
+# STS
+spec_array_STS_refl = pd.read_csv(spec_STS_file_refl, sep=',', index_col=0).T
+spec_array_STS_trans = pd.read_csv(spec_STS_file_trans, sep=',', index_col=0).T
+samp_array_STS = pd.read_excel(samp_file, index_col=0)
+WR_STS_array = pd.read_excel(STS_WR_file, sheet_name='means', index_col=0)
 
-# Plot spectral examples
+#%% Initial filtering, cropping and smoothing
+# Plot initial spectral examples
 ax = spec_array[120:132].T.plot(cmap='viridis')
 # Move legend outside
 ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
@@ -100,7 +128,12 @@ minbi = np.where(spec_array.columns == minb)[0][0]
 maxbi = np.where(spec_array.columns == maxb)[0][0]
 spec_array = spec_array.iloc[:, minbi:maxbi]
 
-# %% Remove samples/rows from dataframe such as outliers, NaNs, missing/bad samples
+# WR apply STS data
+trans_mean = WR_STS_array.iloc[:,0]
+refl_mean = WR_STS_array.iloc[:,1]
+
+
+# %% Remove samples/rows from dataframe such as outliers and missing/bad samples
 # test 2018
 # spec_array = spec_array[:-119]
 # samp_array = samp_array[:-119]
@@ -169,20 +202,157 @@ panels_palette = {
     'natural': 'powderblue',
 }
 
-colors = ['dimgray', 'grey', 'blue', 'purple']
-labels = ['Legend 1', 'Legend 2', 'Legend 3', 'Legend 4']
-
 core_sections = ["abovetop", "top", "middle", "bottom"]
 
 panels_treatments = ['natural', "red", "green", "blue", "black", 'grey']
-# %% plot selected spectrums
+
+panels_treatments_species = ["NATURAL",  "RED", "GREEN",  'BLUE',]
+
+panels_palette_species = {
+    'NATURAL': 'powderblue',
+    'RED': 'firebrick',
+    'GREEN': 'forestgreen',
+    'BLUE': 'royalblue',
+}
+
+line_colors = ['grey', 'black', 'firebrick', 'forestgreen', 'royalblue']
+# %% TEMP & SALINITY PLOT
+
+# Plot smoothed example
+ax = TC_data.plot(cmap='viridis')
+plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+
+# Plot with rotation and other parameters
+ax = S_data.plot(cmap='viridis')
+plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+
+# %% SPECIES DATA
+# Assuming 'df' is your DataFrame and 'label1' and 'label2' are the two label columns
+# 'value' is the column for which you want to create a histogram
+
+fig, axes = plt.subplots(nrows=1, ncols=6, sharey=True)
+axes[0].set_title('N. stellata', fontsize=11, fontstyle='italic')
+axes[1].set_title('N. glaciei', fontsize=11, fontstyle='italic')
+axes[2].set_title('N. laecontii', fontsize=11, fontstyle='italic')
+axes[3].set_title('B. adeliensis', fontsize=11, fontstyle='italic')
+axes[4].set_title('Entomoneis', fontsize=11, fontstyle='italic')
+axes[5].set_title('Pleurosigma', fontsize=11, fontstyle='italic')
+
+stellata_rows = species_data[species_data['species'] == 'N. Stellata']
+
+ax1 = sns.barplot(data=stellata_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+            ax=axes[0], linewidth=0.3, errwidth=0.8)
+
+ax1.legend().remove()  # Remove legend
+axes[0].set_ylabel('')  # Remove y-axis title
+
+glaciei_rows = species_data[species_data['species'] == 'N. glaciei']
+
+ax1 = sns.barplot(data=glaciei_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+            ax=axes[1], linewidth=0.3, errwidth=0.8)
+ax1.legend().remove()  # Remove legend
+axes[1].set_ylabel('')  # Remove y-axis title
+
+laecontii_rows = species_data[species_data['species'] == 'N. Laecontii']
+
+ax1 = sns.barplot(data=laecontii_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+            ax=axes[2], linewidth=0.3, errwidth=0.8)
+ax1.legend().remove()  # Remove legend
+axes[2].set_ylabel('')  # Remove y-axis title
+
+adeliensis_rows = species_data[species_data['species'] == 'B.adeliensis']
+
+ax1 = sns.barplot(data=adeliensis_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+            ax=axes[3], linewidth=0.3, errwidth=0.8)
+ax1.legend().remove()  # Remove legend
+axes[3].set_ylabel('')  # Remove y-axis title
+
+Entomoneis_rows = species_data[species_data['species'] == 'Entomoneis']
+
+ax1 = sns.barplot(data=Entomoneis_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+            ax=axes[4], linewidth=0.3, errwidth=0.8)
+ax1.legend().remove()  # Remove legend
+axes[4].set_ylabel('')  # Remove y-axis title
+
+Pleurosigma_rows = species_data[species_data['species'] == 'Pleurosigma']
+
+ax1 = sns.barplot(data=Pleurosigma_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+            ax=axes[5], linewidth=0.3, errwidth=0.8)
+ax1.legend().remove()  # Remove legend
+axes[5].set_ylabel('')  # Remove y-axis title
+
+# Rotate x-axis labels
+for ax in axes:
+    plt.setp(ax.get_xticklabels(), rotation=90)
+
+# Reduce size of x-axis labels
+for ax in axes:
+    ax.tick_params(axis='x', labelsize=11)
+
+plt.tight_layout()
+plt.show()
+
+# plot abundance histograms
+
+fig, axes = plt.subplots(nrows=2, ncols=2)
+
+grouped_replicate = species_data.groupby(['treatment', 'replicate']).sum()
+
+# Reset the index to make 'treatment' a regular column
+grouped_replicate.reset_index(inplace=True)
+
+# Plotting the boxplot with larger size
+plt.figure(figsize=(12, 8))  # Adjust the figure size as needed
+sns.boxplot(data=grouped_replicate, x='treatment', y='density', order=panels_treatments_species, palette=panels_palette_species)  # Replace 'value_column' with the actual column name you want to plot
+plt.xlabel('Treatment')
+plt.ylabel('Value')  # Replace 'Value' with the appropriate label
+plt.title('Boxplot of Treatment Groups')
+plt.show()
+
+# %% Histplots of corest overview
+# chla and log chla
+fig, axes = plt.subplots(nrows=1, ncols=2)
+axes[0].set_title('Chl-a(mg/m2) all 173 core sections (2018/2019)')
+axes[1].set_title('log(Chl-a(mg/m2) all 173 core sections (2018/2019)')
+sns.histplot(data=samp_array, x='Chl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack",
+             ax=axes[0])
+sns.histplot(data=samp_array, x='logChl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack",
+             ax=axes[1])
+
+# hplc data
+fig, axes = plt.subplots(nrows=1, ncols=3)
+axes[0].set_title('48 HPLC cores section 2019')
+axes[1].set_title('48 HPLC cores2019')
+axes[2].set_title('48 HPLC cores2019')
+sns.histplot(data=samp_array_acp, x='DD+DT:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[0])
+sns.histplot(data=samp_array_fuc, x='Fuco:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[2])
+sns.histplot(data=samp_array_acp, x='PPC:PSC', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[1])
+
+# %% Season time analyses of natural cores
+
+samp_array['Date'] = pd.to_datetime(samp_array['Date']).dt.date
+natural_rows = samp_array[samp_array['Location_label'] == 'natural']
+# season boxplot
+fig, axes = plt.subplots(nrows=1, ncols=2)
+sns.boxplot(data=natural_rows, x='Chl-a(mg/m2)', y='Field_camp', hue='Field_camp', dodge=False, ax=axes[0],linewidth=0.7,fliersize=1.5)
+# date progression boxplot
+sns.boxplot(data=natural_rows, x='Chl-a(mg/m2)', y='Date', hue='Field_camp', dodge=False, ax=axes[1],linewidth=0.7,fliersize=1.5)
+
+
+# Move the legend to the top outside the plots
+axes[0].legend(loc='upper center', bbox_to_anchor=(0.5, 1.15))
+axes[1].legend(loc='upper center', bbox_to_anchor=(0.5, 1.15))
+
+# Adjust layout
+plt.tight_layout()
+# %% Plot selected spectrums
 spec_array[115:130].T.plot()
 plt.legend([], [], frameon=False)
 
 # add spectrums means plus minus std both radiance and transmittance
 result = pd.concat([samp_array, spec_array], axis=1)
 
-#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # all bottoms NATURAL----------------------------------------
 result.loc['mean_bottom_natural'] = result.loc[
     (result['Location_label'] == 'natural') & (result['Cut_label'] == 'bottom')].mean(axis=0)
@@ -279,7 +449,7 @@ plt.plot(wavelengths, mean_spectrum, label='Mean Spectra', color='dimgrey')
 plt.fill_between(wavelengths, mean_spectrum - std_deviation, mean_spectrum + std_deviation,
                  alpha=0.5, color='grey', label='Mean +/- Std Deviation')
 
-#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # all middles NATURAL----------------------------------------
 result.loc['mean_middle_natural'] = result.loc[
     (result['Location_label'] == 'natural') & (result['Cut_label'] == 'middle')].mean(axis=0)
@@ -570,18 +740,9 @@ plt.plot(wavelengths, mean_spectrum, label='Mean Spectra', color='dimgrey')
 plt.fill_between(wavelengths, mean_spectrum - std_deviation, mean_spectrum + std_deviation,
                  alpha=0.5, color='grey', label='Mean +/- Std Deviation')
 
-# %% plot under-ice panels data
-# Trios
+# %% Plot perspex transmittance
 
-# light
-trs_panels_array = pd.read_excel(trs_panels_file, index_col=0)
-com_light_mW = pd.read_excel(com_light_file, sheet_name='mW', index_col=0)
-com_light_PFD = pd.read_excel(com_light_file, sheet_name='PFD', index_col=0)
-trios_panels = pd.read_excel(trios_panels_file,  index_col=0)
-
-# Plot perspex transmittance
-# Define colors for each line
-line_colors = ['grey', 'black', 'firebrick', 'forestgreen', 'royalblue']
+trs_panels_array = trs_panels_array/100
 
 # Plot every column with specified colors
 for i, column in enumerate(trs_panels_array.columns):
@@ -597,90 +758,335 @@ plt.show()
 # Adjust layout
 plt.tight_layout()
 
-#%%
-# PLOT community light
-start_column = 0
-end_column = 25
+#%% Plot community light cavity AK10
+
+# # transect 6
+# start_column = 0
+# end_column = 25
+
+# transect 2
+start_column = 26
+end_column = 34
+
+# # ice cores
+# start_column = 35
+# end_column = 38
+
+# Select rows to compute mean for cavities
+com_light_mW_means = com_light_mW.iloc[0:100, start_column:end_column].mean(axis=1)
+com_light_mW_std = com_light_mW.iloc[0:100, start_column:end_column].std(axis=1)
+
+# compute mean corrected for Kd
+com_light_mW_cav_means = np.exp(1.2*Kd_data['Kd(m-1).4'] + np.log(com_light_mW_means))
+com_light_mW_cav_std = np.exp(1.2*Kd_data['Kd(m-1).4'] + np.log(com_light_mW_std))
+
+com_light_mW_means.plot()
+com_light_mW_cav_means.plot()
 
 fig, ax1 = plt.subplots()
 # Plotting the mean and standard deviation for the first DataFrame with the primary y-axis
-ax1.plot(com_light_mW_means.index, com_light_mW_means, label='Mean Spectra', color='dimgrey')
-ax1.fill_between(com_light_mW_means.index, com_light_mW_means - com_light_mW_std, com_light_mW_means + com_light_mW_std,
-                 alpha=0.5, color='royalblue', label='Mean +/- Std Deviation')
+# com_light_mW_cav_means = com_light_mW.iloc[0:100, start_column:end_column].mean(axis=1)
+# com_light_mW_cav_std = com_light_mW.iloc[0:100, start_column:end_column].std(axis=1)
+ax1.plot(com_light_mW_cav_means.index, com_light_mW_cav_means, label='Mean Spectra', color='dimgrey')
+ax1.fill_between(com_light_mW_cav_means.index, com_light_mW_cav_means - com_light_mW_cav_std, com_light_mW_cav_means + com_light_mW_cav_std,
+                 alpha=0.5, color='powderblue', label='Mean +/- Std Deviation')
 ax1.set_xlabel('X-axis Label')
 ax1.set_ylabel('Primary Y-axis Label', color='black')
 ax1.tick_params(axis='y', labelcolor='black')
-ax1.legend(loc='upper left')
+plt.show()
+# Adjust layout
+plt.tight_layout()
 
-# Creating a secondary y-axis for the additional DataFrame
+#%% Plot transmittance ice
+
+# get solar data
+trios_air_T2_AK10_means = trios_air_T2_AK10.mean(axis=1)
+trios_air_T2_AK10_std = trios_air_T2.std(axis=1)
+
+trios_air_T2_AK10_means_df = trios_air_T2_AK10_means.iloc[0:100].to_frame()
+com_light_mW_cav_means_df = (com_light_mW_cav_means + com_light_mW_cav_std).iloc[0:100].to_frame()
+
+# Perform row-wise division
+ice_T = com_light_mW_cav_means_df.div(trios_air_T2_AK10_means_df)
+
+filter_size = 6
+filter_values = np.ones(filter_size) / filter_size
+
+# Apply the filter to smooth the ice_T column
+smoothed_ice_T = ice_T.apply(lambda x: convolve(x, filter_values, mode='same'), axis=0)
+
+trios_air_T2_AK10_means_df.plot()
+com_light_mW_cav_means_df.plot()
+ice_T.plot()
+smoothed_ice_T.plot(label='Mean Spectra', color='dimgrey')
+plt.show()
+# Adjust layout
+plt.tight_layout()
+
+#%% Plot panels modified community light
+
+cropped = trs_panels_array.iloc[0:100]
+com_light_mW_cav_means_df = com_light_mW_cav_means_df
+com_light_mW_cav_means_df.plot()
+cropped.plot()
+
+type(cropped)
+
+type(com_light_mW_cav_means_df)
+
+trs_panels_array_com = cropped.mul(com_light_mW_cav_means_df.values.flatten(), axis=0)
+
+trs_panels_array_com = trs_panels_array_com.rolling(window=3, axis=0).mean()
+
+trs_panels_array_com = trs_panels_array_com * 1.3
+
+for i, column in enumerate(trs_panels_array_com.columns):
+    plt.plot(trs_panels_array_com[column], label=column, color=line_colors[i % len(line_colors)])  # Use modulo to cycle through colors
+
+plt.xlabel('Index')
+plt.ylabel('Values')
+
+# Move legend outside plot
+plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+
+plt.show()
+# Adjust layout
+plt.tight_layout()
+
+#%% Plot under panels light TRIOS
+
+start_column = 0  # Assuming the first column index is 0
+end_column = None  # Include all columns
+
+# Assuming 'another_dataframe' is your other DataFrame of the same shape as trios_panels_mW
+fig, ax1 = plt.subplots()
+
+# Plot every 3rd column of trios_panels_mW
+for i, column in enumerate(trios_panels_mW.columns[::3]):
+    ax1.plot(trios_panels_mW[column], label=column, color=line_colors[i % len(line_colors)])
+
+plt.xlabel('Index')
+plt.ylabel('Values')
+
+# Move legend outside plot
+plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+
+plt.show()
+# Adjust layout
+plt.tight_layout()
+
+# Create a twin y-axis
 ax2 = ax1.twinx()
-# Assuming com_light_PFD has similar structure as com_light_mW
-com_light_PFD_means = com_light_PFD.iloc[:, start_column:end_column].mean(axis=1)
-com_light_PFD_std = com_light_PFD.iloc[:, start_column:end_column].std(axis=1)
-ax2.plot(com_light_PFD_means.index, com_light_PFD_means, label='Mean Spectra PFD', color='red')
-ax2.fill_between(com_light_PFD_means.index, com_light_PFD_means - com_light_PFD_std, com_light_PFD_means + com_light_PFD_std,
-                 alpha=0.5, color='orange', label='Mean +/- Std Deviation PFD')
-ax2.set_ylabel('Secondary Y-axis Label', color='black')
-ax2.tick_params(axis='y', labelcolor='black')
+
+# Plot every 3rd column of the other DataFrame with different colors
+for i, column in enumerate(trios_panels_PFD.columns[::3]):
+    ax2.plot(trios_panels_PFD[column], label=column, color=line_colors[i % len(line_colors)])
+
+ax2.set_ylabel('Values (Other DataFrame)')
 ax2.legend(loc='upper right')
+
+plt.tight_layout()
+plt.show()
+
+# Move legend outside plot
+plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+
+#%% Plot under panels light
+start_column = 0  # Assuming the first column index is 0
+end_column = None  # Include all columns
+
+# Assuming 'another_dataframe' is your other DataFrame of the same shape as trios_panels_mW
+fig, ax1 = plt.subplots()
+
+# Plot every 3rd column of trios_panels_mW
+for i, column in enumerate(trios_panels_mW.columns[1::3]):
+    ax1.plot(trios_panels_mW[column], label=column, color=line_colors[i % len(line_colors)])
+
+ax1.set_xlabel('Index')
+ax1.set_ylabel('Values')
+
+plt.tight_layout()
+plt.show()
+
+# Create a twin y-axis
+fig, ax2 = plt.subplots()
+
+# Plot every 3rd column of the other DataFrame with different colors
+for i, column in enumerate(trios_panels_PFD.columns[::2]):
+    ax2.plot(trios_panels_PFD[column], label=column, color=line_colors[i % len(line_colors)])
+
+ax2.set_ylabel('Values (Other DataFrame)')
+ax2.legend(loc='upper right')
+
+plt.tight_layout()
+plt.show()
+
+#%% TRIOS SOLAR IRRADIANCE Transects data
+# Solar irradiance T6
+# Plotting the mean and standard deviation for the first DataFrame with the primary y-axis
+fig, ax1 = plt.subplots()
+trios_air_T6_means = trios_air_T6.mean(axis=1)
+trios_air_T6_std = trios_air_T6.std(axis=1)
+ax1.plot(trios_air_T6_means.index, trios_air_T6_means, label='Mean Spectra', color='dimgrey')
+ax1.fill_between(trios_air_T6_means.index, trios_air_T6_means - trios_air_T6_std, trios_air_T6_means + trios_air_T6_std,
+                 alpha=0.5, color='gainsboro', label='Mean +/- Std Deviation')
+ax1.set_xlabel('X-axis Label')
+ax1.set_ylabel('Primary Y-axis Label', color='black')
+ax1.tick_params(axis='y', labelcolor='black')
 
 plt.title('Your Plot Title')
 plt.tight_layout()
 plt.show()
 
-#TODO add Kd
+# Solar irradiance T2
+# Plotting the mean and standard deviation for the first DataFrame with the primary y-axis
+fig, ax1 = plt.subplots()
+trios_air_T2_means = trios_air_T2.mean(axis=1)
+trios_air_T2_std = trios_air_T2.std(axis=1)
+ax1.plot(trios_air_T2_means.index, trios_air_T2_means, label='Mean Spectra', color='dimgrey')
+ax1.fill_between(trios_air_T2_means.index, trios_air_T2_means - trios_air_T2_std, trios_air_T2_means + trios_air_T2_std,
+                 alpha=0.5, color='powderblue', label='Mean +/- Std Deviation')
+ax1.set_xlabel('X-axis Label')
+ax1.set_ylabel('Primary Y-axis Label', color='black')
+ax1.tick_params(axis='y', labelcolor='black')
 
-#%% Plot under panels light
-
-trios_panels
-
-#%% Transects data
-# transects trios
-trios_all_T = pd.read_csv(trios_all_T_file, sep=',', index_col=0)
-# TiFi air irradiance
-trios_air_T2 = pd.read_csv(trios_air_T2_file, sep=',', index_col=0)
-trios_air_T3 = pd.read_csv(trios_air_T3_file, sep=',', index_col=0)
-trios_air_T4 = pd.read_csv(trios_air_T4_file, sep=',', index_col=0)
-trios_air_T6 = pd.read_csv(trios_air_T6_file, sep=',', index_col=0)
-
-
-# %% Histplots
-# chla and log chla
-fig, axes = plt.subplots(nrows=1, ncols=2)
-axes[0].set_title('Chl-a(mg/m2) all 173 core sections (2018/2019)')
-axes[1].set_title('log(Chl-a(mg/m2) all 173 core sections (2018/2019)')
-sns.histplot(data=samp_array, x='Chl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack",
-             ax=axes[0])
-sns.histplot(data=samp_array, x='logChl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack",
-             ax=axes[1])
-
-# hplc data
-fig, axes = plt.subplots(nrows=1, ncols=3)
-axes[0].set_title('48 HPLC cores section 2019')
-axes[1].set_title('48 HPLC cores2019')
-axes[2].set_title('48 HPLC cores2019')
-sns.histplot(data=samp_array_acp, x='DD+DT:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[0])
-sns.histplot(data=samp_array_fuc, x='Fuco:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[2])
-sns.histplot(data=samp_array_acp, x='PPC:PSC', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[1])
-
-# %% season time analyses of natural
-
-samp_array['Date'] = pd.to_datetime(samp_array['Date']).dt.date
-natural_rows = samp_array[samp_array['Location_label'] == 'natural']
-# season boxplot
-fig, axes = plt.subplots(nrows=1, ncols=2)
-sns.boxplot(data=natural_rows, x='Chl-a(mg/m2)', y='Field_camp', hue='Field_camp', dodge=False, ax=axes[0],linewidth=0.7,fliersize=1.5)
-# date progression boxplot
-sns.boxplot(data=natural_rows, x='Chl-a(mg/m2)', y='Date', hue='Field_camp', dodge=False, ax=axes[1],linewidth=0.7,fliersize=1.5)
-
-
-# Move the legend to the top outside the plots
-axes[0].legend(loc='upper center', bbox_to_anchor=(0.5, 1.15))
-axes[1].legend(loc='upper center', bbox_to_anchor=(0.5, 1.15))
-
-# Adjust layout
+plt.title('Your Plot Title')
 plt.tight_layout()
+plt.show()
 
+#%% Under-ice TRIOS transects data
+trios_water_T2 = trios_all_T.loc[:, trios_all_T.loc['Comment'] == 'T2'].loc['399.045907':'799.8880575']
+
+trios_water_T2 = trios_water_T2.apply(pd.to_numeric, errors='coerce')
+
+# Now you can perform slice indexing
+trios_water_T2_means = trios_water_T2.mean(axis=1)
+trios_water_T2_std = trios_water_T2.std(axis=1)
+
+# Plotting the mean and standard deviation for the first DataFrame with the primary y-axis
+fig, ax1 = plt.subplots()
+ax1.plot(trios_water_T2_means.index, trios_water_T2_means, label='Mean Spectra', color='dimgrey')
+ax1.fill_between(trios_water_T2_means.index, trios_water_T2_means - trios_water_T2_std, trios_water_T2_means + trios_water_T2_std,
+                 alpha=0.5, color='powderblue', label='Mean +/- Std Deviation')
+ax1.set_xlabel('X-axis Label')
+ax1.set_ylabel('Primary Y-axis Label', color='black')
+ax1.tick_params(axis='y', labelcolor='black')
+
+plt.title('Your Plot Title')
+plt.tight_layout()
+plt.show()
+
+
+#%% Calculate PFD for all data from (mW/m^2*nm)
+
+# solar light natural#########################################################
+trios_air_T2_means_cropped = trios_air_T2.iloc[:700].mean(axis=1)
+trios_air_T2_std_cropped = trios_air_T2.iloc[:700].std(axis=1)
+
+product = trios_air_T2_means_cropped.iloc[1:92].index.values * 0.00836 / 1000
+trios_air_T2_means_PFD = trios_air_T2_means_cropped.iloc[1:92].mul(product, axis=0)
+trios_air_T2_std_PFD = trios_air_T2_std_cropped.iloc[1:92].mul(product, axis=0)
+
+# Community light natural##################################################
+
+product = com_light_mW_cav_means.iloc[1:90].index.values * 0.00836 / 1000
+com_light_PFD_cav_means = com_light_mW_cav_means.iloc[1:90].mul(product, axis=0)
+com_light_PFD_cav_std = com_light_mW_cav_std.iloc[1:90].mul(product, axis=0)
+
+# Community light natural shifted#########################################
+
+product = trs_panels_array_com.iloc[1:90].index.values * 0.00836 / 1000
+trs_panels_array_com_PFD = trs_panels_array_com.iloc[1:90].mul(product, axis=0)
+
+# under-ice PAR natural######################################
+
+# product = trios_water_T2_means.values.index.values * 0.00836 / 1000
+trios_water_T2_means_PFD = trios_water_T2_means.iloc[1:90].mul(product, axis=0)
+trios_water_T2_std_PFD = trios_water_T2_std.iloc[1:90].mul(product, axis=0)
+
+
+# under-ice PAR artificial################################################
+under_trios_panels_mW_all = trios_panels_mW.iloc[:, 1::3].copy()
+under_trios_panels_mW_mean = trios_panels_mW.iloc[:, 1::3].copy().mean(axis=1)
+under_trios_panels_mW_std = trios_panels_mW.iloc[:, 1::3].copy().std(axis=1)
+product = under_trios_panels_mW_mean.iloc[1:92].index.values * 0.00836 / 1000
+under_trios_panels_PFD_all = under_trios_panels_mW_all.iloc[1:92].mul(product, axis=0)
+under_trios_panels_PFD_mean = under_trios_panels_mW_mean.iloc[1:92].mul(product, axis=0)
+under_trios_panels_PFD_std = under_trios_panels_mW_std.iloc[1:92].mul(product, axis=0)
+
+# Solar light artificial################################################
+
+trios_panels_mW_mean = trios_panels_mW.iloc[:, ::3].copy().mean(axis=1)
+trios_panels_mW_std = trios_panels_mW.iloc[:, ::3].copy().std(axis=1)
+product = trios_panels_mW_mean.iloc[1:92].index.values * 0.00836 / 1000
+trios_panel_mean_PFD = trios_panels_mW_mean.iloc[1:92].mul(product, axis=0)
+trios_panel_std_PFD = trios_panels_mW_std.iloc[1:92].mul(product, axis=0)
+
+#PRINT
+
+print(trios_air_T2_means_PFD.sum(axis=0), trios_air_T2_std_PFD.sum(axis=0))
+print(com_light_PFD_cav_means.sum(axis=0), com_light_PFD_cav_std.sum(axis=0))
+print(trs_panels_array_com_PFD.sum(axis=0), trs_panels_array_com_PFD.sum(axis=0).mean(),trs_panels_array_com_PFD.sum(axis=0).std())
+print(trios_water_T2_means_PFD.sum(axis=0), trios_water_T2_std_PFD.sum(axis=0))
+print(under_trios_panels_PFD_all.sum(axis=0),under_trios_panels_PFD_mean.sum(axis=0), under_trios_panels_PFD_std.sum(axis=0))
+
+# percentage reduction in light vs percentage reduction in biomass
+
+natural_bottoms = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'bottom') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_a = natural_bottoms['Chl-a(mg/m2)'].std()
+natural_mean_chl_a = natural_bottoms['Chl-a(mg/m2)'].mean()
+
+panels_bottoms = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'bottom')]
+panel_std_chl_a = panels_bottoms['Chl-a(mg/m2)'].std()
+panel_mean_chl_a = panels_bottoms['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_a,natural_std_chl_a,panel_mean_chl_a,panel_std_chl_a)
+
+# middle
+natural_middle = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'middle') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_amiddle = natural_middle['Chl-a(mg/m2)'].std()
+natural_mean_chl_amiddle = natural_middle['Chl-a(mg/m2)'].mean()
+
+panels_middle = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'middle')]
+panel_std_chl_amiddle = panels_middle['Chl-a(mg/m2)'].std()
+panel_mean_chl_amiddle = panels_middle['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_amiddle,natural_std_chl_amiddle,panel_mean_chl_amiddle,panel_std_chl_amiddle)
+# top
+natural_top = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'top') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_atop = natural_top['Chl-a(mg/m2)'].std()
+natural_mean_chl_atop = natural_top['Chl-a(mg/m2)'].mean()
+
+panels_top = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'top')]
+panel_std_chl_atop = panels_top['Chl-a(mg/m2)'].std()
+panel_mean_chl_atop= panels_top['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_atop,natural_std_chl_atop,panel_mean_chl_atop,panel_std_chl_atop)
+
+# abovetop
+natural_abovetop = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'abovetop') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_aabovetop = natural_abovetop['Chl-a(mg/m2)'].std()
+natural_mean_chl_aabovetop = natural_abovetop['Chl-a(mg/m2)'].mean()
+
+panels_abovetop = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'abovetop')]
+panel_std_chl_aabovetop = panels_abovetop['Chl-a(mg/m2)'].std()
+panel_mean_chl_aabovetop= panels_abovetop['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_atop,natural_std_chl_aabovetop,panel_mean_chl_aabovetop,panel_std_chl_aabovetop)
+
+
+t_statistic, p_value = stats.ttest_ind(natural_bottoms['Chl-a(mg/m2)'], panels_bottoms['Chl-a(mg/m2)'], equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+t_statistic, p_value = stats.ttest_ind(panels_middle['Chl-a(mg/m2)'],natural_middle['Chl-a(mg/m2)'],  equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+t_statistic, p_value = stats.ttest_ind(panels_top['Chl-a(mg/m2)'],natural_top['Chl-a(mg/m2)'], equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+t_statistic, p_value = stats.ttest_ind(panels_abovetop['Chl-a(mg/m2)'], natural_abovetop['Chl-a(mg/m2)'], equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
 # %% OBSERVATIONS BY CORE SECTIONS
 # total natural and panels
 
@@ -933,7 +1339,7 @@ ax4.set_ylabel('')
 # Adjust layout
 plt.tight_layout()
 
-# %% OBSERVATIONS BY LIGHT TREATMENTS FUCO
+# %% OBSERVATIONS BY LIGHT TREATMENTS FUCO:CHLA
 
 fig, axes = plt.subplots(nrows=2, ncols=2)
 axes[0, 0].set_title('bottom core (0-3cm)')

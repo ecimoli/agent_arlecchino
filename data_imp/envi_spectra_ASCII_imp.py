@@ -23,7 +23,7 @@ meta_lines = 11 # number of spectrums in the file
 
 # set the path of your files folder
 
-data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\2019_transect_6\CE2019_t6_forward_2019-11-24_10-28-11")
+data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\spectrums_ice_cores_2019_STS_refl")
 
 # set name and output folder of your exported .csv dataframes
 # for refl files

@@ -18,17 +18,17 @@ import glob
 import numpy as np
 from pathlib import Path
 
-file_n_start = 123 # character in the file name where naming starts
-file_n_end = -20 # character in the file name where naming starts
-meta_lines = 13 # number of metadata lines associated with the file
+file_n_start = 82 # character in the file name where naming starts
+file_n_end = -10 # character in the file name where naming starts
+meta_lines = 15 # number of metadata lines associated with the file
 
 # set the path of your files folder 
 
-data_folder = Path(r"R:\SET\Spatial Science\UAV\_data\Calibration_facility\20201217_Flame_GA_SpecRadCal\Cosine_averaged_data\DC") 
+data_folder = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\spectrums_ice_cores_2019_STS_trans")
 
 # for rad/irrad files
-outfile_csv = data_folder / "flame_cosine_DC_field_samples.csv" # select your output file
-spectra_outfile_csv = data_folder / "flame_cosine_DC_rad_field_samples.csv" # select your output file
+outfile_csv = data_folder / "2019_STS_trans_meta.csv" # select your output file
+spectra_outfile_csv = data_folder / "2019_STS_trans.csv" # select your output file
     
 #%% creates necessary variables
 all_files = sorted(glob.glob(str(data_folder) + "/*.txt"))
@@ -68,10 +68,18 @@ for filename in all_files:
 #%% read spectral data into a single pandas dataframe per column  
 
 for filename in all_files:
-    
-         df = pd.read_csv(filename, sep='\s+', skiprows=meta_lines, header = None)
-         spectra_df.append(df)
-         
+    # read the number of rows in the file
+    num_rows = sum(1 for line in open(filename))
+
+    # calculate the number of rows to skip from the top and bottom
+    skip_top = min(meta_lines, num_rows)  # Skip metadata lines or all lines if fewer than meta_lines
+    skip_bottom = min(2, num_rows)  # Skip 2 lines or all lines if fewer than 2
+
+    # read CSV file into a pandas dataframe, skipping the first 20 rows and the last 2 rows
+    df = pd.read_csv(filename, sep='\s+', skiprows=skip_top, skipfooter=skip_bottom, header=None, engine='python')
+
+    # append the dataframe to the list
+    spectra_df.append(df)
 #%% format and output dataframes 
 
 # files ouput for rad / irrad files
