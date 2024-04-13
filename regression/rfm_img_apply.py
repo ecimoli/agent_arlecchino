@@ -31,11 +31,7 @@ del dataset1
 # print(projection)
 # print(geotransform)
 
-
-
-
 t = time.time()
-
 
 
 print("Forest Lodaed..")

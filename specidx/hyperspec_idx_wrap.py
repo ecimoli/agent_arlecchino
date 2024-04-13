@@ -1747,7 +1747,7 @@ def f_REIP(spectral_array, w1, w2, w3, w4, bands=None, client=None):
         REIP1 = np.reshape(REIP1, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
         return REIP1
     else:
-        REIP1 = pd.DataFrame(data=REIP1, index=samples, columns=['TVI'])  # 1st row as the column names
+        REIP1 = pd.DataFrame(data=REIP1, index=samples, columns=['REIP1'])  # 1st row as the column names
         return REIP1
 
 

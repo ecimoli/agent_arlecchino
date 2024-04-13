@@ -1,65 +1,133 @@
-import csv
+
 import os
 import numpy as np
-import scipy
 import matplotlib.pyplot as plt
 import pandas as pd
 from pathlib import Path
-# import spectral.io.envi as envi
-# from osgeo import gdal
-
-# from numpy import genfromtxt
-
-# from sklearn.datasets import make_classification
-# from sklearn.ensemble import ExtraTreesClassifier
-# from sklearn.externals import joblib
-
-# Random Forest Classification
-# from sklearn import datasets
-# from sklearn import metrics
 import joblib
 from sklearn.ensemble import RandomForestRegressor
 
-# import itertools
-
 # %% Read data
 
-# define folders
-data_folder_in = Path(r"F:\2019_Cape_Evans_data\2018-19_processed_data\regress\rfm_regress")
-spec_file = data_folder_in / "rfm_pcsc.csv"
+
+data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ML_data_all")
+data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ML_data_all")
+
+dataset_file = data_folder_in /'CE18_19_ML_data.xlsx'
+
+dataset = pd.read_excel(dataset_file, index_col=0)
+
+#%% extract labels chl-a
+predictors = dataset.columns[272::]
+samples = dataset.index[0::]
+
+# Define the column and row intervals you want to extract
+column_interval = [272, 339]  # Example: [0, 4] for columns 0 to 4
+row_interval = [0, 172]  # Example: [2, 5] for rows 2 to 5
+
+# Extract the specified column and row intervals
+data = dataset.iloc[row_interval[0]:row_interval[1]+1, column_interval[0]:column_interval[1]+1].values
+
+num_vars = np.shape(data)[1] - 1
+num_samples = np.shape(data)[0]
+X = data[:, 1:num_vars + 1]
+y = dataset.loc[:, 'logChl-a(mg/m2)'].values
+print(num_vars, num_samples)
+
+outfile_csv = data_folder_in / "rfm_chla_coeff.csv"  # select your output file with model info
+outmodel = 'model_rfm_chla.pkl'
+
+# Set output file
+f = open('performance_rfm_chla.csv', 'w')
+
+#%% extract labels dddt
+
+dataset_dddt = dataset[dataset['DD+DT:chla'].notna()] # filter dataset
+predictors = dataset_dddt.columns[272::] # select predictors by column number
+samples = dataset_dddt.index[0::] # select samples by index number
+
+# Define the column and row intervals you want to extract
+column_interval = [272, 339]  # Example: [0, 4] for columns 0 to 4
+row_interval = [0, 49]  # Example: [2, 5] for rows 2 to 5
+
+# Extract the specified column and row intervals
+data = dataset_dddt.iloc[row_interval[0]:row_interval[1]+1, column_interval[0]:column_interval[1]+1].values
+
+num_vars = np.shape(data)[1] - 1
+num_samples = np.shape(data)[0]
+X = data[:, 1:num_vars + 1]
+y = dataset_dddt.loc[:, 'DD+DT:chla'].values
+print(num_vars, num_samples)
+
+outfile_csv = data_folder_in / "rfm_dddt_coeff.csv"  # select your output file with model info
+outmodel = 'model_rfm_dddt.pkl'
+
+# Set output file
+f = open('performance_rfm_dddt.csv', 'w')
+
+#%% extract labels pcsc
+dataset_pcsc = dataset[dataset['PPC:PSC'].notna()] # filter dataset
+predictors = dataset_pcsc.columns[272::] # select predictors by column number
+samples = dataset_pcsc.index[0::] # select samples by index number
+
+# Define the column and row intervals you want to extract
+column_interval = [272, 339]  # Example: [0, 4] for columns 0 to 4
+row_interval = [0, 172]  # Example: [2, 5] for rows 2 to 5
+
+# Extract the specified column and row intervals
+data = dataset_pcsc.iloc[row_interval[0]:row_interval[1]+1, column_interval[0]:column_interval[1]+1].values
+
+num_vars = np.shape(data)[1] - 1
+num_samples = np.shape(data)[0]
+X = data[:, 1:num_vars + 1]
+y = dataset_pcsc.loc[:, 'PPC:PSC'].values
+print(num_vars, num_samples)
+
 outfile_csv = data_folder_in / "rfm_pcsc_coeff.csv"  # select your output file with model info
-# import files
-os.chdir(data_folder_in)
-dataframe = pd.read_csv(spec_file, sep=',', index_col=0)
-
-# extract labels
-predictors = dataframe.columns[1::]
-samples = dataframe.index[1::]
-
-dataframe.drop(columns=dataframe.columns[0], axis=1, inplace=True)
-# convert to numpy
-data = np.genfromtxt('rfm_pcsc.csv', delimiter=',', skip_header=1)
-#data = np.genfromtxt('rfm_input.csv', delimiter=',', skip_header=1)
-data = np.delete(data, 0, 1)
-
 outmodel = 'model_rfm_pcsc.pkl'
 
-# %% RUN MODEL
+# Set output file
+f = open('performance_rfm_pcsc.csv', 'w')
 
-# Seperate data in inputs and results
+#%% extract labels fuc
+dataset_fuco = dataset[dataset['Fuco:chla'].notna()] # filter dataset
+predictors = dataset_fuco.columns[272::] # select predictors by column number
+samples = dataset_fuco.index[0::] # select samples by index number
+
+# Define the column and row intervals you want to extract
+column_interval = [272, 339]  # Example: [0, 4] for columns 0 to 4
+row_interval = [0, 172]  # Example: [2, 5] for rows 2 to 5
+
+# Extract the specified column and row intervals
+data = dataset.iloc[row_interval[0]:row_interval[1]+1, column_interval[0]:column_interval[1]+1].values
+
 num_vars = np.shape(data)[1] - 1
-num_sites = np.shape(data)[0]
+num_samples = np.shape(data)[0]
 X = data[:, 1:num_vars + 1]
-y = data[:, 0]
-print(num_vars, num_sites)
+y = dataset_fuco.loc[:, 'Fuco:chla'].values
+print(num_vars, num_samples)
+
+outfile_csv = data_folder_in / "rfm_fuco_coeff.csv"  # select your output file with model info
+outmodel = 'model_rfm_fuco.pkl'
+
+# Set output file
+f = open('performance_rfm_fuc.csv', 'w')
+
+#%% extract labels class
+
+num_vars = np.shape(data)[1] - 1
+num_samples = np.shape(data)[0]
+X = data[:, 1:num_vars + 1]
+y = dataset_fuco.loc[:, 'Fuco:chla'].values
+print(num_vars, num_samples)
+
+# %% RUN REGRESSION MODEL
+# Seperate data in inputs and results
 
 # print(num_vars)
 # print(num_sites)
 # print(X.shape)
 # print(y.shape)
-
-# Set output file
-f = open('performance_rfm_pcsc.csv', 'w')
 
 num_iterations = 10
 best_score = 0.0
@@ -73,14 +141,14 @@ rmses = np.zeros(num_iterations)
 for itera in range(0, num_iterations):
     # print(itera)
     # Create empty arrays for training and testing data
-    x_train = np.zeros((num_sites, num_vars))
-    x_test = np.zeros((num_sites, num_vars))
-    y_train = np.zeros((num_sites))
-    y_test = np.zeros((num_sites))
+    x_train = np.zeros((num_samples, num_vars))
+    x_test = np.zeros((num_samples, num_vars))
+    y_train = np.zeros((num_samples))
+    y_test = np.zeros((num_samples))
     # Randomly select the training and testing data
     test_count = 0
     train_count = 0
-    for site in range(0, num_sites):
+    for site in range(0, num_samples):
 
         a = np.random.uniform(0, 1, 1)
 
@@ -141,68 +209,44 @@ joblib.dump(best_model, outmodel)
 
 print(np.mean(rmses))
 
-# model = best_model
-# importances = model.feature_importances_
-# expected = best_y_test
-# predicted = model.predict(best_x_test)
+model = best_model
+importances = model.feature_importances_
+expected = best_y_test
+predicted = model.predict(best_x_test)
 
-# predicted_test = model.predict(X_t)
+#%% Print results
 
-# ground=predicted_test[0:int(predicted_test.shape[0]/2)]
-# sky=predicted_test[int(predicted_test.shape[0]/2):]
-# rmse_test = np.sqrt(np.mean((ground - sky )**2))
+# Plot feature importances
+plt.figure(figsize=(12, 8))
+plt.bar(range(len(model.feature_importances_)), model.feature_importances_)
+plt.xlabel('Feature Index')
+plt.ylabel('Feature Importance')
+plt.title('Feature Importances')
 
-# print(rmse_test)
-# slope, intercept, r_value, p_value, std_err = scipy.stats.linregress(ground,sky)
-# print(r_value)
-# a, b = np.polyfit(ground,sky, 1)
-# plt.scatter(ground,sky)
-# plt.plot(ground, a*ground+b)
-# plt.show()
+# Add predictor labels at the bottom
+plt.xticks(range(len(predictors)), predictors, rotation=90)
 
+plt.tight_layout()
+plt.show()
 
-# rmse = np.sqrt(np.mean((predicted - expected )**2))
+# Plot sampled vs predicted values
+plt.figure(figsize=(8, 6))
+plt.scatter(expected, predicted)
+plt.plot([min(y), max(y)], [min(y), max(y)], linestyle='--', color='red')  # Plot the identity line
+plt.xlabel('Sampled Values')
+plt.ylabel('Predicted Values')
+plt.title('Sampled vs Predicted Values')
+plt.grid(True)
+plt.show()
 
+len(y)
+len(predicted)
 
+# %% SAVE RESULTS
 # print(rmse)
 # print(best_score)
-f = open('results_pcsc.csv', 'w')
+f = open('results_chla.csv', 'w')
 # f.write(expected)
 # f.write(predicted)
 
-
-# for j in range(expected.shape[0]):
-#     f.write("%f,%f\n" % (expected[j], predicted[j]))
-
-
-# for j in range(int(predicted_test.shape[0]/2)):
-#    print(j,j+24)
-# f.write("%s,%f,%f,%f\n" % ("test",predicted_test[j],predicted_test[j+29],sponges[j]))
-
-# f.write("\n")
-# for j in range(X.shape[1]):
-#         f.write("%d. feature %d (%f)\n" % (j + 1, indices[j], importances[indices[j]]))
-
-dataframe.loc['importances'] = importances
-
-row_to_plot = dataframe.loc['importances']
-
-# create a barplot of the row
-plt.bar(row_to_plot.index, row_to_plot.values)
-
-plt.xticks(rotation=90)
-
-# add labels and title to the plot
-plt.xlabel('Columns')
-plt.ylabel('Values')
-plt.title('Barplot of a single row')
-
-
-# fig = plt.figure()
-# ax = plt.axes()
-
-# #x_ax = np.linspace(1, 227, 227)
-# x_ax= var_labels
-# ax.plot(x_ax, importances);
-
-# plt.show()
+# %% RUN CLASS MODEL

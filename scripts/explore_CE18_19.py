@@ -29,8 +29,8 @@ from modules.filters_xr import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores\15\ROIs")
-file_name = "CE2019_CTRL1_left_max_2019-11-15_16-59-58_radiance_ROI"
+folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores\cores_selection_no_film")
+file_name = "ROI_CE2019_RA1_left_max_2019-11-19_16-18-32_radiance"
 spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
@@ -38,20 +38,18 @@ hdr_file = folder_in / str(file_name + ".hdr") #
 ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores\15")
 ref_file = ref_folder_in / "after_dark_zone.csv"
 
-# define output folders
-# create output folder in case not existent
-if not os.path.exists(os.path.join(folder_in, 'out_PCA')):
-    os.mkdir(os.path.join(folder_in, 'out_PCA'))
+# # define output folders
+# # create output folder in case not existent
+# if not os.path.exists(os.path.join(folder_in, 'out_PCA')):
+#     os.mkdir(os.path.join(folder_in, 'out_PCA'))
 
-data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores\15\out_PCA" )
+data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores\out_PCA" )
 daskreport_name = folder_in / 'dask-report.html'
 
 # name of the preprocessed file output
 proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
 
 # %%
-# open xarray with chunks creates a dask array
-
 # open xarray with chunks creates a dask array
 img_array = load_envi_rioxr(hdr_file, spectra_file, band=1, x=300, y=300, x_label='longitude',
                             y_label='latitude')
@@ -60,25 +58,25 @@ img_bands = img_array.coords[
 
 #%% Preprocess
 
-img_array_smooth = savgol_filter_xr(img_array, window_length=9, polyorder=1,
-                                    deriv=0,
-                                    delta=None,
-                                    dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
-
-img_array_smooth = img_array_smooth.transpose('wavelength', 'longitude', 'latitude')
-
-
-# show a smoothed example
-plt.figure()
-img_array_smooth[:, 10, 10].plot()
-img_array[:, 10, 10].plot()
-
-img_array = img_array_smooth
+# img_array_smooth = savgol_filter_xr(img_array, window_length=9, polyorder=1,
+#                                     deriv=0,
+#                                     delta=None,
+#                                     dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
+#
+# img_array_smooth = img_array_smooth.transpose('wavelength', 'longitude', 'latitude')
+#
+#
+# # show a smoothed example
+# plt.figure()
+# img_array_smooth[:, 10, 10].plot()
+# img_array[:, 10, 10].plot()
+#
+# img_array = img_array_smooth
 
 #%% PCA
 data_2d = img_array.values.reshape(img_array.shape[0], -1)
 
-n_components = 4  # Number of principal components you want to keep
+n_components = 3 # Number of principal components you want to keep
 pca = PCA(n_components=n_components)
 principal_components = pca.fit_transform(data_2d)
 

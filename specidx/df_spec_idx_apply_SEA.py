@@ -19,22 +19,22 @@ from modules.utilities_xr import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-folder_in = Path(r"F:\2019_Cape_Evans_data\2018-19_processed_data\regress")
+folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
 file_name = "2019_2018_ice_cores_means_refl"
 spectra_file = folder_in / str(file_name + ".csv")  #
 
 outfile = outfile_csv = folder_in / "2019_2018_spec_idx.csv" # select your output file
 
 # define folder and file reference vector to normalize image
-ref_folder_in = Path(r"F:\2019_Cape_Evans_data\2018-19_processed_data")
-ref_file = ref_folder_in / "mid_zone.csv"
+ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
+ref_file = ref_folder_in / "2019_STS_WR.csv"
 
 # define output folders
 # create output folder in case not existent
 if not os.path.exists(os.path.join(folder_in, 'out_'+ file_name)):
     os.mkdir(os.path.join(folder_in, 'out_' + file_name))
 
-data_folder_out = Path(r"F:\2019_Cape_Evans_data\2018-19_processed_data\regress" + file_name)
+data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 # %% Set variables
@@ -62,9 +62,9 @@ second_derivative = 1
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['R1_487', 'R2_508', 'R3_710', 'R4_730', 'NDI1_587_621', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
+index_list = ['R1_487', 'R2_508', 'R3_710', 'R4_730', 'R5_548', 'R6_531', 'NDI1_587_621', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB_chla', 'ANMB_dddt', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI','PSSRa', 'PSSRb', 'PSSRc', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio', 'PCKG_443_676'
+              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRa', 'PSSRb', 'PSSRc', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio', 'PCKG_443_676',
               'dR1_487', 'dR2_508', 'dR3_710', 'dR4_730', 'dR5_548', 'dR_SR1_487_630', 'dR_SR2_508_630', 'dR_SR3_487_675', 'dR_SR4_508_675', 'dR_NDI1_dddt_487_675',
               'dR_NDI2_dddt_508_630', 'dR_NDI_fuco_499_509', 'dR_PRI_canopy', 'dR_PRI_leaf',
               'ddR_1_487', 'ddR_2_508', 'ddR_3_710', 'ddR_4_730', 'ddR_5_548', 'ddR_SR1_487_630',
@@ -139,7 +139,7 @@ if first_derivative == 1:
         # 2nd derivative
         spectra_ddR_df = spectra_dR_df.diff(axis=1)
         spectra_ddR_df = spectra_ddR_df.iloc[:, 1:]
-        spectra_ddR_df[115:130].T.plot()
+        spectra_ddR_df[50:70].T.plot()
 
 # %% APPLY SPECTRAL INDICES REFL/TRANS
 with performance_report(filename=daskreport_name):
@@ -155,6 +155,12 @@ with performance_report(filename=daskreport_name):
     if 'R4_730' in index_list:
         R4_730_proc = f_R(spectral_array=spectra_df, w1=730)
 
+    if 'R5_548' in index_list:
+        R5_548_proc = f_R(spectral_array=spectra_df, w1=548)
+
+    if 'R6_531' in index_list:
+        R6_531_proc = f_R(spectral_array=spectra_df, w1=531)
+
     if 'NDI1_587_621' in index_list:
         NDI1_587_621_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
 
@@ -168,99 +174,99 @@ with performance_report(filename=daskreport_name):
         NDVI_proc = f_NDVI(spectral_array=spectra_df, w1=550, w2=800)  # Other NDVIs 490:570  800:550  750:705
 
     if 'MSAVI2' in index_list:
-        MSAVI2_proc = f_MSAVI2(spectra_df, w1=670, w2=800, client=client)
+        MSAVI2_proc = f_MSAVI2(spectral_array=spectra_df, w1=670, w2=800, client=client)
 
     if 'GIT_THREEBAND_CHL' in index_list:
-        GIT_THREEBAND_CHL_proc = f_GIT_THREE_BAND(spectra_df, w1a=540, w1b=560, w2a=760, w2b=800,
+        GIT_THREEBAND_CHL_proc = f_GIT_THREE_BAND(spectral_array=spectra_df, w1a=540, w1b=560, w2a=760, w2b=800,
                                                   w3a=760, w3b=800, client=client)
 
     if 'GIT_THREEBAND_CAR' in index_list:
-        GIT_THREEBAND_CAR_proc = f_GIT_THREE_BAND(spectra_df,  w1a=510, w1b=520, w2a=690, w2b=710,
+        GIT_THREEBAND_CAR_proc = f_GIT_THREE_BAND(spectral_array=spectra_df,  w1a=510, w1b=520, w2a=690, w2b=710,
                                                   w3a=760, w3b=800, client=client)
 
     if 'GIT_THREEBAND_ANT' in index_list:
-        GIT_THREEBAND_ANT_proc = f_GIT_THREE_BAND(spectra_df, w1a=530, w1b=570, w2a=690, w2b=710, w3a=760, w3b=800,
+        GIT_THREEBAND_ANT_proc = f_GIT_THREE_BAND(spectral_array=spectra_df, w1a=530, w1b=570, w2a=690, w2b=710, w3a=760, w3b=800,
                                                    client=client)
     if 'CRI1' in index_list:
-        CRI1_proc = f_CRI(spectra_df, w1=510, w2=550, client=client)
+        CRI1_proc = f_CRI(spectral_array=spectra_df, w1=510, w2=550, client=client)
 
     if 'CRI2' in index_list:
-        CRI2_proc = f_CRI(spectra_df, w1=510, w2=670,  client=client)
+        CRI2_proc = f_CRI(spectral_array=spectra_df, w1=510, w2=670,  client=client)
 
     if 'TO' in index_list:
-        TO_proc = f_TO(spectra_df, w1=550, w2=670, w3=700, w4=800, client=client)
+        TO_proc = f_TO(spectral_array=spectra_df, w1=550, w2=670, w3=700, w4=800, client=client)
 
     if 'AUC' in index_list:
-        AUC_proc = f_AUC(spectra_df, w1=650, w2=700, client=client)
+        AUC_proc = f_AUC(spectral_array=spectra_df, w1=650, w2=700, client=client)
 
     if 'LAUC' in index_list:
-        LAUC_proc = f_LAUC(spectra_df, w1=650, w2=700,  client=client)
+        LAUC_proc = f_LAUC(spectral_array=spectra_df, w1=650, w2=700,  client=client)
 
     if 'ANMB_chla' in index_list:
-        ANMB_chla_proc = f_ANMB(spectra_df, w1=650, w2=700,  client=client)
+        ANMB_chla_proc = f_ANMB(spectral_array=spectra_df, w1=650, w2=700,  client=client)
 
     if 'ANMB_dddt' in index_list:
-        ANMB_dddt_proc = f_ANMB(spectra_df, w1=507, w2=556,  client=client)
+        ANMB_dddt_proc = f_ANMB(spectral_array=spectra_df, w1=507, w2=556,  client=client)
 
     if 'ANCB' in index_list:
-        ANCB_proc = f_ANCB(spectra_df, w1=650, w2=700, client=client, constant_band=677)
+        ANCB_proc = f_ANCB(spectral_array=spectra_df, w1=650, w2=700, client=client, constant_band=677)
 
     if 'PRI_canopy' in index_list:
-        PRI_canopy_proc = f_PRI(spectra_df, w1=531, w2=550,  client=client)
+        PRI_canopy_proc = f_PRI(spectral_array=spectra_df, w1=531, w2=550,  client=client)
 
     if 'PRI_leaf' in index_list:
-        PRI_leaf_proc = f_PRI(spectra_df, w1=531, w2=570,  client=client)
+        PRI_leaf_proc = f_PRI(spectral_array=spectra_df, w1=531, w2=570,  client=client)
 
     if 'triPRI' in index_list:
-        triPRI_proc = f_triPRI(spectra_df, w1=490, w2=520, w3=545, client=client)
+        triPRI_proc = f_triPRI(spectral_array=spectra_df, w1=490, w2=520, w3=545, client=client)
 
     if 'CCI' in index_list:
-        CCI_proc = f_CCI(spectra_df, w1=531, w2=645, client=client)
+        CCI_proc = f_CCI(spectral_array=spectra_df, w1=531, w2=645, client=client)
 
     if 'ARI1' in index_list:
-        ARI1_proc = f_ARI1(spectra_df, w1=550, w2=700, client=client)
+        ARI1_proc = f_ARI1(spectral_array=spectra_df, w1=550, w2=700, client=client)
 
     if 'ARI2' in index_list:
-        ARI2_proc = f_ARI2(spectra_df, w1=550, w2=700, w3=800,  client=client)
+        ARI2_proc = f_ARI2(spectral_array=spectra_df, w1=550, w2=700, w3=800,  client=client)
 
     if 'MTVI2' or 'MCARI2' in index_list:
-        MTVI2_proc = f_MTVI2(spectra_df, w1=550, w2=670, w3=800,  client=client)
+        MTVI2_proc = f_MTVI2(spectral_array=spectra_df, w1=550, w2=670, w3=800,  client=client)
 
     if 'PSRI' in index_list:
-        PSRI_proc = f_PSRI(spectra_df, w1=500, w2=678, w3=750, client=client)
+        PSRI_proc = f_PSRI(spectral_array=spectra_df, w1=500, w2=678, w3=750, client=client)
 
     if 'SIPI' in index_list:
-        SIPI_proc = f_SIPI(spectra_df, w1=445, w2=680, w3=800,  client=client)
+        SIPI_proc = f_SIPI(spectral_array=spectra_df, w1=445, w2=680, w3=800,  client=client)
 
     if 'RGRI' in index_list:
-        RGRI_proc = f_RGRI(spectra_df, w1=699, w2=599, client=client)
+        RGRI_proc = f_RGRI(spectral_array=spectra_df, w1=699, w2=599, client=client)
 
     if 'Car_ratio' in index_list:
-        Car_ratio_proc = f_RGRI(spectra_df, w1=570, w2=515, client=client)
+        Car_ratio_proc = f_RGRI(spectral_array=spectra_df, w1=570, w2=515, client=client)
 
     if 'PRI_norm' in index_list:
-        PRI_norm_proc = f_PRI_norm(spectra_df, w1=531, w2=570, w3=670, w4=700, w5=800, client=client)
+        PRI_norm_proc = f_PRI_norm(spectral_array=spectra_df, w1=531, w2=570, w3=670, w4=700, w5=800, client=client)
 
     if 'PSSRa' in index_list:
         PSSRa_proc = f_SR(spectral_array=spectra_df, w1=680, w2=800, client=client)
 
     if 'PSSRb' in index_list:
-        PSSRb_proc = f_SR(spectra_df, w1=652, w2=800, client=client)
+        PSSRb_proc = f_SR(spectral_array=spectra_df, w1=652, w2=800, client=client)
 
     if 'PSSRc' in index_list:
-        PSSRc_proc = f_SR(spectra_df, w1=470, w2=800, client=client)
+        PSSRc_proc = f_SR(spectral_array=spectra_df, w1=470, w2=800, client=client)
 
     if 'REIP' in index_list:
-        REIP_proc = f_REIP(spectra_df, w1=670, w2=700, w3=740, w4=780, client=client)
+        REIP_proc = f_REIP(spectral_array=spectra_df, w1=670, w2=700, w3=740, w4=780, client=client)
 
     if 'Datt_Cab' in index_list:
-        Datt_Cab_proc = f_Datt_Cab(spectra_df, w1=680, w2=710, w3=850, client=client)
+        Datt_Cab_proc = f_Datt_Cab(spectral_array=spectra_df, w1=680, w2=710, w3=850, client=client)
 
     if 'Datt_Ccar' in index_list:
-        Datt_Ccar_proc = f_Datt_Car(spectra_df, w1=550, w2=708, w3=672, client=client)
+        Datt_Ccar_proc = f_Datt_Car(spectral_array=spectra_df, w1=550, w2=708, w3=672, client=client)
 
     if 'PCKG_443_676' in index_list:
-        PCKG_443_676_proc = f_SR(spectra_df, w1=676, w2=443, client=client)
+        PCKG_443_676_proc = f_SR(spectral_array=spectra_df, w1=676, w2=443, client=client)
 
 # %% APPLY SPECTRAL INDICES TO FIRST DERIVATIVE
 
@@ -278,6 +284,9 @@ with performance_report(filename=daskreport_name):
 
     if 'dR5_548' in index_list:
         dR5_548_proc = f_R(spectra_dR_df, w1=548, client=client)
+
+    if 'dR5_531' in index_list:
+        dR5_548_proc = f_R(spectra_dR_df, w1=531, client=client)
 
     if 'dR_SR1_487_630' in index_list:
         dR_SR1_487_630_proc = f_SR(spectra_dR_df, w1=487, w2=630,  client=client)
@@ -305,9 +314,6 @@ with performance_report(filename=daskreport_name):
 
     if 'dR_PRI_leaf' in index_list:
         dR_PRI_leaf_proc = f_PRI(spectra_dR_df, w1=531, w2=570,  client=client)
-
-    # if 'dR_AUC' in index_list:
-    #     ddR_proc = f_AUC(spectra_dR_df, w1=550, w2=550, client=client)
 
 # %% APPLY SPECTRAL INDICES TO SECOND DERIVATIVE
 
@@ -352,6 +358,7 @@ with performance_report(filename=daskreport_name):
 
     if 'ddR_PRI_leaf' in index_list:
         ddR_PRI_leaf_proc = f_PRI(spectra_ddR_df, w1=531, w2=570,  client=client)
+
 
 # %% Merge indices in single dataframe
 
