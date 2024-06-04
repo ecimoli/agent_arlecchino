@@ -5,17 +5,22 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/regression/SVM.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/regression/linear_regress_STS_refl.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/explore_CE18_19_batch.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/regression/RFM/rfm_class.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/regression/linear_regress_integrated.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/dataset_CE18_19_integrated.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SYM.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/PLS_Regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/PLS_Regress.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/modules/spec_func.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/spec_func.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/regression/SVM.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/regression/linear_regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/linear_regress.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/rfm_img_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/rfm_img_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/rfm_regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/rfm_regress.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/regression/regress_img_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/regress_img_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/regression/rfm_img_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/RFM/rfm_img_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/regression/rfm_regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/RFM/rfm_regress.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/scripts/dataset_CE18_19.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/dataset_CE18_19.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/scripts/explore_CE18_19.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/explore_CE18_19.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SYM.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_BEN.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -82,7 +87,7 @@
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/scripts&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/specidx&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
@@ -100,18 +105,18 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity\FTD" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\unsupervised" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression\RFM" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts\plotting" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression" />
     </key>
   </component>
   <component name="RunManager" selected="Python.classification_stats">
@@ -715,7 +720,26 @@
       <workItem from="1712702042421" duration="12170000" />
       <workItem from="1712808618167" duration="5373000" />
       <workItem from="1712876874526" duration="2449000" />
-      <workItem from="1712884652665" duration="14677000" />
+      <workItem from="1712884652665" duration="14693000" />
+      <workItem from="1713308806382" duration="35618000" />
+      <workItem from="1713412813016" duration="7966000" />
+      <workItem from="1713484749427" duration="133000" />
+      <workItem from="1713490759693" duration="10802000" />
+      <workItem from="1714009576460" duration="19000" />
+      <workItem from="1714011349217" duration="1041000" />
+      <workItem from="1715869776934" duration="1876000" />
+      <workItem from="1715928788607" duration="20514000" />
+      <workItem from="1716103052526" duration="38194000" />
+      <workItem from="1716882781039" duration="5561000" />
+      <workItem from="1716902860892" duration="1200000" />
+      <workItem from="1716959334487" duration="12903000" />
+      <workItem from="1716978828453" duration="14572000" />
+      <workItem from="1717049147028" duration="10258000" />
+      <workItem from="1717078696432" duration="17523000" />
+      <workItem from="1717138302317" duration="1541000" />
+      <workItem from="1717139873880" duration="30949000" />
+      <workItem from="1717337993683" duration="1555000" />
+      <workItem from="1717340868839" duration="46468000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -1060,7 +1084,7 @@
       <option name="project" value="LOCAL" />
       <updated>1687743606527</updated>
     </task>
-    <option name="localTasksCounter" value="69" />
+    <option name="localTasksCounter" value="70" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

@@ -1,0 +1,926 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Tue May 11 12:22:54 2021
+
+@author: ecimoli
+"""
+# %% ##########################################################################
+# IMPORT STATEMENTS & DEPENDECIES
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import os
+import numpy as np
+from scipy.signal import savgol_filter
+from pathlib import Path
+import time
+import numpy as np
+import scipy.stats
+import os
+import matplotlib.pyplot as plt
+import pandas as pd
+from numpy import genfromtxt
+from pathlib import Path
+import spectral.io.envi as envi
+from scipy.stats import binned_statistic
+import math
+from sklearn.linear_model import LinearRegression
+from scipy.signal import savgol_filter
+from datetime import datetime, date
+from scipy.signal import convolve
+from scipy import stats
+
+# %% import dataframes
+
+# define folders----------------------------
+data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
+# cores
+spec_file = data_folder_in / "2019_2018_ice_cores_means_integrated.csv"
+idx_file = data_folder_in / "2019_2018_spec_idx_integrated_add.csv"
+samp_file = data_folder_in / "CE18_19_samples_final_integrated.xlsx"
+# light
+trs_panels_file = data_folder_in / "2024_TRS_panels_lab_AK10.csv"
+trios_panels_file = data_folder_in / "2019_TriOS_panels_mW_PFD.xlsx"
+com_light_file = data_folder_in / "2019_community_light_mW_PFD.xlsx"
+# transects trios
+trios_all_T_file = data_folder_in / "2019_TriOS_SAM_transects.csv"
+# TiFi air irradiance
+trios_air_T2_file = data_folder_in / "2019_TiFi_Air_20191118_T2.csv"
+trios_air_T2_AK10_file = data_folder_in / "2019_TiFi_Air_20191118_T2_AK10.csv"
+trios_air_T3_file = data_folder_in / "2019_TiFi_Air_BlueA4_20191120_T3.csv"
+trios_air_T4_file = data_folder_in / "2019_TiFi_Air_RedB4_20191120_T4.csv"
+trios_air_T6_file = data_folder_in / "2019_TiFi_Air_20191124_T6.csv"
+# species
+species_file = data_folder_in / "2019_species_data.csv"
+# Kd
+Kd_file = data_folder_in / "2018_Kd_TriOS_AK10.csv"
+# TS
+TS_file = data_folder_in / "2019_CapeEvans_Ice_T_S_Profiles.xlsx"
+# STS
+data_folder_in_STS = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
+spec_STS_file_refl = data_folder_in_STS / "2019_STS_refl.csv"
+idx_file_STS_refl = data_folder_in_STS / "2019_spec_idx_STS_refl.csv"
+spec_STS_file_trans = data_folder_in_STS / "2019_STS_trans.csv"
+idx_file_STS_trans = data_folder_in_STS / "2019_spec_idx_STS_trans.csv"
+samp_file_STS = data_folder_in_STS / "CE18_19_STS_samples.xlsx"
+STS_WR_file = data_folder_in_STS / "2019_STS_WR.xlsx"
+# import files--------------------------
+# cores
+spec_array = pd.read_csv(spec_file, sep=',', index_col=0).T
+idx_array = pd.read_csv(idx_file, sep=',', index_col=0)
+samp_array = pd.read_excel(samp_file, index_col=0)
+# light
+trs_panels_array = pd.read_csv(trs_panels_file, sep=',', index_col=0)
+com_light_mW = pd.read_excel(com_light_file, sheet_name='mW', index_col=0)
+com_light_PFD = pd.read_excel(com_light_file, sheet_name='PFD', index_col=0)
+trios_panels_mW = pd.read_excel(trios_panels_file, sheet_name='mW',  index_col=0)
+trios_panels_PFD = pd.read_excel(trios_panels_file, sheet_name='PFD',  index_col=0)
+# transects trios
+trios_all_T = pd.read_csv(trios_all_T_file, sep=',', index_col=0)
+# TiFi air irradiance
+trios_air_T2 = pd.read_csv(trios_air_T2_file, sep=',', index_col=0)
+trios_air_T2_AK10 = pd.read_csv(trios_air_T2_AK10_file, sep=',', index_col=0)
+trios_air_T3 = pd.read_csv(trios_air_T3_file, sep=',', index_col=0)
+trios_air_T4 = pd.read_csv(trios_air_T4_file, sep=',', index_col=0)
+trios_air_T6 = pd.read_csv(trios_air_T6_file, sep=',', index_col=0)
+# species
+species_data = pd.read_csv(species_file, sep=',', index_col=0)
+# Kd
+Kd_data = pd.read_csv(Kd_file, sep=',', index_col=0)
+# TS
+TC_data = pd.read_excel(TS_file, sheet_name='TC',  index_col=0)
+S_data = pd.read_excel(TS_file, sheet_name='S',  index_col=0)
+# STS
+spec_array_STS_refl = pd.read_csv(spec_STS_file_refl, sep=',', index_col=0).T
+idx_array_STS_refl = pd.read_csv(idx_file_STS_refl, sep=',', index_col=0)
+spec_array_STS_trans = pd.read_csv(spec_STS_file_trans, sep=',', index_col=0).T
+idx_array_STS_trans = pd.read_csv(idx_file_STS_trans, sep=',', index_col=0)
+samp_array_STS = pd.read_excel(samp_file_STS, index_col=0)
+WR_STS_array = pd.read_excel(STS_WR_file, sheet_name='means', index_col=0)
+
+
+# %% Remove samples/rows from dataframe such as outliers and missing/bad samples
+spec_array = spec_array.T
+# % cropping HI
+
+# Convert columns to integers
+spec_array.columns = spec_array.columns.astype(float)
+
+minb = min(spec_array.columns, key=lambda x: abs(x - 420))
+maxb = min(spec_array.columns, key=lambda x: abs(x - 750))
+minbi = np.where(spec_array.columns == minb)[0][0]
+maxbi = np.where(spec_array.columns == maxb)[0][0]
+spec_array = spec_array.iloc[:, minbi:maxbi]
+
+# calculate derivative spectra for HI data
+# 1st derivative
+dR_array = spec_array.diff(axis=1)
+dR_array = dR_array.iloc[:, 1:]
+ax = dR_array[0:30].T.plot(cmap='viridis')
+ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+plt.show()
+# Adjust layout
+plt.tight_layout()
+# 2nd derivative
+ddR_array = dR_array.diff(axis=1)
+ddR_array = ddR_array.iloc[:, 1:]
+ax = ddR_array[0:30].T.plot(cmap='viridis')
+ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+plt.show()
+# Adjust layout
+plt.tight_layout()
+
+# Reset indices
+spec_array = spec_array.reset_index(drop=True)
+samp_array = samp_array.reset_index(drop=True)
+idx_array = idx_array.reset_index(drop=True)
+dR_array = dR_array.reset_index(drop=True)
+ddR_array = ddR_array.reset_index(drop=True)
+
+# Replace zeros with NaNs
+spec_array = spec_array.replace(0, np.nan)
+samp_array = samp_array.replace(0, np.nan)
+idx_array = idx_array.replace(0, np.nan)
+dR_array = dR_array.replace(0, np.nan)
+ddR_array = ddR_array.replace(0, np.nan)
+
+# %% Preliminary plotting
+# settings sns parameters
+sns.set()
+sns.set_theme(style='white')
+sns.set_context("paper", font_scale=1.5)
+sns.cubehelix_palette(as_cmap=True, reverse=True)
+
+panels_palette = {
+    'panel': 'grey',
+    'natural': 'powderblue',
+}
+
+panels_treatments = ['natural', 'panel']
+
+line_colors = ['grey', 'black', 'firebrick', 'forestgreen', 'royalblue']
+# %% Histplots of corest overview
+# chla and log chla
+fig, axes = plt.subplots(nrows=1, ncols=2)
+axes[0].set_title('Chl-a(mg/m2) 2019)')
+axes[1].set_title('log(Chl-a(mg/m2) 2019)')
+sns.histplot(data=samp_array, x='Chl-a(mg/m2)', hue='Location_label', color=".3", palette=panels_palette, multiple="stack",
+             ax=axes[0])
+sns.histplot(data=samp_array, x='logChl-a(mg/m2)', hue='Location_label', color=".3", palette=panels_palette, multiple="stack",
+             ax=axes[1])
+
+# hplc data
+fig, axes = plt.subplots(nrows=1, ncols=3)
+axes[0].set_title('HPLC cores section 2019')
+axes[1].set_title('HPLC cores2019')
+axes[2].set_title('HPLC cores2019')
+sns.histplot(data=samp_array, x='DD+DT:chla', hue='Location_label', multiple="stack", palette=panels_palette, ax=axes[0])
+sns.histplot(data=samp_array, x='Fuco:chla', hue='Location_label', multiple="stack", palette=panels_palette, ax=axes[2])
+sns.histplot(data=samp_array, x='PPC:PSC', hue='Location_label', multiple="stack", palette=panels_palette, ax=axes[1])
+
+
+# %% Plot selected spectrums
+spec_array.T.plot()
+plt.legend([], [], frameon=False)
+
+# spec_array = spec_array.T
+
+# add spectrums means plus minus std both radiance and transmittance
+result = pd.concat([samp_array, spec_array], axis=1)
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# all bottoms NATURAL----------------------------------------
+result.loc['mean_bottom_natural'] = result.loc[(result['Location_label'] == 'natural')].mean(axis=0)
+result.loc['std_bottom_natural'] = result.loc[(result['Location_label'] == 'natural')].std(axis=0)
+
+# Create the line plot for the mean spectra
+wavelengths = result.columns[17:207].to_numpy().astype(int)
+mean_spectrum = result.loc['mean_bottom_natural'][17:207].to_numpy().astype(float)
+std_deviation = result.loc['std_bottom_natural'][17:207].to_numpy().astype(float)
+plt.plot(wavelengths, mean_spectrum*10, label='Mean Spectra', color='dimgrey')
+
+# Fill between the upper and lower bounds defined by mean +/- std deviation
+plt.fill_between(wavelengths, mean_spectrum*10 - std_deviation*10, mean_spectrum*10 + std_deviation*10,
+                 alpha=0.5, color='powderblue', label='Mean +/- Std Deviation')
+
+# all bottoms PANEL--------------------------------------------
+result.loc['mean_bottom_panel'] = result.loc[(result['Location_label'] == 'panel')].mean(axis=0)
+result.loc['std_bottom_panel'] = result.loc[(result['Location_label'] == 'panel')].std(axis=0)
+
+fig, ax1 = plt.subplots()
+
+# Create the line plot for the mean spectra
+wavelengths = result.columns[17:207].to_numpy().astype(int)
+mean_spectrum = result.loc['mean_bottom_panel'][17:207].to_numpy().astype(float)
+std_deviation = result.loc['std_bottom_panel'][17:207].to_numpy().astype(float)
+plt.plot(wavelengths, mean_spectrum*10, label='Mean Spectra', color='dimgrey')
+
+# Fill between the upper and lower bounds defined by mean +/- std deviation
+plt.fill_between(wavelengths, mean_spectrum*10 - std_deviation*10, mean_spectrum*10 + std_deviation*10,
+                 alpha=0.5, color='grey', label='Mean +/- Std Deviation')
+
+# Hide X and Y axes label marks
+ax1.xaxis.set_tick_params(labelbottom=True)
+ax1.yaxis.set_tick_params(labelleft=True)
+
+#%% Plot under panels light
+start_column = 0  # Assuming the first column index is 0
+end_column = None  # Include all columns
+
+# Assuming 'another_dataframe' is your other DataFrame of the same shape as trios_panels_mW
+fig, ax1 = plt.subplots()
+
+# Plot every 3rd column of trios_panels_mW
+for i, column in enumerate(trios_panels_mW.columns[1::3]):
+    ax1.plot(trios_panels_mW[column], label=column, color=line_colors[i % len(line_colors)])
+
+ax1.set_xlabel('Index')
+ax1.set_ylabel('Values')
+
+plt.tight_layout()
+plt.show()
+
+# Create a twin y-axis
+fig, ax2 = plt.subplots()
+
+# Plot every 3rd column of the other DataFrame with different colors
+for i, column in enumerate(trios_panels_PFD.columns[::2]):
+    ax2.plot(trios_panels_PFD[column], label=column, color=line_colors[i % len(line_colors)])
+
+ax2.set_ylabel('Values (Other DataFrame)')
+ax2.legend(loc='upper right')
+
+plt.tight_layout()
+plt.show()
+
+#%% TRIOS SOLAR IRRADIANCE Transects data
+# Solar irradiance T6
+# Plotting the mean and standard deviation for the first DataFrame with the primary y-axis
+fig, ax1 = plt.subplots()
+trios_air_T6_means = trios_air_T6.mean(axis=1)
+trios_air_T6_std = trios_air_T6.std(axis=1)
+ax1.plot(trios_air_T6_means.index, trios_air_T6_means, label='Mean Spectra', color='dimgrey')
+ax1.fill_between(trios_air_T6_means.index, trios_air_T6_means - trios_air_T6_std, trios_air_T6_means + trios_air_T6_std,
+                 alpha=0.5, color='gainsboro', label='Mean +/- Std Deviation')
+ax1.set_xlabel('X-axis Label')
+ax1.set_ylabel('Primary Y-axis Label', color='black')
+ax1.tick_params(axis='y', labelcolor='black')
+
+plt.title('Your Plot Title')
+plt.tight_layout()
+plt.show()
+
+# Solar irradiance T2
+# Plotting the mean and standard deviation for the first DataFrame with the primary y-axis
+fig, ax1 = plt.subplots()
+trios_air_T2_means = trios_air_T2.mean(axis=1)
+trios_air_T2_std = trios_air_T2.std(axis=1)
+ax1.plot(trios_air_T2_means.index, trios_air_T2_means, label='Mean Spectra', color='dimgrey')
+ax1.fill_between(trios_air_T2_means.index, trios_air_T2_means - trios_air_T2_std, trios_air_T2_means + trios_air_T2_std,
+                 alpha=0.5, color='powderblue', label='Mean +/- Std Deviation')
+ax1.set_xlabel('X-axis Label')
+ax1.set_ylabel('Primary Y-axis Label', color='black')
+ax1.tick_params(axis='y', labelcolor='black')
+
+plt.title('Your Plot Title')
+plt.tight_layout()
+plt.show()
+
+#%% Under-ice TRIOS transects data
+trios_water_T2 = trios_all_T.loc[:, trios_all_T.loc['Comment'] == 'T2'].loc['399.045907':'799.8880575']
+
+trios_water_T2 = trios_water_T2.apply(pd.to_numeric, errors='coerce')
+
+# Now you can perform slice indexing
+trios_water_T2_means = trios_water_T2.mean(axis=1)
+trios_water_T2_std = trios_water_T2.std(axis=1)
+
+# Plotting the mean and standard deviation for the first DataFrame with the primary y-axis
+fig, ax1 = plt.subplots()
+ax1.plot(trios_water_T2_means.index, trios_water_T2_means, label='Mean Spectra', color='dimgrey')
+ax1.fill_between(trios_water_T2_means.index, trios_water_T2_means - trios_water_T2_std, trios_water_T2_means + trios_water_T2_std,
+                 alpha=0.5, color='powderblue', label='Mean +/- Std Deviation')
+ax1.set_xlabel('X-axis Label')
+ax1.set_ylabel('Primary Y-axis Label', color='black')
+ax1.tick_params(axis='y', labelcolor='black')
+
+plt.title('Your Plot Title')
+plt.tight_layout()
+plt.show()
+
+
+#%% Calculate PFD for all data from (mW/m^2*nm)
+
+# solar light natural#########################################################
+trios_air_T2_means_cropped = trios_air_T2.iloc[:700].mean(axis=1)
+trios_air_T2_std_cropped = trios_air_T2.iloc[:700].std(axis=1)
+
+product = trios_air_T2_means_cropped.iloc[1:92].index.values * 0.00836 / 1000
+trios_air_T2_means_PFD = trios_air_T2_means_cropped.iloc[1:92].mul(product, axis=0)
+trios_air_T2_std_PFD = trios_air_T2_std_cropped.iloc[1:92].mul(product, axis=0)
+
+# Community light natural##################################################
+
+product = com_light_mW_cav_means.iloc[1:90].index.values * 0.00836 / 1000
+com_light_PFD_cav_means = com_light_mW_cav_means.iloc[1:90].mul(product, axis=0)
+com_light_PFD_cav_std = com_light_mW_cav_std.iloc[1:90].mul(product, axis=0)
+
+# Community light natural shifted#########################################
+
+product = trs_panels_array_com.iloc[1:90].index.values * 0.00836 / 1000
+trs_panels_array_com_PFD = trs_panels_array_com.iloc[1:90].mul(product, axis=0)
+
+# under-ice PAR natural######################################
+
+# product = trios_water_T2_means.values.index.values * 0.00836 / 1000
+trios_water_T2_means_PFD = trios_water_T2_means.iloc[1:90].mul(product, axis=0)
+trios_water_T2_std_PFD = trios_water_T2_std.iloc[1:90].mul(product, axis=0)
+
+
+# under-ice PAR artificial################################################
+under_trios_panels_mW_all = trios_panels_mW.iloc[:, 1::3].copy()
+under_trios_panels_mW_mean = trios_panels_mW.iloc[:, 1::3].copy().mean(axis=1)
+under_trios_panels_mW_std = trios_panels_mW.iloc[:, 1::3].copy().std(axis=1)
+product = under_trios_panels_mW_mean.iloc[1:92].index.values * 0.00836 / 1000
+under_trios_panels_PFD_all = under_trios_panels_mW_all.iloc[1:92].mul(product, axis=0)
+under_trios_panels_PFD_mean = under_trios_panels_mW_mean.iloc[1:92].mul(product, axis=0)
+under_trios_panels_PFD_std = under_trios_panels_mW_std.iloc[1:92].mul(product, axis=0)
+
+# Solar light artificial################################################
+
+trios_panels_mW_mean = trios_panels_mW.iloc[:, ::3].copy().mean(axis=1)
+trios_panels_mW_std = trios_panels_mW.iloc[:, ::3].copy().std(axis=1)
+product = trios_panels_mW_mean.iloc[1:92].index.values * 0.00836 / 1000
+trios_panel_mean_PFD = trios_panels_mW_mean.iloc[1:92].mul(product, axis=0)
+trios_panel_std_PFD = trios_panels_mW_std.iloc[1:92].mul(product, axis=0)
+
+#PRINT
+
+print(trios_air_T2_means_PFD.sum(axis=0), trios_air_T2_std_PFD.sum(axis=0))
+print(com_light_PFD_cav_means.sum(axis=0), com_light_PFD_cav_std.sum(axis=0))
+print(trs_panels_array_com_PFD.sum(axis=0), trs_panels_array_com_PFD.sum(axis=0).mean(),trs_panels_array_com_PFD.sum(axis=0).std())
+print(trios_water_T2_means_PFD.sum(axis=0), trios_water_T2_std_PFD.sum(axis=0))
+print(under_trios_panels_PFD_all.sum(axis=0),under_trios_panels_PFD_mean.sum(axis=0), under_trios_panels_PFD_std.sum(axis=0))
+
+# percentage reduction in light vs percentage reduction in biomass
+
+natural_bottoms = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'bottom') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_a = natural_bottoms['Chl-a(mg/m2)'].std()
+natural_mean_chl_a = natural_bottoms['Chl-a(mg/m2)'].mean()
+
+panels_bottoms = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'bottom')]
+panel_std_chl_a = panels_bottoms['Chl-a(mg/m2)'].std()
+panel_mean_chl_a = panels_bottoms['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_a,natural_std_chl_a,panel_mean_chl_a,panel_std_chl_a)
+
+# middle
+natural_middle = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'middle') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_amiddle = natural_middle['Chl-a(mg/m2)'].std()
+natural_mean_chl_amiddle = natural_middle['Chl-a(mg/m2)'].mean()
+
+panels_middle = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'middle')]
+panel_std_chl_amiddle = panels_middle['Chl-a(mg/m2)'].std()
+panel_mean_chl_amiddle = panels_middle['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_amiddle,natural_std_chl_amiddle,panel_mean_chl_amiddle,panel_std_chl_amiddle)
+# top
+natural_top = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'top') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_atop = natural_top['Chl-a(mg/m2)'].std()
+natural_mean_chl_atop = natural_top['Chl-a(mg/m2)'].mean()
+
+panels_top = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'top')]
+panel_std_chl_atop = panels_top['Chl-a(mg/m2)'].std()
+panel_mean_chl_atop= panels_top['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_atop,natural_std_chl_atop,panel_mean_chl_atop,panel_std_chl_atop)
+
+# abovetop
+natural_abovetop = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'abovetop') & (samp_array['Field_camp'] == 'CE2019_K043')]
+natural_std_chl_aabovetop = natural_abovetop['Chl-a(mg/m2)'].std()
+natural_mean_chl_aabovetop = natural_abovetop['Chl-a(mg/m2)'].mean()
+
+panels_abovetop = samp_array[(samp_array['Surface_desc'] == 'panel') & (samp_array['Cut_label'] == 'abovetop')]
+panel_std_chl_aabovetop = panels_abovetop['Chl-a(mg/m2)'].std()
+panel_mean_chl_aabovetop= panels_abovetop['Chl-a(mg/m2)'].mean()
+
+print(natural_mean_chl_atop,natural_std_chl_aabovetop,panel_mean_chl_aabovetop,panel_std_chl_aabovetop)
+
+
+t_statistic, p_value = stats.ttest_ind(natural_bottoms['Chl-a(mg/m2)'], panels_bottoms['Chl-a(mg/m2)'], equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+t_statistic, p_value = stats.ttest_ind(panels_middle['Chl-a(mg/m2)'],natural_middle['Chl-a(mg/m2)'],  equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+t_statistic, p_value = stats.ttest_ind(panels_top['Chl-a(mg/m2)'],natural_top['Chl-a(mg/m2)'], equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+t_statistic, p_value = stats.ttest_ind(panels_abovetop['Chl-a(mg/m2)'], natural_abovetop['Chl-a(mg/m2)'], equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+# %% OBSERVATIONS BY CORE SECTIONS
+# total natural and panels
+
+fig, axes = plt.subplots(nrows=2, ncols=2)
+
+# add row condition to keep only
+condition_2019 = samp_array['Field_camp'] == 'CE2019_K043'  # Modify this condition as per your requirement
+condition_2018 = samp_array['Field_camp'] == 'CE2018_K043'  # Modify this condition as per your requirement
+
+# Filter the DataFrame based on the condition
+filtered_data_2019 = samp_array[condition_2019]
+filtered_data_2018 = samp_array[condition_2018]
+
+ax1 = sns.boxplot(data=samp_array, x='Chl-a(mg/m2)', y='Cut_label', hue='Cut_label', palette='Greys_r',  order=core_sections, dodge=False,
+            ax=axes[0, 0], fliersize=1.7, linewidth=0.6)
+ax2 = sns.boxplot(data=samp_array, x='PPC:PSC', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[0, 1], fliersize=1.5,  linewidth=0.6)
+ax3 = sns.boxplot(data=samp_array, x='DD+DT:chla', y='Cut_label', hue='Cut_label', palette='Greys_r',  order=core_sections, dodge=False,
+            ax=axes[1, 0], fliersize=1.7, linewidth=0.6)
+ax4 = sns.boxplot(data=samp_array, x='Fuco:chla', y='Cut_label', hue='Cut_label', palette='Greys_r',  order=core_sections, dodge=False,
+            ax=axes[1, 1],  fliersize=1., linewidth=0.6)
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+
+# Adjust layout
+plt.tight_layout()
+
+# only natural 2018
+natural_rows = filtered_data_2018[filtered_data_2018['Location_label'] == 'natural']
+
+fig, axes = plt.subplots(nrows=2, ncols=2)
+ax1 = sns.boxplot(data=natural_rows, x='Chl-a(mg/m2)', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[0, 0], linewidth=0.6, fliersize=1.7)
+ax2 = sns.boxplot(data=natural_rows, x='PPC:PSC', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[0, 1], linewidth=0.6, fliersize=1.7)
+ax3 = sns.boxplot(data=natural_rows, x='DD+DT:chla', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[1, 0], linewidth=0.6, fliersize=1.7)
+ax4 = sns.boxplot(data=natural_rows, x='Fuco:chla', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[1, 1], linewidth=0.6, fliersize=1.7)
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+# Adjust layout
+plt.tight_layout()
+
+def extract_first_three_letters(index):
+    return index[:3]
+
+# multiply by volume
+filtered_data_2018['Chl-a(ug/L)'] = filtered_data_2018['Chl-a(ug/L)'].mul(0.4167)
+# Group by the first three letters of the index name and sum the rows
+summed_data_2018 = filtered_data_2018.groupby(extract_first_three_letters).sum()
+summed_data_2018['Chl-a(ug/L)'] = summed_data_2018['Chl-a(ug/L)'].div(0.4167 * 10)
+mean_chl = summed_data_2018['Chl-a(ug/L)'].mean()
+std_chl = summed_data_2018['Chl-a(ug/L)'].std()
+print(mean_chl, std_chl)
+
+
+# only natural 2019
+natural_rows_2019 = filtered_data_2019[filtered_data_2019['Location_label'] == 'natural']
+
+fig, axes = plt.subplots(nrows=2, ncols=2)
+ax1 = sns.boxplot(data=natural_rows_2019, x='Chl-a(mg/m2)', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[0, 0], linewidth=0.6, fliersize=1.7)
+ax2 = sns.boxplot(data=natural_rows_2019, x='PPC:PSC', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[0, 1], linewidth=0.6, fliersize=1.7)
+ax3 = sns.boxplot(data=natural_rows_2019, x='DD+DT:chla', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[1, 0], linewidth=0.6, fliersize=1.7)
+ax4 = sns.boxplot(data=natural_rows_2019, x='Fuco:chla', y='Cut_label', hue='Cut_label', palette='Greys_r', order=core_sections, dodge=False,
+            ax=axes[1, 1], linewidth=0.6, fliersize=1.7)
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+# Adjust layout
+plt.tight_layout()
+
+
+def extract_first_three_letters(index):
+    return index[:3]
+
+natural_rows_2019 = natural_rows_2019[~natural_rows_2019.index.str.contains('top2')]
+
+# Count the occurrences of each unique set of the first 3 letters in the index names
+letter_counts = natural_rows_2019.index.str[:3].value_counts()
+# Get the index names where the first 3 letters appear only once
+unique_first_three = letter_counts[letter_counts == 1].index
+# Filter out rows where the first 3 letters appear only once
+natural_rows_2019 = natural_rows_2019[~natural_rows_2019.index.str[:3].isin(unique_first_three)]
+
+# multiply by volume
+ug_col_2019 = natural_rows_2019['Chl-a(ug/L)'].mul(0.4167)
+# Group by the first three letters of the index name and sum the rows
+summed_data_2019 = ug_col_2019.groupby(extract_first_three_letters).sum()
+# Calculate natural values from summed data
+summed_data_2019_natural = summed_data_2019.div(0.4167 * 3)
+
+# Calculate mean and standard deviation
+mean_chl_natural = summed_data_2019_natural.mean()
+std_chl_natural = summed_data_2019_natural.std()
+
+print("Mean Chl-a (ug/L) - Natural:", mean_chl_natural)
+print("Standard Deviation Chl-a (ug/L) - Natural:", std_chl_natural)
+
+
+# only panels 2019
+panels_rows_2019 = samp_array[samp_array['Location_label'] != 'natural']
+fig, axes = plt.subplots(nrows=2, ncols=2)
+ax1 = sns.boxplot(data=panels_rows_2019, x='Chl-a(mg/m2)', y='Cut_label', hue='Cut_label', palette='Greys_r', fliersize=0,
+            order=core_sections, dodge=False, ax=axes[0, 0], linewidth=0.6)
+# Add in points to show each observation
+sns.stripplot(x='Chl-a(mg/m2)', y='Cut_label', data=panels_rows_2019,
+              size=4, hue='Location_label', palette=panels_palette, order=core_sections, alpha=0.6, linewidth=0, ax=axes[0, 0])
+ax2 =sns.boxplot(data=panels_rows_2019, x='PPC:PSC', y='Cut_label', hue='Cut_label', palette='Greys_r', fliersize=0,
+            order=core_sections, dodge=False, ax=axes[0, 1], linewidth=0.6)
+# Add in points to show each observation
+sns.stripplot(x='PPC:PSC', y='Cut_label', data=panels_rows_2019, size=4, hue='Location_label', palette=panels_palette,
+            order=core_sections, linewidth=0,  alpha=0.6, ax=axes[0, 1])
+ax3 = sns.boxplot(data=panels_rows_2019, x='DD+DT:chla', y='Cut_label', hue='Cut_label', palette='Greys_r', fliersize=0,
+            order=core_sections, dodge=False, ax=axes[1, 0], linewidth=0.6)
+# Add in points to show each observation
+sns.stripplot(x='DD+DT:chla', y='Cut_label', data=panels_rows_2019,
+              size=4, hue='Location_label', palette=panels_palette,
+              order=core_sections, linewidth=0,  alpha=0.6, ax=axes[1, 0])
+# Add in points to show each observation
+ax4 = sns.boxplot(data=panels_rows_2019, x='Fuco:chla', y='Cut_label', hue='Cut_label', palette='Greys_r', fliersize=0,
+            order=core_sections, dodge=False, ax=axes[1, 1], linewidth=0.6)
+sns.stripplot(x='Fuco:chla', y='Cut_label', data=panels_rows_2019, size=4, hue='Location_label', palette=panels_palette,
+              order=core_sections, linewidth=0,  alpha=0.6, ax=axes[1, 1])
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+# Adjust layout
+plt.tight_layout()
+
+panels_rows_2019 = panels_rows_2019[~panels_rows_2019.index.str.contains('top2')]
+
+# Count the occurrences of each unique set of the first 3 letters in the index names
+letter_counts = panels_rows_2019.index.str[:3].value_counts()
+# Get the index names where the first 3 letters appear only once
+unique_first_three = letter_counts[letter_counts == 1].index
+# Filter out rows where the first 3 letters appear only once
+panels_rows_2019 = panels_rows_2019[~panels_rows_2019.index.str[:3].isin(unique_first_three)]
+
+# multiply by volume
+panels_ug_col_2019 = panels_rows_2019['Chl-a(ug/L)'].mul(0.4167)
+# Group by the first three letters of the index name and sum the rows
+panels_summed_data_2019 = panels_ug_col_2019.groupby(extract_first_three_letters).sum()
+# Calculate natural values from summed data
+panels_summed_data_2019= panels_summed_data_2019.div(0.4167 * 3)
+
+# Calculate mean and standard deviation
+mean_chl_panels = panels_summed_data_2019.mean()
+std_chl_panels = panels_summed_data_2019.std()
+
+print("Mean Chl-a (ug/L) - panels:", mean_chl_panels)
+print("Standard Deviation Chl-a (ug/L) - panels:", std_chl_panels)
+
+# %% OBSERVATIONS BY LIGHT TREATMENTS CHLA
+# chla
+fig, axes = plt.subplots(nrows=2, ncols=2)
+axes[0, 0].set_title('bottom core (0-3cm)')
+axes[0, 1].set_title('middle core (3-6 cm)')
+axes[1, 0].set_title('top core (6-9 cm)')
+axes[1, 1].set_title('above top core (9-12cm)')
+# bottom
+bottom_rows = samp_array[samp_array['Cut_label'] == 'bottom']
+ax1 = sns.boxplot(data=bottom_rows, x='Chl-a(mg/m2)', y='Location_label', hue='Location_label', order=panels_treatments, palette=panels_palette ,fliersize=0, dodge=False,
+            ax=axes[0, 0], linewidth=0.6)
+# Add in points to show each observation
+sns.stripplot(x='Chl-a(mg/m2)', y='Location_label', data=bottom_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments, linewidth=0,  alpha=0.6, ax=axes[0, 0])
+
+# middle
+middle_rows = samp_array[samp_array['Cut_label'] == 'middle']
+ax2 = sns.boxplot(data=middle_rows, x='Chl-a(mg/m2)', y='Location_label', hue='Location_label', order=panels_treatments,fliersize=0, palette=panels_palette , dodge=False,
+            ax=axes[0, 1], linewidth=0.6)
+# Add in points to show each observation
+sns.stripplot(x='Chl-a(mg/m2)', y='Location_label', data=middle_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[0, 1])
+
+# top
+top_rows = samp_array[samp_array['Cut_label'] == 'top']
+ax3 = sns.boxplot(data=top_rows, x='Chl-a(mg/m2)', y='Location_label', hue='Location_label',  order=panels_treatments,fliersize=0, palette=panels_palette, dodge=False,
+            ax=axes[1, 0], linewidth=0.6)
+# Add in points to show each observation
+sns.stripplot(x='Chl-a(mg/m2)', y='Location_label', data=top_rows,
+              size=4, hue='Location_label', order=panels_treatments, palette=panels_palette,  alpha=0.6, linewidth=0, ax=axes[1, 0])
+
+# above top
+abovetop_rows = samp_array[samp_array['Cut_label'] == 'abovetop']
+ax4 = sns.boxplot(data=abovetop_rows, x='Chl-a(mg/m2)', y='Location_label', hue='Location_label', order=panels_treatments,fliersize=0, palette=panels_palette, dodge=False,
+            ax=axes[1, 1], linewidth=0.6)
+# Add in points to show each observation
+sns.stripplot(x='Chl-a(mg/m2)', y='Location_label', data=abovetop_rows, alpha=0.6,
+              size=4, hue='Location_label', order=panels_treatments, palette=panels_palette, linewidth=0, ax=axes[1, 1])
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+
+
+# Adjust layout
+plt.tight_layout()
+
+# %% OBSERVATIONS BY LIGHT TREATMENTS DDDT
+# dddt
+fig, axes = plt.subplots(nrows=2, ncols=2)
+axes[0, 0].set_title('bottom core (0-3cm)')
+axes[0, 1].set_title('middle core (3-6 cm)')
+axes[1, 0].set_title('top core (6-9 cm)')
+axes[1, 1].set_title('above top core (9-12cm)')
+# bottom
+bottom_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'bottom']
+bottom_rows = bottom_rows[bottom_rows['Location_label'] != 'green']
+ax1 = sns.boxplot(data=bottom_rows, x='DD+DT:chla', y='Location_label', hue='Location_label',  order=panels_treatments, palette=panels_palette , dodge=False,
+            ax=axes[0, 0],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='DD+DT:chla', y='Location_label', data=bottom_rows,
+              size=4, hue='Location_label', order=panels_treatments, palette=panels_palette,  alpha=0.6, linewidth=0, ax=axes[0, 0])
+
+# middle
+middle_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'middle']
+middle_rows = middle_rows[middle_rows['Location_label'] != 'green']
+ax2 = sns.boxplot(data=middle_rows, x='DD+DT:chla', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette , dodge=False,
+            ax=axes[0, 1],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='DD+DT:chla',  y='Location_label', data=middle_rows,
+              size=4, hue='Location_label', order=panels_treatments, palette=panels_palette,  alpha=0.6, linewidth=0, ax=axes[0, 1])
+
+# top
+top_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'top']
+top_rows = top_rows[top_rows['Location_label'] != 'green']
+ax3 = sns.boxplot(data=top_rows, x='DD+DT:chla', y='Location_label', hue='Location_label', order=panels_treatments, palette=panels_palette, dodge=False,
+            ax=axes[1, 0],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='DD+DT:chla',  y='Location_label', data=top_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[1, 0])
+
+# above top
+abovetop_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'abovetop']
+abovetop_rows = abovetop_rows[abovetop_rows['Location_label'] != 'green']
+ax4 = sns.boxplot(data=abovetop_rows, x='DD+DT:chla', y='Location_label', hue='Location_label', order=panels_treatments, palette=panels_palette, dodge=False,
+            ax=axes[1, 1],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='DD+DT:chla',  y='Location_label', data=abovetop_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[1, 1])
+
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+
+# Adjust layout
+plt.tight_layout()
+
+# %% OBSERVATIONS BY LIGHT TREATMENTS PCSC
+fig, axes = plt.subplots(nrows=2, ncols=2)
+axes[0, 0].set_title('bottom core (0-3cm)')
+axes[0, 1].set_title('middle core (3-6 cm)')
+axes[1, 0].set_title('top core (6-9 cm)')
+axes[1, 1].set_title('above top core (9-12cm)')
+# bottom
+bottom_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'bottom']
+bottom_rows = bottom_rows[bottom_rows['Location_label'] != 'green']
+ax1 = sns.boxplot(data=bottom_rows, x='PPC:PSC', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette , dodge=False,
+            ax=axes[0, 0],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='PPC:PSC', y='Location_label', data=bottom_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments, alpha=0.6,  linewidth=0, ax=axes[0, 0])
+
+# middle
+middle_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'middle']
+middle_rows = middle_rows[middle_rows['Location_label'] != 'green']
+ax2 = sns.boxplot(data=middle_rows, x='PPC:PSC', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette , dodge=False,
+            ax=axes[0, 1],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='PPC:PSC',  y='Location_label', data=middle_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[0, 1])
+
+# top
+top_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'top']
+top_rows = top_rows[top_rows['Location_label'] != 'green']
+ax3 = sns.boxplot(data=top_rows, x='PPC:PSC', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette, dodge=False,
+            ax=axes[1, 0],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='PPC:PSC',  y='Location_label', data=top_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[1, 0])
+
+# above top
+abovetop_rows = samp_array_acp[samp_array_acp['Cut_label'] == 'abovetop']
+abovetop_rows = abovetop_rows[abovetop_rows ['Location_label'] != 'green']
+ax4 = sns.boxplot(data=abovetop_rows, x='PPC:PSC', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette, dodge=False,
+            ax=axes[1, 1],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='PPC:PSC',  y='Location_label', data=abovetop_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[1, 1])
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+
+# Adjust layout
+plt.tight_layout()
+
+# %% OBSERVATIONS BY LIGHT TREATMENTS FUCO:CHLA
+
+fig, axes = plt.subplots(nrows=2, ncols=2)
+axes[0, 0].set_title('bottom core (0-3cm)')
+axes[0, 1].set_title('middle core (3-6 cm)')
+axes[1, 0].set_title('top core (6-9 cm)')
+axes[1, 1].set_title('above top core (9-12cm)')
+# bottom
+bottom_rows = samp_array_fuc[samp_array_fuc['Cut_label'] == 'bottom']
+bottom_rows = bottom_rows[bottom_rows['Location_label'] != 'green']
+ax1 = sns.boxplot(data=bottom_rows, x='Fuco:chla', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette , dodge=False,
+            ax=axes[0, 0],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='Fuco:chla', y='Location_label', data=bottom_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[0, 0])
+
+# middle
+middle_rows = samp_array_fuc[samp_array_fuc['Cut_label'] == 'middle']
+middle_rows = middle_rows[middle_rows['Location_label'] != 'green']
+ax2 = sns.boxplot(data=middle_rows, x='Fuco:chla', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette , dodge=False,
+            ax=axes[0, 1],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='Fuco:chla',  y='Location_label', data=middle_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[0, 1])
+
+# top
+top_rows = samp_array_fuc[samp_array_fuc['Cut_label'] == 'top']
+top_rows = top_rows[top_rows['Location_label'] != 'green']
+ax3 = sns.boxplot(data=top_rows, x='Fuco:chla', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette, dodge=False,
+            ax=axes[1, 0],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='Fuco:chla',  y='Location_label', data=top_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments, alpha=0.6,  linewidth=0, ax=axes[1, 0])
+
+# above top
+abovetop_rows = samp_array_fuc[samp_array_fuc['Cut_label'] == 'abovetop']
+abovetop_rows = abovetop_rows[abovetop_rows ['Location_label'] != 'green']
+ax4 = sns.boxplot(data=abovetop_rows, x='Fuco:chla', y='Location_label', order=panels_treatments, hue='Location_label', palette=panels_palette, dodge=False,
+            ax=axes[1, 1],linewidth=0.6, fliersize=0)
+# Add in points to show each observation
+sns.stripplot(x='Fuco:chla',  y='Location_label', data=abovetop_rows,
+              size=4, hue='Location_label', palette=panels_palette, order=panels_treatments,  alpha=0.6, linewidth=0, ax=axes[1, 1])
+
+ax1.get_legend().remove()
+ax2.get_legend().remove()
+ax3.get_legend().remove()
+ax4.get_legend().remove()
+ax1.set_ylabel('')
+ax2.set_ylabel('')
+ax3.set_ylabel('')
+ax4.set_ylabel('')
+
+# Adjust layout
+plt.tight_layout()
+
+# %% TRANSECT cores 6 stats
+# KDE plots
+sns.kdeplot(data=samp_array, x='Chl-a(mg/m2)', hue=samp_array['Location_label', 'Cut_label'], multiple="stack", )
+
+transect6 = samp_array.tail(14)
+transect6 = transect6.drop(labels=['C85mid', 'C85top', 'C90mid', 'C90top'], axis=0)
+sns.kdeplot(data=transect6, x='Chl-a(mg/m2)',
+            fill=True, common_norm=False, palette="crest",
+            alpha=.5, linewidth=0)
+
+# %% TriOS all data processing
+trios_all_T
+
+
+# %% Prepare datasets linear regression HI
+ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
+ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ln_regress_integrated")
+
+ln_chla_spectra = pd.concat([samp_array, idx_array], axis=1)
+ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
+                            axis=1)
+ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_add.csv")
+
+ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx.csv")
+
+ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx.csv")
+
+ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
+ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx.csv")
+
+
+# # %% Prepare datasets linear regression STS refl
+# ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
+# ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
+#
+# ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_refl], axis=1)
+# # ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
+# #                             axis=1)
+# ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_STS_refl.csv")
+#
+# # ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_refl.csv")
+# #
+# # ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_refl.csv")
+# #
+# # ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
+# # ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_refl.csv")
+#
+# # %% Prepare datasets linear regression STS trans
+# ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
+# ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
+#
+# ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_trans], axis=1)
+# # ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
+# #                             axis=1)
+# ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_trans.csv")
+#
+# # ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_trans.csv")
+# #
+# # ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_trans.csv")
+# #
+# # ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
+# # ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_trans.csv")
+
+# %% Prepare datasets RFM
+rfm_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
+rfm_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ln_regress")
+
+# chl-a
+rfm_chla_spectra = pd.concat(
+    [samp_array['logChl-a(mg/m2)'], spec_array.iloc[:, 90:150], idx_array[['LAUC_650_700', 'ANMB_650_700', 'R_710']]],
+    axis=1)
+rfm_chla_spectra.to_csv(rfm_folder_out / "rfm_chla_spectra.csv")
+
+# DDDT
+rfm_dddt_spectra = pd.concat([samp_array_acp['DD+DT:chla'], spec_array_acp], axis=1)
+rfm_dddt_spectra.to_csv(rfm_folder_out / "rfm_dddt_spectra.csv")
+
+rfm_dddt_dR_spectra = pd.concat([samp_array_acp['DD+DT:chla'], dR_array_acp], axis=1)
+rfm_dddt_dR_spectra.to_csv(rfm_folder_out / "rfm_dddt_dR_spectra.csv")
+
+rfm_dddt_dR_spectra = pd.concat([samp_array_acp['DD+DT:chla'], ddR_array_acp, idx_array_acp[list(idx_array_acp.columns)]], axis=1)
+rfm_dddt_dR_spectra.to_csv(rfm_folder_out / "rfm_dddt.csv")
+
+# PPC:PSC
+rfm_pcsc_spectra = pd.concat([samp_array_acp['PPC:PSC'], spec_array_acp], axis=1)
+rfm_pcsc_spectra.to_csv(rfm_folder_out / "rfm_pcsc_spectra.csv")
+
+rfm_pcsc_dR_spectra = pd.concat([samp_array_acp['PPC:PSC'], dR_array_acp], axis=1)
+rfm_pcsc_dR_spectra.to_csv(rfm_folder_out / "rfm_pcsc_dR_spectra.csv")
+
+rfm_dddt_dR_spectra = pd.concat([samp_array_acp['PPC:PSC'], ddR_array_acp, idx_array_acp[list(idx_array_acp.columns)]], axis=1)
+rfm_dddt_dR_spectra.to_csv(rfm_folder_out / "rfm_pcsc.csv")
+
+# Fuco
+rfm_fuc_spectra = pd.concat([samp_array_fuc['Fuco:chla'], spec_array_fuc], axis=1)
+rfm_fuc_spectra.to_csv(rfm_folder_out / "rfm_fuc_spectra.csv")
+
+rfm_fuc_dR_spectra = pd.concat([samp_array_acp['DD+DT:chla'], dR_array_fuc], axis=1)
+rfm_fuc_dR_spectra.to_csv(rfm_folder_out / "rfm_fuc_dR_spectra.csv")

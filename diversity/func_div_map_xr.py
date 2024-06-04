@@ -111,6 +111,7 @@ window_construct = rolling_window.construct(latitude='x_window', longitude='y_wi
 kernels_xr = window_construct.stack(gridcell=("latitude", "longitude"), window=["x_window", "y_window"]).transpose(
     'gridcell', 'window', 'traits').dropna('gridcell', how='all',
                                            thresh=((kernel_nan_thresh * kernel_size ** 2) / 100))
+
 # %% kernel density operation
 
 # A work around that saves gridcell information to be reused later

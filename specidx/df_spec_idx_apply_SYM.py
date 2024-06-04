@@ -23,7 +23,7 @@ folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
 file_name = "2019_2018_ice_cores_means_refl"
 spectra_file = folder_in / str(file_name + ".csv")  #
 
-outfile = outfile_csv = folder_in / "2019_2018_spec_idx.csv" # select your output file
+outfile = outfile_csv = folder_in / "2019_2018_spec_idx_integrated_add.csv" # select your output file
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
@@ -53,7 +53,7 @@ savgol_polyorder = 1
 
 # define if cropping
 cropping = 1
-w1_crop = 430
+w1_crop = 400
 w2_crop = 810
 
 first_derivative = 1
@@ -62,9 +62,9 @@ second_derivative = 1
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['R1_487', 'R2_508', 'R3_710', 'R4_730', 'R5_548', 'R6_531', 'NDI1_587_621', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
-              'TO', 'AUC', 'LAUC', 'ANMB_chla', 'ANMB_dddt', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRa', 'PSSRb', 'PSSRc', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio', 'PCKG_443_676',
+index_list = ['R1_487', 'R2_508', 'R3_710', 'R4_730', 'R5_548', 'R6_531', 'SR_487_630', 'SR_508_630', 'SR_487_675', 'SR_508_675','NDI1_587_621', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
+              'TO', 'AUC', 'LAUC', 'ANMB_chla', 'ANMB_dddt', 'ANCB', 'ANCB_507_556', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2',
+              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRa', 'PSSRb', 'PSSRc', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio', 'PCKG_443_676',
               'dR1_487', 'dR2_508', 'dR3_710', 'dR4_730', 'dR5_548', 'dR_SR1_487_630', 'dR_SR2_508_630', 'dR_SR3_487_675', 'dR_SR4_508_675', 'dR_NDI1_dddt_487_675',
               'dR_NDI2_dddt_508_630', 'dR_NDI_fuco_499_509', 'dR_PRI_canopy', 'dR_PRI_leaf',
               'ddR_1_487', 'ddR_2_508', 'ddR_3_710', 'ddR_4_730', 'ddR_5_548', 'ddR_SR1_487_630',
@@ -86,6 +86,63 @@ index_stack = pd.DataFrame()
 t1 = time.perf_counter()
 tdiff = t1 - t0
 print("It took %.3f second to read the file" % (tdiff))
+
+#%% filtering / averaging
+
+# Remove rows where the index name contains 'top2'
+spectra_df = spectra_df[~spectra_df.index.to_series().str.contains('top2')]
+
+# Create 'group' column based on the condition
+spectra_df['group'] = spectra_df.index.to_series().apply(lambda x: x[:2] if spectra_df.index.get_loc(x) < 11 else x[:3])
+
+# Keep all rows whose indexes are part of a group with at least three members
+spectra_df = spectra_df.groupby('group').filter(lambda x: len(x) >= 3)
+
+# Group by the 'group' column and multiply the columns
+multiplied_dataset = spectra_df.groupby('group').prod()
+
+# Sort the multiplied_dataset DataFrame by the original index order
+multiplied_dataset = multiplied_dataset.loc[sorted(multiplied_dataset.index, key = lambda x: list(spectra_df.index).index(x))]
+
+# Drop the 'group' column from the spectra_dataset DataFrame
+spectra_df = spectra_df.drop(columns='group')
+
+multiplied_dataset.to_csv(folder_in / "2019_2018_ice_cores_means_integrated.csv")
+
+spectra_df = multiplied_dataset*10
+
+#%% filter samples
+
+samp_file = folder_in / "CE18_19_samples_integrated.xlsx"
+
+samp_array = pd.read_excel(samp_file, index_col=0)
+
+samp_array = samp_array[~samp_array.index.to_series().str.contains('top2')]
+
+# Create 'group' column based on the condition
+samp_array['group'] = samp_array.index.to_series().apply(lambda x: x[:2] if samp_array.index.get_loc(x) < 11 else x[:3])
+
+# Keep all rows whose indexes are part of a group with at least three members
+samp_array = samp_array.groupby('group').filter(lambda x: len(x) >= 3)
+
+# Group by the 'group' column and sum the numeric columns
+num_samp_array = samp_array.groupby('group').sum()
+
+# Sort the num_samp_array DataFrame by the original index order
+num_samp_array = num_samp_array.loc[sorted(num_samp_array.index, key = lambda x: list(samp_array.index).index(x))]
+
+# Group by 'group' column and substitute string columns with the first non-null value in the group
+string_samp_array = samp_array.select_dtypes(include=[object]).groupby('group').first()
+
+# Sort the string_samp_array DataFrame by the original index order
+string_samp_array = string_samp_array.loc[sorted(string_samp_array.index, key = lambda x: list(samp_array.index).index(x))]
+
+string_samp_array = string_samp_array['Location_label']
+
+# Concatenate the results
+samp_array = pd.concat([num_samp_array, string_samp_array], axis=1)
+
+samp_array.to_excel(folder_in / "CE18_19_samples_final_2_integrated.xlsx")
 
 # %%  preprocessing for xarray
 with performance_report(filename=daskreport_name):
@@ -139,7 +196,7 @@ if first_derivative == 1:
         # 2nd derivative
         spectra_ddR_df = spectra_dR_df.diff(axis=1)
         spectra_ddR_df = spectra_ddR_df.iloc[:, 1:]
-        spectra_ddR_df[50:70].T.plot()
+        spectra_ddR_df[0:20].T.plot()
 
 # %% APPLY SPECTRAL INDICES REFL/TRANS
 with performance_report(filename=daskreport_name):
@@ -160,6 +217,18 @@ with performance_report(filename=daskreport_name):
 
     if 'R6_531' in index_list:
         R6_531_proc = f_R(spectral_array=spectra_df, w1=531)
+
+    if 'SR_487_630' in index_list:
+        SR_487_630_proc = f_SR(spectra_df, w1=487, w2=630,  client=client)
+
+    if 'SR_508_630' in index_list:
+        SR_508_630_proc = f_SR(spectra_df, w1=508, w2=630,  client=client)
+
+    if 'SR_487_675' in index_list:
+        SR_487_675_proc = f_SR(spectra_df, w1=487, w2=675,  client=client)
+
+    if 'SR_508_675' in index_list:
+        SR_508_675_proc = f_SR(spectra_df, w1=508, w2=675,  client=client)
 
     if 'NDI1_587_621' in index_list:
         NDI1_587_621_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
@@ -211,6 +280,9 @@ with performance_report(filename=daskreport_name):
     if 'ANCB' in index_list:
         ANCB_proc = f_ANCB(spectral_array=spectra_df, w1=650, w2=700, client=client, constant_band=677)
 
+    if 'ANCB_507_556' in index_list:
+        ANCB_507_556_proc = f_ANCB(spectral_array=spectra_df, w1=507, w2=556, client=client, constant_band=530)
+
     if 'PRI_canopy' in index_list:
         PRI_canopy_proc = f_PRI(spectral_array=spectra_df, w1=531, w2=550,  client=client)
 
@@ -218,6 +290,18 @@ with performance_report(filename=daskreport_name):
         PRI_leaf_proc = f_PRI(spectral_array=spectra_df, w1=531, w2=570,  client=client)
 
     if 'triPRI' in index_list:
+        triPRI_proc = f_triPRI(spectral_array=spectra_df, w1=487, w2=508, w3=630, client=client)
+
+    if 'triPRI2' in index_list:
+        triPRI_proc = f_triPRI(spectral_array=spectra_df, w1=450, w2=490, w3=508, client=client)
+
+    if 'triPRI3' in index_list:
+        triPRI_proc = f_triPRI(spectral_array=spectra_df, w1=490, w2=520, w3=545, client=client)
+
+    if 'triPRI4' in index_list:
+        triPRI_proc = f_triPRI(spectral_array=spectra_df, w1=490, w2=520, w3=545, client=client)
+
+    if 'triPRI5' in index_list:
         triPRI_proc = f_triPRI(spectral_array=spectra_df, w1=490, w2=520, w3=545, client=client)
 
     if 'CCI' in index_list:
@@ -367,3 +451,4 @@ for idx in index_list:
     index_stack = pd.concat([index_stack, vars()[idx + "_proc"]], axis=1)
 
 index_stack.to_csv(outfile_csv)
+

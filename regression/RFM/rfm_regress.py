@@ -9,13 +9,14 @@ from sklearn.ensemble import RandomForestRegressor
 
 # %% Read data
 
-
 data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ML_data_all")
 data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ML_data_all")
 
 dataset_file = data_folder_in /'CE18_19_ML_data.xlsx'
+dataset_file_integrated = data_folder_in /'CE18_19_ML_data_integrated.csv'
 
 dataset = pd.read_excel(dataset_file, index_col=0)
+dataset_integrated = pd.read_csv(dataset_file_integrated, sep=',', index_col=0)
 
 #%% extract labels chl-a
 predictors = dataset.columns[272::]
@@ -39,6 +40,30 @@ outmodel = 'model_rfm_chla.pkl'
 
 # Set output file
 f = open('performance_rfm_chla.csv', 'w')
+
+
+#%% extract labels chl-a integrated
+predictors = dataset_integrated.columns[272::]
+samples = dataset_integrated.index[0::]
+
+# Define the column and row intervals you want to extract
+column_interval = [272, 339]  # Example: [0, 4] for columns 0 to 4
+row_interval = [0, 172]  # Example: [2, 5] for rows 2 to 5
+
+# Extract the specified column and row intervals
+data = dataset_integrated.iloc[row_interval[0]:row_interval[1]+1, column_interval[0]:column_interval[1]+1].values
+
+num_vars = np.shape(data)[1] - 1
+num_samples = np.shape(data)[0]
+X = data[:, 1:num_vars + 1]
+y = dataset.loc[:, 'logChl-a(mg/m2)'].values
+print(num_vars, num_samples)
+
+outfile_csv = data_folder_in / "rfm_chla_coeff_integrated.csv"  # select your output file with model info
+outmodel = 'model_rfm_chla_integrated.pkl'
+
+# Set output file
+f = open('performance_rfm_chla_integrated.csv', 'w')
 
 #%% extract labels dddt
 
@@ -112,14 +137,6 @@ outmodel = 'model_rfm_fuco.pkl'
 
 # Set output file
 f = open('performance_rfm_fuc.csv', 'w')
-
-#%% extract labels class
-
-num_vars = np.shape(data)[1] - 1
-num_samples = np.shape(data)[0]
-X = data[:, 1:num_vars + 1]
-y = dataset_fuco.loc[:, 'Fuco:chla'].values
-print(num_vars, num_samples)
 
 # %% RUN REGRESSION MODEL
 # Seperate data in inputs and results

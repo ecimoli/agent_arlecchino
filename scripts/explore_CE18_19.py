@@ -29,8 +29,8 @@ from modules.filters_xr import *
 # define working folders and files
 
 # define folder and file of hyperspectral image
-folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores\cores_selection_no_film")
-file_name = "ROI_CE2019_RA1_left_max_2019-11-19_16-18-32_radiance"
+folder_in = Path(r"D:\2023_PS138_ArcWatch_HIce_cores\ROIs")
+file_name = "POC_GYPSUM_HI"
 spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
@@ -43,7 +43,7 @@ ref_file = ref_folder_in / "after_dark_zone.csv"
 # if not os.path.exists(os.path.join(folder_in, 'out_PCA')):
 #     os.mkdir(os.path.join(folder_in, 'out_PCA'))
 
-data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_vertical_cores\out_PCA" )
+data_folder_out = Path(r"D:\2023_PS138_ArcWatch_HIce_cores\ROIs" )
 daskreport_name = folder_in / 'dask-report.html'
 
 # name of the preprocessed file output
@@ -76,7 +76,7 @@ img_bands = img_array.coords[
 #%% PCA
 data_2d = img_array.values.reshape(img_array.shape[0], -1)
 
-n_components = 3 # Number of principal components you want to keep
+n_components = 4 # Number of principal components you want to keep
 pca = PCA(n_components=n_components)
 principal_components = pca.fit_transform(data_2d)
 
@@ -130,7 +130,7 @@ plt.show()
 # Replace 'data' with your actual array
 
 # Specify the number of columns (components) to plot
-num_columns_to_plot = 3  # Set 'x' to the number of columns you want to plot
+num_columns_to_plot = 4  # Set 'x' to the number of columns you want to plot
 
 # Create a figure and axis for the plot
 fig, ax = plt.subplots(figsize=(8, 6))

@@ -37,7 +37,7 @@ from scipy import stats
 data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
 # cores
 spec_file = data_folder_in / "2019_2018_ice_cores_means_refl.csv"
-idx_file = data_folder_in / "2019_2018_spec_idx.csv"
+idx_file = data_folder_in / "2019_2018_spec_idx_add.csv"
 samp_file = data_folder_in / "CE18_19_samples.xlsx"
 # light
 trs_panels_file = data_folder_in / "2024_TRS_panels_lab_AK10.csv"
@@ -1601,54 +1601,54 @@ ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ln
 ln_chla_spectra = pd.concat([samp_array, idx_array], axis=1)
 ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
                             axis=1)
-ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx.csv")
+ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_add.csv")
 
 ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx.csv")
+ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_add.csv")
 
 ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx.csv")
+ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_add.csv")
 
 ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
-ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx.csv")
+ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_add.csv")
 
 
-# %% Prepare datasets linear regression STS refl
-ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
-ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
-
-ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_refl], axis=1)
-# ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
-#                             axis=1)
-ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_STS_refl.csv")
-
-# ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_refl.csv")
+# # %% Prepare datasets linear regression STS refl
+# ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
+# ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
 #
-# ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_refl.csv")
+# ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_refl], axis=1)
+# # ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
+# #                             axis=1)
+# ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_STS_refl.csv")
 #
-# ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
-# ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_refl.csv")
-
-# %% Prepare datasets linear regression STS trans
-ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
-ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
-
-ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_trans], axis=1)
-# ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
-#                             axis=1)
-ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_trans.csv")
-
-# ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_trans.csv")
+# # ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_refl.csv")
+# #
+# # ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_refl.csv")
+# #
+# # ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
+# # ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_refl.csv")
 #
-# ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_trans.csv")
+# # %% Prepare datasets linear regression STS trans
+# ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
+# ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
 #
-# ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
-# ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_trans.csv")
-
+# ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_trans], axis=1)
+# # ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
+# #                             axis=1)
+# ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_trans.csv")
+#
+# # ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_trans.csv")
+# #
+# # ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
+# # ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_trans.csv")
+# #
+# # ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
+# # ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_trans.csv")
+#
 
 
 # %% Prepare datasets RFM

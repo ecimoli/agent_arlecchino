@@ -23,30 +23,33 @@ from modules.utilities_xr import *
 
 # define folder and file of hyperspectral image
 folder_in = Path(
-    r"C:\Users\ecimoli\Dropbox\Sharing Groups\Caligeo_Antarctic_Proc\202311_selected_dives\K882A_T1_CET2_2023-11-09_23-37-49\calibrations")
-file_name = "K882A_T1_CET2_2023-11-09_23-37-49_radiance"
+    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\selection\trs_9_1_coars_masked")
+file_name = "trs_CE2019_RED_removed_2019-11-20_17-49-04_full"
 spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(
-    r"C:\Users\ecimoli\Dropbox\Sharing Groups\Caligeo_Antarctic_Proc\202311_selected_dives\panels_spectra")
-ref_file = ref_folder_in / "UW_panels_spectra.csv"
+    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\selection")
+ref_file = ref_folder_in / "RED_REMOVED.csv"
 
 # define output folders
 # create output folder in case not existent
-if not os.path.exists(os.path.join(folder_in, 'out_' + file_name)):
-    os.mkdir(os.path.join(folder_in, 'out_' + file_name))
+# if not os.path.exists(os.path.join(folder_in, 'out_' + file_name)):
+#     os.mkdir(os.path.join(folder_in, 'out_' + file_name))
+
+# data_folder_out = Path(
+#     r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\out_" + file_name)
 
 data_folder_out = Path(
-    r"C:\Users\ecimoli\Dropbox\Sharing Groups\Caligeo_Antarctic_Proc\202311_selected_dives\K882A_T1_CET2_2023-11-09_23-37-49\calibrations\out_" + file_name)
+    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\selection\trs_9_1_coars" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 
 # name of the preprocessed file output
-proc_hdr_file = data_folder_out / str("refl_" + file_name + ".hdr")
+proc_hdr_file = data_folder_out / str("trs_" + file_name + ".hdr")
 
-proc_hdr_file = folder_in / str("refl_" + file_name + ".hdr")
+proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
 data_folder_out = folder_in
 # %% Set variables
 
@@ -63,9 +66,9 @@ shadow_band = 600
 shadow_threshold = 0.05
 
 # define coarsening options
-spatial_res = 0
+spatial_res = 1
 native_res = 0.000624
-desired_res = 0.01
+desired_res = 0.002
 res_ratio = int(math.ceil(desired_res / native_res))
 
 # define if image should be normalized by a reference wavelength
@@ -77,7 +80,7 @@ savgol_window = 9
 savgol_polyorder = 1
 
 # define if cropping
-cropping = 1
+cropping = 0
 w1_crop = 400
 w2_crop = 700
 
@@ -88,10 +91,8 @@ w2_NDVI = 800
 NDVI_thres = 0.7
 
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['NDI 587:621', 'NDI 587:621',  'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
-              'TO', 'AUC', 'LAUC', 'ANMB', 'ANCB', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2', 'TTVI',
-              'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRb', 'PRI_norm', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio']
-
+index_list = ['SR_487_675', 'SR_508_630', 'SR_508_675', 'NDI_517_449',
+               'LAUC', 'ANMB_chla', 'ANCB']
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
@@ -326,8 +327,7 @@ with performance_report(filename=daskreport_name):
         file_out = data_folder_out / "triPRI_proc.TIFF"  #
         if isinstance(img_array, xr.DataArray):
             triPRI_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(triPRI_proc, geodata, str(file_out), gdal_driver='GTiff')
+        elif isinstance(img_array, np.ndarray):            array2geotiff(triPRI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
     if 'CCI' in index_list:
         CCI_proc = f_CCI(img_array, w1=531, w2=645, bands=img_bands, client=client)
@@ -472,6 +472,41 @@ with performance_report(filename=daskreport_name):
             Datt_Ccar_proc.rio.to_raster(file_out)
         elif isinstance(img_array, np.ndarray):
             array2geotiff(Datt_Ccar_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+    if 'SR_487_675' in index_list:
+        PSSRb_proc = f_SR(spectral_array=img_array, w1=487, w2=675, bands=img_bands, client=client)
+        file_out = data_folder_out / "SR_487_675_proc.TIFF"  # OUTPUT GeoTIFF FILE
+        if isinstance(img_array, xr.DataArray):
+            PSSRb_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(PSSRb_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+    if 'SR_508_675' in index_list:
+        PSSRb_proc = f_SR(spectral_array=img_array, w1=508, w2=675, bands=img_bands, client=client)
+        file_out = data_folder_out / "SR_508_675_proc.TIFF"  # OUTPUT GeoTIFF FILE
+        if isinstance(img_array, xr.DataArray):
+            PSSRb_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(PSSRb_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+    if 'SR_508_630' in index_list:
+        PSSRb_proc = f_SR(spectral_array=img_array, w1=508, w2=630, bands=img_bands, client=client)
+        file_out = data_folder_out / "SR_508_630_proc.TIFF"  # OUTPUT GeoTIFF FILE
+        if isinstance(img_array, xr.DataArray):
+            PSSRb_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(PSSRb_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+    if 'NDI_517_449' in index_list:
+        NDVI_proc = f_NDI(spectral_array=img_array, w1=449, w2=517, bands=img_bands,
+                           client=client)  # 490:570  800:550  750:705
+        file_out = data_folder_out / "NDI_517_449_proc.TIFF"
+        if isinstance(NDVI_proc, np.ndarray):
+            array2tiff(NDVI_proc, file_out)
+        if isinstance(img_array, xr.DataArray):
+            NDVI_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(NDVI_proc, geodata, str(file_out), gdal_driver='GTiff')
 
 # %% TODO stack output
 

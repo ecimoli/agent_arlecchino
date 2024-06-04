@@ -127,13 +127,15 @@ def rad_ratio(spectral_array, bands, rad_array):
 # %% ##########################################################################
 
 def spectra_crop(spectral_array, bands, wrange1, wrange2):
+    tolerance = 1e-5  # or whatever small number you deem appropriate
+
     # y1 and y2 are the pixels along the y dimension of the image
     # x1 and x2 are the pixels along the y dimension of the image
     # w1 and w2 define the bands range you want to keep (crop the rest)
     minb = min(bands, key=lambda x: abs(x - wrange1))
     maxb = min(bands, key=lambda x: abs(x - wrange2))
-    minbi = np.where(bands == minb)[0][0]
-    maxbi = np.where(bands == maxb)[0][00]
+    minbi = np.where(np.isclose(bands, minb, atol=tolerance))[0][0]
+    maxbi = np.where(np.isclose(bands, maxb, atol=tolerance))[0][0]
     if spectral_array.ndim == 3:
 
         spec_crop_unfold_spec = spectral_array[:, :, minbi:maxbi]  # crop image array subsection with bands
@@ -144,7 +146,6 @@ def spectra_crop(spectral_array, bands, wrange1, wrange2):
         spec_crop_unfold_spec = spectral_array[:, minbi:maxbi]
         bands = bands[minbi:maxbi]  # crop bands vector
         return spec_crop_unfold_spec, bands
-
 
 # %% ##########################################################################
 

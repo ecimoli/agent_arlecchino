@@ -3,7 +3,6 @@
 import seaborn as sns
 import matplotlib.pyplot as plt
 plt.style.use('classic')
-
 import numpy as np
 import pandas as pd
 import os
@@ -33,10 +32,10 @@ data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\l
 data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ln_regress")
 
 # data
-chla_file = data_folder_in / "ln_chla_idx.csv"
+chla_file = data_folder_in / "ln_chla_idx_add.csv"
 fuc_file = data_folder_in / "ln_fuc_idx.csv"
-dddt_file = data_folder_in / "ln_dddt_idx.csv"
-pcsc_file = data_folder_in / "ln_pcsc_idx.csv"
+dddt_file = data_folder_in / "ln_dddt_idx_add.csv"
+pcsc_file = data_folder_in / "ln_pcsc_idx_add.csv"
 
 outfile_csv_chla = data_folder_out / "chla_ln_regress_results.csv"
 outfile_csv_dddt = data_folder_out / "dddt_ln_regress_results.csv"
@@ -60,12 +59,13 @@ panels_palette = {
     'black': 'dimgray',
     'natural': 'powderblue',
 }
+
 # %% CHLA Variable Linear idx regression
 
 all_r2 = []
 all_intercepts = []
 all_coefs = []
-idx_list = chla_df.columns[37:]
+idx_list = chla_df.columns[39:]
 for idx in idx_list:
     print(idx)
     model = LinearRegression().fit(chla_df[[idx]], chla_df[['logChl-a(mg/m2)']])
@@ -87,14 +87,14 @@ plt.scatter(np.log(chla_df[['Chl-a(mg/m2)']]), chla_df[['LAUC_650_700']], color=
 fig = plt.figure()
 fig.patch.set_facecolor('xkcd:white')
 fig, ax = plt.subplots(figsize=(10, 10))
-ax.scatter(np.log(chla_df[['Chl-a(mg/m2)']]), chla_df[['LAUC_650_700']])
+ax.scatter(np.log(chla_df[['Chl-a(mg/m2)']]), chla_df[['ANCB_650_700']])
 
 ax.set_xlabel('index', fontsize=14)
 ax.set_ylabel('Pigment', fontsize=14)
 ax.set_title('linear regression', fontsize=18)
 
 y = np.log(chla_df[['Chl-a(mg/m2)']]).values
-x = chla_df[['LAUC_650_700']].values
+x = chla_df[['ANCB_650_700']].values
 types = chla_df.index
 for i, txt in enumerate(types):
     ax.annotate(txt, (y[i], x[i]), xytext=(10, 10), textcoords='offset points')
@@ -105,21 +105,75 @@ fig.patch.set_facecolor('xkcd:white')
 label_colors = chla_df['Location_label'].map(panels_palette)
 
 # Create scatter plot with hue based on labels
-sns.scatterplot(data=chla_df, x='LAUC_650_700', y='logChl-a(mg/m2)', hue='Location_label', palette=panels_palette, s=70, alpha=0.8, edgecolor='none', legend=False)
+sns.scatterplot(data=chla_df, x='ANCB_650_700', y='logChl-a(mg/m2)', hue='Location_label', palette=panels_palette, s=60, alpha=0.8, edgecolor='none', legend=False)
 
 # Overlay regression line
-sns.regplot(data=chla_df, x='LAUC_650_700', y='logChl-a(mg/m2)', scatter=False, line_kws={"color": "darkgrey"})
+sns.regplot(data=chla_df, x='ANCB_650_700', y='logChl-a(mg/m2)', scatter=False, line_kws={"color": "darkgrey"})
 
 # Add ticks
 plt.xticks(fontsize=12)
 plt.yticks(fontsize=12)
 plt.show()
+# %% PCSC Variable Linear idx regression
+all_r2 = []
+all_intercepts = []
+all_coefs = []
+idx_list = pcsc_df.columns[39:]
+for idx in idx_list:
+    print(idx)
+    model = LinearRegression().fit(pcsc_df[[idx]], pcsc_df[['PPC:PSC']])
+    r2 = model.score(pcsc_df[[idx]], pcsc_df[['PPC:PSC']])
+    all_r2.append(r2)
+    all_intercepts.append(model.intercept_)
+    all_coefs.append(model.coef_)
+    print(r2)
+
+# merge regression coefficients
+idx_ln_regress = pd.DataFrame(list(zip(all_r2, all_intercepts, all_coefs)),
+               columns =['r2', 'intercepts', 'coefs'], index=idx_list)
+# output csv file
+idx_ln_regress.to_csv(outfile_csv_pcsc)
+
+# Plot outputs
+plt.scatter(np.log(pcsc_df[['PPC:PSC']]), pcsc_df[['SR_508_675']], color="black")
+
+fig, ax = plt.subplots(figsize=(10, 10))
+ax.scatter(np.log(pcsc_df[['PPC:PSC']]), pcsc_df[['SR_508_675']])
+
+ax.set_xlabel('index', fontsize=14)
+ax.set_ylabel('Pigment', fontsize=14)
+ax.set_title('linear regression', fontsize=18)
+
+y = np.log(pcsc_df[['PPC:PSC']]).values
+x = pcsc_df[['NDI_517_449']].values
+types = pcsc_df.index
+for i, txt in enumerate(types):
+    ax.annotate(txt, (y[i], x[i]), xytext=(10, 10), textcoords='offset points')
+
+# Map labels to colors from custom palette
+label_colors = pcsc_df['Location_label'].map(panels_palette)
+
+fig = plt.figure()
+fig.patch.set_facecolor('xkcd:white')
+label_colors = chla_df['Location_label'].map(panels_palette)
+
+# Create scatter plot with hue based on labels
+sns.scatterplot(data=pcsc_df, x='SR_508_675', y='PPC:PSC', hue='Location_label', palette=panels_palette, s=60, alpha=0.9, edgecolor='none', legend=False)
+
+# Overlay regression line
+sns.regplot(data=pcsc_df, x='SR_508_675', y='PPC:PSC', scatter=False, line_kws={"color": "darkgrey"})
+
+# Add ticks
+plt.xticks(fontsize=12)
+plt.yticks(fontsize=12)
+plt.show()
+
 # %% DDDT Variable Linear idx regression
 
 all_r2 = []
 all_intercepts = []
 all_coefs = []
-idx_list = dddt_df.columns[37:]
+idx_list = dddt_df.columns[39:]
 for idx in idx_list:
     print(idx)
     model = LinearRegression().fit(dddt_df[[idx]], dddt_df[['DD+DT:chla']])
@@ -136,17 +190,17 @@ idx_ln_regress = pd.DataFrame(list(zip(all_r2, all_intercepts, all_coefs)),
 idx_ln_regress.to_csv(outfile_csv_dddt)
 
 # Plot outputs best performing model
-plt.scatter(dddt_df[['DD+DT:chla']], dddt_df[['triPRI']], color="black")
+plt.scatter(dddt_df[['NDI_517_449']], dddt_df[['triPRI']], color="black")
 
 fig, ax = plt.subplots(figsize=(10, 10))
-ax.scatter(dddt_df[['DD+DT:chla']], dddt_df[['triPRI']])
+ax.scatter(dddt_df[['NDI_517_449']], dddt_df[['triPRI']])
 
 ax.set_xlabel('index', fontsize=14)
 ax.set_ylabel('Pigment', fontsize=14)
 ax.set_title('linear regression', fontsize=18)
 
 y = dddt_df[['DD+DT:chla']].values
-x = dddt_df[['triPRI']].values
+x = dddt_df[['NDI_517_449']].values
 types = dddt_df.index
 for i, txt in enumerate(types):
     ax.annotate(txt, (y[i], x[i]), xytext=(10, 10), textcoords='offset points')
@@ -171,7 +225,7 @@ plt.show()
 all_r2 = []
 all_intercepts = []
 all_coefs = []
-idx_list = fuc_df.columns[37:]
+idx_list = fuc_df.columns[39:]
 for idx in idx_list:
     print(idx)
     model = LinearRegression().fit(fuc_df[[idx]], fuc_df[['Fuco:chla']])
@@ -220,53 +274,3 @@ plt.xticks(fontsize=12)
 plt.yticks(fontsize=12)
 plt.show()
 
-# %% PCSC Variable Linear idx regression
-
-all_r2 = []
-all_intercepts = []
-all_coefs = []
-idx_list = pcsc_df.columns[37:]
-for idx in idx_list:
-    print(idx)
-    model = LinearRegression().fit(pcsc_df[[idx]], pcsc_df[['PPC:PSC']])
-    r2 = model.score(pcsc_df[[idx]], pcsc_df[['PPC:PSC']])
-    all_r2.append(r2)
-    all_intercepts.append(model.intercept_)
-    all_coefs.append(model.coef_)
-    print(r2)
-
-# merge regression coefficients
-idx_ln_regress = pd.DataFrame(list(zip(all_r2, all_intercepts, all_coefs)),
-               columns =['r2', 'intercepts', 'coefs'], index=idx_list)
-# output csv file
-idx_ln_regress.to_csv(outfile_csv_pcsc)
-
-# Plot outputs
-plt.scatter(np.log(pcsc_df[['PPC:PSC']]), pcsc_df[['NDI_517_449']], color="black")
-
-fig, ax = plt.subplots(figsize=(10, 10))
-ax.scatter(np.log(pcsc_df[['PPC:PSC']]), pcsc_df[['NDI_517_449']])
-
-ax.set_xlabel('index', fontsize=14)
-ax.set_ylabel('Pigment', fontsize=14)
-ax.set_title('linear regression', fontsize=18)
-
-y = np.log(pcsc_df[['PPC:PSC']]).values
-x = pcsc_df[['NDI_517_449']].values
-types = pcsc_df.index
-for i, txt in enumerate(types):
-    ax.annotate(txt, (y[i], x[i]), xytext=(10, 10), textcoords='offset points')
-
-# Map labels to colors from custom palette
-label_colors = pcsc_df['Location_label'].map(panels_palette)
-
-# Create scatter plot with hue based on labels
-sns.scatterplot(data=pcsc_df, x='LAUC_650_700', y='PPC:PSC', hue='Location_label', palette=panels_palette, s=70, alpha=0.8, edgecolor='none', legend=False)
-
-# Overlay regression line
-sns.regplot(data=pcsc_df, x='LAUC_650_700', y='PPC:PSC', scatter=False, line_kws={"color": "darkgrey"})
-
-# Add ticks
-plt.xticks(fontsize=12)
-plt.yticks(fontsize=12)
-plt.show()
