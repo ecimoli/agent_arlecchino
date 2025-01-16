@@ -99,7 +99,6 @@ idx_array_STS_trans = pd.read_csv(idx_file_STS_trans, sep=',', index_col=0)
 samp_array_STS = pd.read_excel(samp_file_STS, index_col=0)
 WR_STS_array = pd.read_excel(STS_WR_file, sheet_name='means', index_col=0)
 
-
 # %% Remove samples/rows from dataframe such as outliers and missing/bad samples
 spec_array = spec_array.T
 # % cropping HI

@@ -3,14 +3,6 @@
 import seaborn as sns
 import matplotlib.pyplot as plt
 plt.style.use('classic')
-
-import numpy as np
-import pandas as pd
-import os
-import numpy as np
-from scipy.signal import savgol_filter
-from pathlib import Path
-import time
 import numpy as np
 import scipy.stats
 import os
@@ -22,10 +14,6 @@ import spectral.io.envi as envi
 from scipy.stats import binned_statistic
 import math
 from sklearn.linear_model import LinearRegression
-from scipy.signal import savgol_filter
-from sklearn.cross_decomposition import PLSRegression
-from sklearn.model_selection import cross_val_predict
-from sklearn.metrics import mean_squared_error, r2_score
 
 # %% Read data
 # define folders
@@ -108,14 +96,14 @@ fig.patch.set_facecolor('xkcd:white')
 label_colors = chla_df['Location_label'].map(panels_palette)
 
 # Create scatter plot with hue and style based on labels
-sns.scatterplot(data=chla_df, x='LAUC_650_700', y='logChl-a(mg/m2)', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
+sns.scatterplot(data=chla_df, x='ANCB_650_700', y='logChl-a(mg/m2)', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
 
 # Overlay regression line
-sns.regplot(data=chla_df, x='LAUC_650_700', y='logChl-a(mg/m2)', scatter=False, line_kws={"color": "darkgrey"})
+sns.regplot(data=chla_df, x='ANCB_650_700', y='logChl-a(mg/m2)', scatter=False, line_kws={"color": "darkgrey"})
 
 # Add ticks
-plt.xticks(fontsize=12)
-plt.yticks(fontsize=12)
+plt.xticks(fontsize=14)
+plt.yticks(fontsize=14)
 plt.show()
 
 # %% PCSC Variable Linear idx regression
@@ -135,6 +123,7 @@ for idx in idx_list:
 # merge regression coefficients
 idx_ln_regress = pd.DataFrame(list(zip(all_r2, all_intercepts, all_coefs)),
                columns =['r2', 'intercepts', 'coefs'], index=idx_list)
+
 # output csv file
 idx_ln_regress.to_csv(outfile_csv_pcsc)
 
@@ -166,14 +155,14 @@ fig.patch.set_facecolor('xkcd:white')
 label_colors = chla_df['Location_label'].map(panels_palette)
 
 # Create scatter plot with hue and style based on labels
-sns.scatterplot(data=pcsc_df, x='CRI_510_670', y='PPC:PSC', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
+sns.scatterplot(data=pcsc_df, x='SR_487_675', y='PPC:PSC', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
 
 # Overlay regression line
-sns.regplot(data=pcsc_df, x='CRI_510_670', y='PPC:PSC', scatter=False, line_kws={"color": "darkgrey"})
+sns.regplot(data=pcsc_df, x='SR_487_675', y='PPC:PSC', scatter=False, line_kws={"color": "darkgrey"})
 
 # Add ticks
-plt.xticks(fontsize=12)
-plt.yticks(fontsize=12)
+plt.xticks(fontsize=14)
+plt.yticks(fontsize=14)
 plt.show()
 
 # %% DDDT Variable Linear idx regression
@@ -197,21 +186,44 @@ idx_ln_regress = pd.DataFrame(list(zip(all_r2, all_intercepts, all_coefs)),
 idx_ln_regress.to_csv(outfile_csv_dddt)
 
 # Plot outputs best performing model
-plt.scatter(dddt_df[['DD+DT:chla']], dddt_df[['SR_508_630']], color="black")
+plt.scatter(dddt_df[['DD+DT:chla']], dddt_df[['PRI_531_570']], color="black")
 
 fig, ax = plt.subplots(figsize=(10, 10))
-ax.scatter(dddt_df[['DD+DT:chla']], dddt_df[['SR_508_630']])
+ax.scatter(dddt_df[['DD+DT:chla']], dddt_df[['PRI_531_570']])
 
 ax.set_xlabel('index', fontsize=14)
 ax.set_ylabel('Pigment', fontsize=14)
 ax.set_title('linear regression', fontsize=18)
 
 y = dddt_df[['DD+DT:chla']].values
-x = dddt_df[['SR_508_630']].values
+x = dddt_df[['PRI_531_570']].values
 types = dddt_df.index
 for i, txt in enumerate(types):
     ax.annotate(txt, (y[i], x[i]), xytext=(10, 10), textcoords='offset points')
 
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+# Create a linear regression model
+model = LinearRegression()
+
+# Fit the model with your data
+X = dddt_df[['SR_487_675']]
+y = dddt_df['DD+DT:chla']
+model.fit(X, y)
+
+# Predict the values
+y_pred = model.predict(X)
+
+# Calculate the R-squared value
+r2 = r2_score(y, y_pred)
+
+# Get the coefficients
+alpha = model.intercept_
+beta = model.coef_[0]
+
+#%%
+# Create the plot
 fig = plt.figure()
 fig.patch.set_facecolor('xkcd:white')
 label_colors = dddt_df['Location_label'].map(panels_palette)
@@ -219,19 +231,19 @@ label_colors = dddt_df['Location_label'].map(panels_palette)
 # Define a dictionary for markers
 markers_dict = {'panel': 's', 'natural': 'o'}  # 's' is for square, 'o' is for circle
 
-fig = plt.figure()
-fig.patch.set_facecolor('xkcd:white')
-label_colors = chla_df['Location_label'].map(panels_palette)
-
 # Create scatter plot with hue and style based on labels
-sns.scatterplot(data=dddt_df, x='CRI_510_670', y='DD+DT:chla', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
+sns.scatterplot(data=dddt_df, x='NDI_517_449', y='DD+DT:chla', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
 
 # Overlay regression line
-sns.regplot(data=dddt_df, x='CRI_510_670', y='DD+DT:chla', scatter=False, line_kws={"color": "darkgrey"})
+sns.regplot(data=dddt_df, x='NDI_517_449', y='DD+DT:chla', scatter=False, line_kws={"color": "darkgrey"})
 
 # Add ticks
-plt.xticks(fontsize=12)
-plt.yticks(fontsize=12)
+plt.xticks(fontsize=14)
+plt.yticks(fontsize=14)
+
+# # Display R-squared value and coefficients on the plot
+# plt.text(0.05, 0.95, f'R^2 = {r2:.2f}\nalpha = {alpha:.2f}\nbeta = {beta:.2f}', transform=plt.gca().transAxes)
+
 plt.show()
 # %% FUCO Variable Linear idx regression
 
@@ -294,15 +306,15 @@ fig.patch.set_facecolor('xkcd:white')
 label_colors = chla_df['Location_label'].map(panels_palette)
 
 # Create scatter plot with hue and style based on labels
-sns.scatterplot(data=fuc_df, x='CRI_510_670', y='Fuco:chla', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
+sns.scatterplot(data=fuc_df, x='NDI_517_449', y='Fuco:chla', hue='Location_label', style='Location_label', palette=panels_palette, markers=markers_dict, s=70, alpha=0.9, edgecolor='none', legend=False)
 
 # Overlay regression line
-sns.regplot(data=fuc_df, x='CRI_510_670', y='Fuco:chla', scatter=False, line_kws={"color": "darkgrey"})
+sns.regplot(data=fuc_df, x='NDI_517_449', y='Fuco:chla', scatter=False, line_kws={"color": "darkgrey"})
 
 # Add ticks
-plt.xticks(fontsize=12)
-plt.yticks(fontsize=12)
+plt.xticks(fontsize=14)
+plt.yticks(fontsize=14)
 
-# Display the R-squared value on the plot
-plt.text(0.1, 0.9, 'R-squared = %0.2f' % r2, fontsize=12, transform=plt.gca().transAxes)
+# # Display the R-squared value on the plot
+# plt.text(0.1, 0.9, 'R-squared = %0.2f' % r2, fontsize=12, transform=plt.gca().transAxes)
 

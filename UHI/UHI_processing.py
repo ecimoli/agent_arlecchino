@@ -1,83 +1,28 @@
 #!/usr/bin/env python3.6
 # -*- coding: utf-8 -*-
-
-import os.path
-import statistics
-import sys, os
-import time, datetime
-import numpy as np
-import matplotlib.pyplot as plt
-import h5py
-from skimage import data, img_as_float
-from skimage import exposure
-import copy
-from os import listdir
-from scipy import integrate
-# from astropy import units as u, constants as c
-import pandas as pd
-import spectral
+import glob
+import gc
+gc.collect()
 from pathlib import Path
-
-
+import sys, os
+import h5py
 # import plotly.express as px
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
+import spectral.io.envi as envi
 sns.axes_style('whitegrid');
+from sklearn.decomposition import PCA
+from scipy.signal import savgol_filter
+
 #%%
-import gc
-#del X
-#del X_all
-#del X_stdz
-#del Im_L1
-gc.collect()
-
-def PlotSpectraAndMean(Spectra, Wv, fignum):
-    ### Spectra is NBands x NSamps
-    mu = np.mean(Spectra, axis=1)
-    print(np.shape(mu))
-    plt.figure(fignum)
-    plt.plot(Wv, Spectra, 'c')
-    plt.plot(Wv, mu, 'r')
-    plt.show()
-    return mu
-
-# this is whereever this script is located
-CODE_DIR_L1= Path(r"C:\Users\ecimoli\Downloads\selected\code_test")
-print(CODE_DIR_L1)
-
-def find_nearest(array, value):
-    # Find nearest idx and val of value in array
-    idx = (np.abs(array - value)).argmin()
-    return idx, array[idx]
-
-
-def create_dirs(path):
-    if path[-1] != '/':
-        path = os.path.dirname(path)
-    if not (os.path.isdir(path)):
-        os.makedirs(path)
-
-
-def traverse_datasets(hdf_file):
-    ' Function found on internet for parsing HDF5 files'
-
-    def h5py_dataset_iterator(g, prefix=''):
-        for key in g.keys():
-            item = g[key]
-            path = f'{prefix}/{key}'
-            if isinstance(item, h5py.Dataset):  # test for dataset
-                yield (path, item)
-            elif isinstance(item, h5py.Group):  # test for group (go down)
-                yield from h5py_dataset_iterator(item, path)
-
-    for path, _ in h5py_dataset_iterator(hdf_file):
-        yield path
-
 # KEEP h5 files in separate folders based on surveys.
 # also limite the number or size of files in one folder because this will create problems with processing
 # e.g., if the files altogether are over approx 10 GB then python internal memory will not be enough
-import glob
+# this is whereever this script is located
+CODE_DIR_L1= Path(r"F:\test")
+print(CODE_DIR_L1)
+
 #print(glob.glob(CODE_DIR_L1+'/*.h5')) # use this in Linux
 #UHI_list = glob.glob(CODE_DIR_L1+'\*.h5') # use this on windows
 UHI_list = sorted(glob.glob(str(CODE_DIR_L1)+'/*.h5'))
@@ -86,7 +31,7 @@ print(UHI_list[0])
 len(UHI_list)
 
 print(UHI_list)
-resdir_L1=str(CODE_DIR_L1) + '/' + 'figures'
+resdir_L1 = str(CODE_DIR_L1) + '/' + 'figures'
 print(resdir_L1)
 
 # This processes all images in the directory and outputs the results into the folder
@@ -96,8 +41,7 @@ for i in range(len(UHI_list)):
     print(im_name_L1)
     f_L1 = h5py.File(UHI_list[i], "r")
 
-    Im_L1 = f_L1['processed']['radiance']['dataCube'][:, :,
-            :]  # here we do not remove edges of the field of view 70:-70
+    Im_L1 = f_L1['processed']['radiance']['dataCube'][:, :, :]  # here we do not remove edges of the field of view 70:-70
     exposureTime_L1 = f_L1['processed']['radiance']['exposureTime']
     wvl_L1 = f_L1['processed']['radiance']['calibration']['spectral']['band2Wavelength'][:]
     T = f_L1['processed']['radiance']['timestamp']
@@ -113,6 +57,7 @@ for i in range(len(UHI_list)):
     B_L1 = np.trapz(X, wvl_L1, axis=2)  # this uses trapezoidal integration
     # B_L1 =np.sum(X, axis=2) # this just sums
 
+    plt.figure()
     plt.imshow(B_L1, cmap='nipy_spectral')
     plt.clim(0, 200000)
     plt.colorbar()
@@ -121,6 +66,7 @@ for i in range(len(UHI_list)):
     create_dirs(fig_path_L1)
     plt.savefig(fig_path_L1, dpi=200)
     plt.show()
+    plt.close()
 
     #####################################
     # NOTE: this is where you can un comment and use standardized spectra
@@ -146,7 +92,7 @@ for i in range(len(UHI_list)):
     SpecIndices = range(1, 2000, 100)
     SomeSpectra = TinyVecs[:, range(1000, 20000, 100)]
 
-    plt.figure(3)
+    plt.figure()
     plt.plot(wvl_L1, SomeSpectra)
     plt.xlabel('Wavelengths in nm')
     plt.ylabel('Radiance')  # remember that if you change to standardize above this will not be radiance but unitless
@@ -155,6 +101,7 @@ for i in range(len(UHI_list)):
     create_dirs(fig_path_L1)
     plt.savefig(fig_path_L1, dpi=200)
     plt.show()
+    plt.close()
 
     if i == 0:
         X_all = X
@@ -169,10 +116,90 @@ for i in range(len(UHI_list)):
 
         # below will be the integrated radiance per pixel and some sample spectra
 
-import spectral.io.envi as envi
+#%% Crop
+w1_crop = 400.885559
+w2_crop = 720.512085
+
+# Select the wavelength slice for X_all using numpy slicing
+wavelengths = np.array(wvl_L1)
+wavelength_mask = (wavelengths >= w1_crop) & (wavelengths <= w2_crop)
+X_all = X_all[:, :, wavelength_mask]
+
+# Update the img_bands array to include only the selected bands
+wvl_L1 = wvl_L1[wavelength_mask]
+
+#%% Find max and normalize
+## Extract the 2D slice at the third dimension position 138
+slice_2d = X_all[:, :, 90]
+
+# Find the coordinates of the maximum value in the 2D slice
+max_coords = np.unravel_index(np.argmax(slice_2d, axis=None), slice_2d.shape)
+
+# Extract the entire vector from X_all corresponding to these coordinates
+max_vector = X_all[max_coords[0], max_coords[1], :]
+
+# Plot the extracted vector
+plt.figure()
+plt.plot(max_vector)
+plt.xlabel('Wavelength Index')
+plt.ylabel('Value')
+plt.title('Max Vector from X\_all at Position 138')
+plt.grid(True)
+plt.show()
+
+# Normalize the entire X_all array by the max vector
+X_all_normalized = X_all / max_vector
+
+
+# Extract some example vectors from X_all over the third dimension
+example_indices = [(10, 10), (20, 20), (30, 30)]  # Example coordinates
+example_vectors_original = [X_all[i, j, :] for i, j in example_indices]
+example_vectors_normalized = [X_all_normalized[i, j, :] for i, j in example_indices]
+
+# Create a figure with two subplots
+fig, axes = plt.subplots(2, 1, figsize=(10, 8))
+
+# Plot the original vectors on the first subplot
+for idx, vector in enumerate(example_vectors_original):
+    axes[0].plot(vector, label=f'Original Vector at {example_indices[idx]}')
+axes[0].set_xlabel('Wavelength Index')
+axes[0].set_ylabel('Value')
+axes[0].set_title('Original Vectors from X_all')
+axes[0].legend()
+axes[0].grid(True)
+
+# Plot the normalized vectors on the second subplot
+for idx, vector in enumerate(example_vectors_normalized):
+    axes[1].plot(vector, label=f'Normalized Vector at {example_indices[idx]}')
+axes[1].set_xlabel('Wavelength Index')
+axes[1].set_ylabel('Value')
+axes[1].set_title('Normalized Vectors from X_all')
+axes[1].legend()
+axes[1].grid(True)
+
+# Show the plots
+plt.tight_layout()
+plt.show()
+
+X_all = X_all_normalized
+
+#%% smooth
+# Define smoothing parameters
+window_length = 9
+polyorder = 1
+
+# Apply Savitzky-Golay filter to X_all for smoothing
+X_all_smooth = savgol_filter(X_all, window_length=window_length, polyorder=polyorder, axis=2, mode='interp')
+
+# show a smoothed example
+plt.figure()
+plt.plot(X_all_smooth[10, 10, :])
+plt.plot(X_all_smooth[10, 10, :])
+X_all = X_all_smooth
+
+#%%
 envi_L1 = os.path.join(im_name_L1 + '.hdr')
 envi.save_image(envi_L1, X_all, dtype=np.float32, force=True)
-
 ###################################
 # integrates radiance over spectra and plots it
 B_L1_level = np.trapz(X_all, wvl_L1, axis=2)  # this uses trapezoidal integration
@@ -187,7 +214,6 @@ fig_path_L1_level = os.path.join(resdir_L1, im_name_L1 + '_integrated_rad.png')
 create_dirs(fig_path_L1_level)
 plt.savefig(fig_path_L1_level, dpi=1080)
 plt.show()
-
 
 ind_blue,wvl_L1_blue = find_nearest(wvl_L1,440)
 ind_green,wvl_L1_green = find_nearest(wvl_L1,550)
@@ -208,8 +234,8 @@ ind_RGB = [ind_red,ind_green,ind_blue]
 # extract NDI wavelengths from Mundy et al., 2007
 ######
 # Here you can change the wavelengths to something that might be more meaningful and explore
-ind_ndi1,wvl_L1_ndi1 = find_nearest(wvl_L1,450)
-ind_ndi2,wvl_L1_ndi2 = find_nearest(wvl_L1,485)
+ind_ndi1,wvl_L1_ndi1 = find_nearest(wvl_L1, 587)
+ind_ndi2,wvl_L1_ndi2 = find_nearest(wvl_L1, 670)
 
 Im_L1NIR_level = X_all[:,:,ind_NIR].astype(float)
 Im_L1red_level = X_all[:,:,ind_red].astype(float)
@@ -326,4 +352,63 @@ fig_path_L1 = os.path.join(resdir_L1, '_' + str(i) + '_' + im_name_L1 + '_L1_som
 # print(fig_path_L1)
 create_dirs(fig_path_L1)
 plt.savefig(fig_path_L1, dpi=200)
+bplt.show()
+
+
+#%% PCA on concatenated images
+# # Transpose the smoothed array to match the desired dimensions
+# X_all = X_all_smooth.transpose(2, 0, 1)
+
+# Reshape X_all to 2D
+data_2d = X_all.reshape(X_all.shape[0] * X_all.shape[1], -1)
+
+n_components = None  # Number of principal components you want to keep
+pca = PCA(n_components=n_components)
+principal_components = pca.fit_transform(data_2d)
+
+# Access explained variance and principal components
+explained_variance_ratio = pca.explained_variance_ratio_
+components = pca.components_
+
+# Project your data onto the principal components
+projected_data = pca.inverse_transform(principal_components)
+
+# Reshape the projected data back to the original shape
+projected_data_3d = projected_data.reshape(X_all.shape[0], X_all.shape[1], X_all.shape[2])
+
+print('Relative variance in principal components:', explained_variance_ratio)
+
+# Plot the second, third, and fourth principal components
+num_columns_to_plot = 4  # Set 'x' to the number of columns you want to plot
+fig, ax = plt.subplots(figsize=(8, 6))
+
+for i in range(0, num_columns_to_plot + 1):
+    column_data = principal_components[:, i]
+    ax.plot(column_data, label=f'Column {i + 1}')
+
+ax.set_xlabel('Data Point Index')
+ax.set_ylabel('Value')
+ax.set_title(f'Line Plots of Second, Third, and Fourth Principal Components')
+ax.legend()
+plt.grid(True)
 plt.show()
+
+#%% plot components
+
+# Extract the first four layers from projected_data_3d across the third dimension
+layers_to_plot = [projected_data_3d[:, :, i] for i in range(7)]
+
+# Create a figure with four subplots
+fig, axes = plt.subplots(1, 4, figsize=(20, 5))
+
+# Plot each layer in a separate subplot
+for i, ax in enumerate(axes):
+    layer_data = layers_to_plot[i]
+    im = ax.imshow(layer_data, cmap='viridis', vmin=-0.1, vmax=0.1)
+    ax.set_title(f'Layer {i + 1}')
+    ax.axis('off')
+    # fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+
+plt.tight_layout()
+plt.show()
+

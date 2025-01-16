@@ -30,7 +30,6 @@ if not os.path.exists(os.path.join(in_dir, 'out')):
 # select folder and files names for the outputs
 out_dir = Path(r"C:\Users\ecimoli\PycharmProjects\HSS\diversity\test_set\out")
 
-
 file_out_fric = out_dir / "new_test_ric_UAS_61_005_10_10_2_70.TIFF"  # Functional Richness map output
 file_out_fdiv = out_dir / "new_test_div_UAS_61_005_10_10_2_70.TIFF"  # Functional Richness map output
 # file_out_feve = out_dir / "eve_swan_airborne_31_005_10_10_2_100.TIFF"  # TODO finish implementation of FEve

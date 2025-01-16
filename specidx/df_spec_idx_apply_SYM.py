@@ -6,7 +6,6 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 
 @author: ecimoli
 """
-
 __version__ = '0.1'
 
 import numpy as np
@@ -23,7 +22,7 @@ folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
 file_name = "2019_2018_ice_cores_means_refl"
 spectra_file = folder_in / str(file_name + ".csv")  #
 
-outfile = outfile_csv = folder_in / "2019_2018_spec_idx_integrated_add.csv" # select your output file
+outfile = outfile_csv = folder_in / "2019_spec_idx_add.csv" # select your output file
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
@@ -34,7 +33,7 @@ ref_file = ref_folder_in / "2019_STS_WR.csv"
 if not os.path.exists(os.path.join(folder_in, 'out_'+ file_name)):
     os.mkdir(os.path.join(folder_in, 'out_' + file_name))
 
-data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing" + file_name)
+data_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ln_regress" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 # %% Set variables
@@ -62,7 +61,7 @@ second_derivative = 1
 multi_bands = [475, 560, 668, 717, 842]  # define bands of multispectral image.
 
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['R1_487', 'R2_508', 'R3_710', 'R4_730', 'R5_548', 'R6_531', 'SR_487_630', 'SR_508_630', 'SR_487_675', 'SR_508_675','NDI1_587_621', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
+index_list = ['NDI_587_621', 'R1_487', 'R2_508', 'R3_710', 'R4_730', 'R5_548', 'R6_531', 'SR_487_630', 'SR_508_630', 'SR_487_675', 'SR_508_675','NDI_621_587', 'NDI2_517_449', 'NDI3_fuco_499_509', 'NDVI', 'MSAVI2', 'GIT_THREEBAND_CHL', 'GIT_THREEBAND_CAR', 'GIT_THREEBAND_ANT', 'CRI1', 'CRI2',
               'TO', 'AUC', 'LAUC', 'ANMB_chla', 'ANMB_dddt', 'ANCB', 'ANCB_507_556', 'PRI_canopy', 'PRI_leaf', 'triPRI', 'CCI', 'ARI1', 'ARI2',
               'MTVI2', 'PSRI', 'SIPI', 'RGRI', 'PSSRa', 'PSSRb', 'PSSRc', 'REIP', 'Datt_Ccar', 'Datt_Cab', 'Car_ratio', 'PCKG_443_676',
               'dR1_487', 'dR2_508', 'dR3_710', 'dR4_730', 'dR5_548', 'dR_SR1_487_630', 'dR_SR2_508_630', 'dR_SR3_487_675', 'dR_SR4_508_675', 'dR_NDI1_dddt_487_675',
@@ -88,61 +87,61 @@ tdiff = t1 - t0
 print("It took %.3f second to read the file" % (tdiff))
 
 #%% filtering / averaging
-
-# Remove rows where the index name contains 'top2'
-spectra_df = spectra_df[~spectra_df.index.to_series().str.contains('top2')]
-
-# Create 'group' column based on the condition
-spectra_df['group'] = spectra_df.index.to_series().apply(lambda x: x[:2] if spectra_df.index.get_loc(x) < 11 else x[:3])
-
-# Keep all rows whose indexes are part of a group with at least three members
-spectra_df = spectra_df.groupby('group').filter(lambda x: len(x) >= 3)
-
-# Group by the 'group' column and multiply the columns
-multiplied_dataset = spectra_df.groupby('group').prod()
-
-# Sort the multiplied_dataset DataFrame by the original index order
-multiplied_dataset = multiplied_dataset.loc[sorted(multiplied_dataset.index, key = lambda x: list(spectra_df.index).index(x))]
-
-# Drop the 'group' column from the spectra_dataset DataFrame
-spectra_df = spectra_df.drop(columns='group')
-
-multiplied_dataset.to_csv(folder_in / "2019_2018_ice_cores_means_integrated.csv")
-
-spectra_df = multiplied_dataset*10
+#
+# # Remove rows where the index name contains 'top2'
+# spectra_df = spectra_df[~spectra_df.index.to_series().str.contains('top2')]
+#
+# # Create 'group' column based on the condition
+# spectra_df['group'] = spectra_df.index.to_series().apply(lambda x: x[:2] if spectra_df.index.get_loc(x) < 11 else x[:3])
+#
+# # Keep all rows whose indexes are part of a group with at least three members
+# spectra_df = spectra_df.groupby('group').filter(lambda x: len(x) >= 3)
+#
+# # Group by the 'group' column and multiply the columns
+# multiplied_dataset = spectra_df.groupby('group').prod()
+#
+# # Sort the multiplied_dataset DataFrame by the original index order
+# multiplied_dataset = multiplied_dataset.loc[sorted(multiplied_dataset.index, key = lambda x: list(spectra_df.index).index(x))]
+#
+# # Drop the 'group' column from the spectra_dataset DataFrame
+# spectra_df = spectra_df.drop(columns='group')
+#
+# multiplied_dataset.to_csv(folder_in / "2019_2018_ice_cores_means_integrated.csv")
+#
+# spectra_df = multiplied_dataset*10
 
 #%% filter samples
-
-samp_file = folder_in / "CE18_19_samples_integrated.xlsx"
-
-samp_array = pd.read_excel(samp_file, index_col=0)
-
-samp_array = samp_array[~samp_array.index.to_series().str.contains('top2')]
-
-# Create 'group' column based on the condition
-samp_array['group'] = samp_array.index.to_series().apply(lambda x: x[:2] if samp_array.index.get_loc(x) < 11 else x[:3])
-
-# Keep all rows whose indexes are part of a group with at least three members
-samp_array = samp_array.groupby('group').filter(lambda x: len(x) >= 3)
-
-# Group by the 'group' column and sum the numeric columns
-num_samp_array = samp_array.groupby('group').sum()
-
-# Sort the num_samp_array DataFrame by the original index order
-num_samp_array = num_samp_array.loc[sorted(num_samp_array.index, key = lambda x: list(samp_array.index).index(x))]
-
-# Group by 'group' column and substitute string columns with the first non-null value in the group
-string_samp_array = samp_array.select_dtypes(include=[object]).groupby('group').first()
-
-# Sort the string_samp_array DataFrame by the original index order
-string_samp_array = string_samp_array.loc[sorted(string_samp_array.index, key = lambda x: list(samp_array.index).index(x))]
-
-string_samp_array = string_samp_array['Location_label']
-
-# Concatenate the results
-samp_array = pd.concat([num_samp_array, string_samp_array], axis=1)
-
-samp_array.to_excel(folder_in / "CE18_19_samples_final_2_integrated.xlsx")
+#
+# samp_file = folder_in / "CE18_19_samples_integrated.xlsx"
+#
+# samp_array = pd.read_excel(samp_file, index_col=0)
+#
+# samp_array = samp_array[~samp_array.index.to_series().str.contains('top2')]
+#
+# # Create 'group' column based on the condition
+# samp_array['group'] = samp_array.index.to_series().apply(lambda x: x[:2] if samp_array.index.get_loc(x) < 11 else x[:3])
+#
+# # Keep all rows whose indexes are part of a group with at least three members
+# samp_array = samp_array.groupby('group').filter(lambda x: len(x) >= 3)
+#
+# # Group by the 'group' column and sum the numeric columns
+# num_samp_array = samp_array.groupby('group').sum()
+#
+# # Sort the num_samp_array DataFrame by the original index order
+# num_samp_array = num_samp_array.loc[sorted(num_samp_array.index, key = lambda x: list(samp_array.index).index(x))]
+#
+# # Group by 'group' column and substitute string columns with the first non-null value in the group
+# string_samp_array = samp_array.select_dtypes(include=[object]).groupby('group').first()
+#
+# # Sort the string_samp_array DataFrame by the original index order
+# string_samp_array = string_samp_array.loc[sorted(string_samp_array.index, key = lambda x: list(samp_array.index).index(x))]
+#
+# string_samp_array = string_samp_array['Location_label']
+#
+# # Concatenate the results
+# samp_array = pd.concat([num_samp_array, string_samp_array], axis=1)
+#
+# samp_array.to_excel(folder_in / "CE18_19_samples_final_2_integrated.xlsx")
 
 # %%  preprocessing for xarray
 with performance_report(filename=daskreport_name):
@@ -230,11 +229,14 @@ with performance_report(filename=daskreport_name):
     if 'SR_508_675' in index_list:
         SR_508_675_proc = f_SR(spectra_df, w1=508, w2=675,  client=client)
 
-    if 'NDI1_587_621' in index_list:
-        NDI1_587_621_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
+    if 'NDI_587_621' in index_list:
+        NDI_587_621_proc = f_NDI(spectral_array=spectra_df, w1=587, w2=621)
 
     if 'NDI2_517_449' in index_list:
         NDI2_517_449_proc = f_NDI(spectral_array=spectra_df, w1=517, w2=449)
+
+    if 'NDI_621_587' in index_list:
+        NDI_621_587_proc = f_NDI(spectral_array=spectra_df, w1=621, w2=587)
 
     if 'NDI3_fuco_499_509' in index_list:
         NDI3_fuco_499_509_proc = f_NDI(spectral_array=spectra_df, w1=499, w2=509)

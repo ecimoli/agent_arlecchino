@@ -23,13 +23,13 @@ meta_lines = 7 # number of metadata lines associated with the file
 
 # set the path of your files folder
 
-data_folder = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Caligeo_Antarctic_Proc\202311_selected_dives\panels_spectra")
+data_folder = Path(r"C:\Users\ecimoli\Dropbox\2_PostDoc_ACEAS\Writing\2_HIcyBot_Adv_Ant_Monitoring\ENVI_class")
 
 # set name and output folder of your exported .csv dataframes
 # for refl files
 
-outfile_csv = data_folder / "UW_panels_spectra_meta.csv" # select your output file
-spectra_mean_outfile_csv = data_folder / "UW_panels_spectra.csv" # select your output file
+outfile_csv = data_folder / "classes_1.csv" # select your output file
+spectra_mean_outfile_csv = data_folder / "classes_1.csv" # select your output file
 
 #%% creates necessary variables
 all_files = glob.glob(str(data_folder) + "/*.txt")

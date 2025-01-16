@@ -28,16 +28,20 @@ def apply_linear_reg(img_proc, alpha, beta, client=None):
     """
     Apply a linear regression to a processed image such an index proc
     """
+    result = alpha + img_proc * beta
+
     if isinstance(img_proc, xr.DataArray):
-        equation = alpha + img_proc * beta
-        # value_img = client.compute(equation)
-        # value_img_xda = value_img.result()
-        equation.rio.write_crs(img_proc.rio.crs, inplace=True)
-        equation.rio.update_encoding(img_proc.encoding, inplace=True)
-        return equation
+        if client is None:
+            raise ValueError("A Dask client is required for xarray.DataArray inputs.")
+        client.compute(result)
+        result.rio.write_crs(img_proc.rio.crs, inplace=True)
+        result.rio.update_encoding(img_proc.encoding, inplace=True)
     elif isinstance(img_proc, np.ndarray) or isinstance(img_proc, pd.DataFrame):
-        value_img = alpha + img_proc * beta
-        return value_img
+        pass
+    else:
+        raise TypeError("img_proc must be an xarray.DataArray, numpy.ndarray, or pandas.DataFrame.")
+
+    return result
 
 #%% ##########################################################################
 

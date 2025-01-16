@@ -4,6 +4,7 @@ Created on Tue May 11 12:22:54 2021
 
 @author: ecimoli
 """
+
 # %% ##########################################################################
 # IMPORT STATEMENTS & DEPENDECIES
 import seaborn as sns
@@ -34,10 +35,10 @@ from scipy import stats
 # %% import dataframes
 
 # define folders----------------------------
-data_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
+data_folder_in = Path(r"C:\Users\ecimoli\OneDrive - University of Tasmania\Backups\regress")
 # cores
 spec_file = data_folder_in / "2019_2018_ice_cores_means_refl.csv"
-idx_file = data_folder_in / "2019_2018_spec_idx_add.csv"
+idx_file = data_folder_in / "2019_2018_spec_idx.csv"
 samp_file = data_folder_in / "CE18_19_samples.xlsx"
 # light
 trs_panels_file = data_folder_in / "2024_TRS_panels_lab_AK10.csv"
@@ -52,19 +53,14 @@ trios_air_T3_file = data_folder_in / "2019_TiFi_Air_BlueA4_20191120_T3.csv"
 trios_air_T4_file = data_folder_in / "2019_TiFi_Air_RedB4_20191120_T4.csv"
 trios_air_T6_file = data_folder_in / "2019_TiFi_Air_20191124_T6.csv"
 # species
-species_file = data_folder_in / "2019_species_data.csv"
+species_file = data_folder_in / "2019_species_data_corrected_noblack.csv"
+#PAM
+PAM_file = data_folder_in / "Fvfm_colours_PAM.xlsx"
 # Kd
 Kd_file = data_folder_in / "2018_Kd_TriOS_AK10.csv"
 # TS
 TS_file = data_folder_in / "2019_CapeEvans_Ice_T_S_Profiles.xlsx"
-# STS
-data_folder_in_STS = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
-spec_STS_file_refl = data_folder_in_STS / "2019_STS_refl.csv"
-idx_file_STS_refl = data_folder_in_STS / "2019_spec_idx_STS_refl.csv"
-spec_STS_file_trans = data_folder_in_STS / "2019_STS_trans.csv"
-idx_file_STS_trans = data_folder_in_STS / "2019_spec_idx_STS_trans.csv"
-samp_file_STS = data_folder_in_STS / "CE18_19_STS_samples.xlsx"
-STS_WR_file = data_folder_in_STS / "2019_STS_WR.xlsx"
+
 # import files--------------------------
 # cores
 spec_array = pd.read_csv(spec_file, sep=',', index_col=0).T
@@ -85,19 +81,16 @@ trios_air_T3 = pd.read_csv(trios_air_T3_file, sep=',', index_col=0)
 trios_air_T4 = pd.read_csv(trios_air_T4_file, sep=',', index_col=0)
 trios_air_T6 = pd.read_csv(trios_air_T6_file, sep=',', index_col=0)
 # species
-species_data = pd.read_csv(species_file, sep=',', index_col=0)
-# Kd
-Kd_data = pd.read_csv(Kd_file, sep=',', index_col=0)
-# TS
-TC_data = pd.read_excel(TS_file, sheet_name='TC',  index_col=0)
-S_data = pd.read_excel(TS_file, sheet_name='S',  index_col=0)
-# STS
-spec_array_STS_refl = pd.read_csv(spec_STS_file_refl, sep=',', index_col=0).T
-idx_array_STS_refl = pd.read_csv(idx_file_STS_refl, sep=',', index_col=0)
-spec_array_STS_trans = pd.read_csv(spec_STS_file_trans, sep=',', index_col=0).T
-idx_array_STS_trans = pd.read_csv(idx_file_STS_trans, sep=',', index_col=0)
-samp_array_STS = pd.read_excel(samp_file_STS, index_col=0)
-WR_STS_array = pd.read_excel(STS_WR_file, sheet_name='means', index_col=0)
+# species_data = pd.read_csv(species_file, sep=',', index_col=0)
+# #PAM
+# PAM_data = pd.read_excel(PAM_file,  sheet_name='fvfm', index_col=0)
+# # Kd
+# Kd_data = pd.read_csv(Kd_file, sep=',', index_col=0)
+# # TS
+# TC_data = pd.read_excel(TS_file, sheet_name='TC',  index_col=0)
+# S_data = pd.read_excel(TS_file, sheet_name='S',  index_col=0)
+# CHLA_data_ug = pd.read_excel(TS_file, sheet_name='CHLA_ug',  index_col=0)
+# CHLA_data_m2 = pd.read_excel(TS_file, sheet_name='CHLA_mg',  index_col=0)
 
 # %% Initial filtering, cropping and smoothing
 # Plot initial spectral examples
@@ -125,32 +118,6 @@ plt.show()
 # Adjust layout
 plt.tight_layout()
 
-# Smoothing STS refl
-spec_array_STS_refl_smooth = savgol_filter(spec_array_STS_refl, 15, polyorder=1)
-spec_array_STS_refl_smooth = pd.DataFrame(data=spec_array_STS_refl_smooth, columns=spec_array_STS_refl.columns,
-                                          index=spec_array_STS_refl.index)  # 1st row as the column names
-# Plot smoothed example
-ax = spec_array_STS_refl_smooth[50:70].T.plot(cmap='viridis')
-spec_array_STS_refl = spec_array_STS_refl_smooth
-# Move legend outside
-ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-plt.show()
-# Adjust layout
-plt.tight_layout()
-
-# Smoothing STS trans
-spec_array_STS_trans_smooth = savgol_filter(spec_array_STS_trans, 15, polyorder=1)  # more parameters can be addedd e.g., derivatives
-spec_array_STS_trans_smooth = pd.DataFrame(data=spec_array_STS_trans_smooth, columns=spec_array_STS_trans.columns,
-                                          index=spec_array_STS_trans.index)  # 1st row as the column names
-# Plot smoothed example
-ax = spec_array_STS_trans_smooth[50:70].T.plot(cmap='viridis')
-spec_array_STS_trans = spec_array_STS_trans_smooth
-# Move legend outside
-ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-plt.show()
-# Adjust layout
-plt.tight_layout()
-
 # cropping HI
 minb = min(spec_array.columns, key=lambda x: abs(x - 420))
 maxb = min(spec_array.columns, key=lambda x: abs(x - 750))
@@ -158,50 +125,7 @@ minbi = np.where(spec_array.columns == minb)[0][0]
 maxbi = np.where(spec_array.columns == maxb)[0][0]
 spec_array = spec_array.iloc[:, minbi:maxbi]
 
-# cropping STS refl
-minb = min(spec_array_STS_refl.columns, key=lambda x: abs(x - 420))
-maxb = min(spec_array_STS_refl.columns, key=lambda x: abs(x - 750))
-minbi = np.where(spec_array_STS_refl.columns == minb)[0][0]
-maxbi = np.where(spec_array_STS_refl.columns == maxb)[0][0]
-spec_array_STS_refl = spec_array_STS_refl.iloc[:, minbi:maxbi]
-
-# cropping STS trans
-minb = min(spec_array_STS_trans.columns, key=lambda x: abs(x - 420))
-maxb = min(spec_array_STS_trans.columns, key=lambda x: abs(x - 750))
-minbi = np.where(spec_array_STS_trans.columns == minb)[0][0]
-maxbi = np.where(spec_array_STS_trans.columns == maxb)[0][0]
-spec_array_STS_trans = spec_array_STS_trans.iloc[:, minbi:maxbi]
-
-# WR apply STS data
-trans_mean = WR_STS_array.iloc[:, 0]
-refl_mean = WR_STS_array.iloc[:, 1]
-
-spec_array_STS_refl_c = spec_array_STS_refl.T.div(refl_mean, axis=0)
-spec_array_STS_trans_c = spec_array_STS_trans.T.div(trans_mean, axis=0)
-
-spec_array[40:70].T.plot()
-spec_array_STS_refl_c.plot()
-spec_array_STS_trans_c.plot()
-
-# # Piece to correct for WR and export
-# folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
-#
-# spec_array_STS_refl_c.to_csv(folder_out / "spec_array_STS_refl.csv")
-# spec_array_STS_trans_c.to_csv(folder_out / "spec_array_STS_trans.csv")
-#
-# spec_array_STS_refl_c.T.to_csv(folder_out / "spec_array_STS_refl_T.csv")
-# spec_array_STS_trans_c.T.to_csv(folder_out / "spec_array_STS_trans_T.csv")
-
 # %% Remove samples/rows from dataframe such as outliers and missing/bad samples
-# test 2018
-# spec_array = spec_array[:-119]
-# samp_array = samp_array[:-119]
-# idx_array = idx_array[:-119]
-#
-# # test 2019
-# spec_array = spec_array[-119:]
-# samp_array = samp_array[-119:]
-# idx_array = idx_array[-119:]
 
 # remove missing samples
 spec_array = spec_array.drop(labels=['C75', 'C61', 'C61mid', 'C61top', 'C61top2'], axis=0)
@@ -213,6 +137,7 @@ spec_array = spec_array.drop(labels=['C9', 'C47', 'C48', 'C70top', 'C73mid', 'C7
 samp_array = samp_array.drop(labels=['C9', 'C47', 'C48', 'C70top', 'C73mid', 'C79top2'], axis=0)
 idx_array = idx_array.drop(labels=['C9', 'C47', 'C48', 'C70top', 'C73mid', 'C79top2'], axis=0)
 
+#%% Plot mean and standard deviation for the dR_array only bottom cores
 # calculate derivative spectra for HI data
 # 1st derivative
 dR_array = spec_array.diff(axis=1)
@@ -220,49 +145,69 @@ dR_array = dR_array.iloc[:, 1:]
 ax = dR_array[120:132].T.plot(cmap='viridis')
 ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
 plt.show()
+
+# add spectrums means plus minus std both radiance and transmittance
+result = pd.concat([samp_array, dR_array], axis=1)
+
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# all bottoms NATURAL----------------------------------------
+result_filtered = result.loc[
+    (result['Location_label'] == 'natural') & (result['Cut_label'] == 'bottom')]
+
+# Calculate mean and standard deviation
+result.loc['mean_bottom_natural'] = result_filtered.mean(axis=0)
+result.loc['std_bottom_natural'] = result_filtered.std(axis=0)
+
+# Create the line plot for the mean spectra
+wavelengths = result.columns[41:245].to_numpy().astype(int)
+mean_spectrum = result.loc['mean_bottom_natural'][41:245].to_numpy().astype(float)
+std_deviation = result.loc['std_bottom_natural'][41:245].to_numpy().astype(float)
+plt.plot(wavelengths, mean_spectrum, label='Mean Spectra', color='dimgrey')
+
+# Fill between the upper and lower bounds defined by mean +/- std deviation
+plt.fill_between(wavelengths, mean_spectrum - std_deviation, mean_spectrum + std_deviation,
+                 alpha=0.5, color='powderblue', label='Mean +/- Std Deviation')
+
+# Increase font size for axis labels
+plt.xlabel('Wavelength', fontsize=14)
+plt.ylabel('Spectra', fontsize=14)
+plt.title('Mean Spectra with Standard Deviation', fontsize=16)
+plt.legend(fontsize=12, loc='center left', bbox_to_anchor=(1, 0.5))
+plt.show()
+
+#%%
+
+# Filter for Location_label that is NOT 'natural' and Cut_label is 'bottom'
+result_filtered = result.loc[
+    (result['Location_label'] != 'natural') & (result['Cut_label'] == 'bottom')]
+
+# Calculate mean and standard deviation
+result.loc['mean_bottom_not_natural'] = result_filtered.mean(axis=0)
+result.loc['std_bottom_not_natural'] = result_filtered.std(axis=0)
+
+# Create the line plot for the mean spectra
+wavelengths = result.columns[41:245].to_numpy().astype(int)
+mean_spectrum = result.loc['mean_bottom_not_natural'][41:245].to_numpy().astype(float)
+std_deviation = result.loc['std_bottom_not_natural'][41:245].to_numpy().astype(float)
+plt.plot(wavelengths, mean_spectrum, label='Mean Spectra', color='dimgrey')
+
+# Fill between the upper and lower bounds defined by mean +/- std deviation
+plt.fill_between(wavelengths, mean_spectrum - std_deviation, mean_spectrum + std_deviation,
+                 alpha=0.5, color='grey', label='Mean +/- Std Deviation')
+
+# Increase font size for axis labels
+plt.xlabel('Wavelength', fontsize=14)
+plt.ylabel('Spectra', fontsize=14)
+plt.title('Mean Spectra with Standard Deviation', fontsize=16)
+plt.legend(fontsize=12, loc='center left', bbox_to_anchor=(1, 0.5))
+plt.show()
+# %% Plot mean and standard deviation for the ddR_array only bottom cores
 # Adjust layout
 plt.tight_layout()
 # 2nd derivative
 ddR_array = dR_array.diff(axis=1)
 ddR_array = ddR_array.iloc[:, 1:]
 ax = ddR_array[120:132].T.plot(cmap='viridis')
-ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-plt.show()
-# Adjust layout
-plt.tight_layout()
-
-# calculate derivative spectra for STS data
-# 1st derivative
-dR_STS_array_refl = spec_array_STS_refl_c.T.diff(axis=1)
-dR_STS_array_trans = spec_array_STS_trans_c.T.diff(axis=1)
-
-dR_STS_array_refl = dR_STS_array_refl.iloc[:, 1:]
-dR_STS_array_trans = dR_STS_array_trans.iloc[:, 1:]
-
-ax = dR_STS_array_refl[50:70].T.plot(cmap='viridis')
-ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-plt.show()
-
-ax = dR_STS_array_trans[50:70].T.plot(cmap='viridis')
-ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-plt.show()
-
-# Adjust layout
-plt.tight_layout()
-# 2nd derivative
-ddR_STS_array_refl = dR_STS_array_refl.diff(axis=1)
-ddR_STS_array_trans = dR_STS_array_trans.diff(axis=1)
-
-ddR_STS_array_refl = ddR_STS_array_refl.iloc[:, 1:]
-ddR_STS_array_trans = ddR_STS_array_trans.iloc[:, 1:]
-
-ax = ddR_STS_array_refl[50:70].T.plot(cmap='viridis')
-ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
-plt.show()
-# Adjust layout
-plt.tight_layout()
-
-ax = ddR_STS_array_trans[50:70].T.plot(cmap='viridis')
 ax.legend(loc='center left', bbox_to_anchor=(1, 0.5))
 plt.show()
 # Adjust layout
@@ -302,13 +247,15 @@ core_sections = ["abovetop", "top", "middle", "bottom"]
 
 panels_treatments = ['natural', "red", "green", "blue", "black", 'grey']
 
-panels_treatments_species = ["NATURAL",  "RED", "GREEN",  'BLUE',]
+panels_treatments_species = ["Natural",  "Red", "Green",  'Blue'] #, 'Black', 'Grey']
 
 panels_palette_species = {
-    'NATURAL': 'powderblue',
-    'RED': 'firebrick',
-    'GREEN': 'forestgreen',
-    'BLUE': 'royalblue',
+    'Natural': 'powderblue',
+    'Red': 'firebrick',
+    'Green': 'forestgreen',
+    'Blue': 'royalblue',
+    # 'Grey': 'grey',
+    # 'Black': 'dimgray',
 }
 
 line_colors = ['grey', 'black', 'firebrick', 'forestgreen', 'royalblue']
@@ -322,57 +269,101 @@ plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
 ax = S_data.plot(cmap='viridis')
 plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
 
+colors = ['black', 'grey']  # Define colors for the plots
+
+# Plot for CHLA_data_ug
+plt.figure(figsize=(10, 6))
+for index, (row, color) in enumerate(zip(CHLA_data_ug.iterrows(), colors)):
+    plt.plot(CHLA_data_ug.columns, row[1].values, marker='o', linestyle='-', color=color)
+plt.title('CHLA Data Plot')
+plt.xlabel('Columns')
+plt.ylabel('Values')
+plt.xticks(rotation=45)
+plt.gca().invert_yaxis()  # Invert Y-axis
+plt.tight_layout()
+plt.show()
+
+# Plot for CHLA_data_m2
+plt.figure(figsize=(10, 6))
+for index, (row, color) in enumerate(zip(CHLA_data_m2.iterrows(), colors)):
+    plt.plot(CHLA_data_m2.columns, row[1].values, marker='o', linestyle='-', color=color)
+plt.title('CHLA Data Plot')
+plt.xlabel('Columns')
+plt.ylabel('Values')
+plt.xticks(rotation=45)
+plt.gca().invert_yaxis()  # Invert Y-axis
+plt.tight_layout()
+plt.show()
+
+#%% PAM data
+# Check the column names in the PAM_data DataFrame
+print(PAM_data.columns)
+
+# Ensure the column names used in sns.boxplot match the actual column names
+grouped_replicate = PAM_data.groupby(['Treatement', 'Replicate']).mean()
+
+# Reset the index to make 'Treatement' a regular column
+grouped_replicate.reset_index(inplace=True)
+
+# Plotting the boxplot with larger size
+plt.figure(figsize=(12, 8))  # Adjust the figure size as needed
+sns.boxplot(data=grouped_replicate, x='Treatement', y='Yield', order=panels_treatments_species, palette=panels_palette_species)
+plt.xlabel('Treatement')
+plt.ylabel('Yield')  # Ensure 'Yield' is the correct column name
+plt.title('Boxplot of Treatment Groups')
+plt.show()
 # %% SPECIES DATA
 # Assuming 'df' is your DataFrame and 'label1' and 'label2' are the two label columns
 # 'value' is the column for which you want to create a histogram
 
 fig, axes = plt.subplots(nrows=1, ncols=6, sharey=True)
-axes[0].set_title('N. stellata', fontsize=11, fontstyle='italic')
-axes[1].set_title('N. glaciei', fontsize=11, fontstyle='italic')
-axes[2].set_title('N. laecontii', fontsize=11, fontstyle='italic')
-axes[3].set_title('B. adeliensis', fontsize=11, fontstyle='italic')
+axes[0].set_title('Nitzschia stellata', fontsize=11, fontstyle='italic')
+axes[1].set_title('Navicula glaciei', fontsize=11, fontstyle='italic')
+axes[2].set_title('Nitszchia lecointei', fontsize=11, fontstyle='italic')
+axes[3].set_title('Bekeleya adaliense', fontsize=11, fontstyle='italic')
 axes[4].set_title('Entomoneis', fontsize=11, fontstyle='italic')
 axes[5].set_title('Pleurosigma', fontsize=11, fontstyle='italic')
 
-stellata_rows = species_data[species_data['species'] == 'N. Stellata']
+stellata_rows = species_data[species_data['species'] == 'Nitzschia stellata']
 
-ax1 = sns.barplot(data=stellata_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+ax1 = sns.barplot(data=stellata_rows, y='count', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
             ax=axes[0], linewidth=0.3, errwidth=0.8)
 
 ax1.legend().remove()  # Remove legend
 axes[0].set_ylabel('')  # Remove y-axis title
 
-glaciei_rows = species_data[species_data['species'] == 'N. glaciei']
+adeliensis_rows = species_data[species_data['species'] == 'Bekeleya adaliense']
 
-ax1 = sns.barplot(data=glaciei_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+ax1 = sns.barplot(data=adeliensis_rows, y='count', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
             ax=axes[1], linewidth=0.3, errwidth=0.8)
 ax1.legend().remove()  # Remove legend
 axes[1].set_ylabel('')  # Remove y-axis title
 
-laecontii_rows = species_data[species_data['species'] == 'N. Laecontii']
+glaciei_rows = species_data[species_data['species'] == 'Navicula glaciei']
 
-ax1 = sns.barplot(data=laecontii_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+ax1 = sns.barplot(data=glaciei_rows, y='count', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
             ax=axes[2], linewidth=0.3, errwidth=0.8)
 ax1.legend().remove()  # Remove legend
 axes[2].set_ylabel('')  # Remove y-axis title
 
-adeliensis_rows = species_data[species_data['species'] == 'B.adeliensis']
+laecontii_rows = species_data[species_data['species'] == 'Nitszchia lecointei']
 
-ax1 = sns.barplot(data=adeliensis_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+ax1 = sns.barplot(data=laecontii_rows, y='count', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
             ax=axes[3], linewidth=0.3, errwidth=0.8)
 ax1.legend().remove()  # Remove legend
 axes[3].set_ylabel('')  # Remove y-axis title
 
-Entomoneis_rows = species_data[species_data['species'] == 'Entomoneis']
 
-ax1 = sns.barplot(data=Entomoneis_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+Entomoneis_rows = species_data[species_data['species'] == 'Entomeneis Kjellmanni']
+
+ax1 = sns.barplot(data=Entomoneis_rows, y='count', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
             ax=axes[4], linewidth=0.3, errwidth=0.8)
 ax1.legend().remove()  # Remove legend
 axes[4].set_ylabel('')  # Remove y-axis title
 
 Pleurosigma_rows = species_data[species_data['species'] == 'Pleurosigma']
 
-ax1 = sns.barplot(data=Pleurosigma_rows, y='sqrt_pi', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
+ax1 = sns.barplot(data=Pleurosigma_rows, y='count', x='treatment', hue='treatment', order=panels_treatments_species, palette=panels_palette_species, dodge=False,
             ax=axes[5], linewidth=0.3, errwidth=0.8)
 ax1.legend().remove()  # Remove legend
 axes[5].set_ylabel('')  # Remove y-axis title
@@ -388,9 +379,32 @@ for ax in axes:
 plt.tight_layout()
 plt.show()
 
+
+for ax in axes:
+    plt.setp(ax.get_xticklabels(), rotation=90, fontsize=14)  # Increase font size to 14
+    ax.tick_params(axis='y', labelsize=12)  # Increase font size to 14
+
+plt.tight_layout()
+plt.show()
+
+
 # plot abundance histograms
 
-fig, axes = plt.subplots(nrows=2, ncols=2)
+grouped_replicate = species_data.groupby(['treatment', 'replicate']).mean()
+
+# Reset the index to make 'treatment' a regular column
+grouped_replicate.reset_index(inplace=True)
+
+# Plotting the boxplot with larger size
+plt.figure(figsize=(12, 8))  # Adjust the figure size as needed
+sns.boxplot(data=grouped_replicate, x='treatment', y='count', order=panels_treatments_species, palette=panels_palette_species)  # Replace 'value_column' with the actual column name you want to plot
+plt.xlabel('Treatment')
+plt.ylabel('Value')  # Replace 'Value' with the appropriate label
+plt.title('Boxplot of Treatment Groups')
+plt.show()
+
+
+# plot abundance histograms
 
 grouped_replicate = species_data.groupby(['treatment', 'replicate']).sum()
 
@@ -399,31 +413,82 @@ grouped_replicate.reset_index(inplace=True)
 
 # Plotting the boxplot with larger size
 plt.figure(figsize=(12, 8))  # Adjust the figure size as needed
-sns.boxplot(data=grouped_replicate, x='treatment', y='density', order=panels_treatments_species, palette=panels_palette_species)  # Replace 'value_column' with the actual column name you want to plot
+sns.boxplot(data=grouped_replicate, x='treatment', y='count', order=panels_treatments_species, palette=panels_palette_species)  # Replace 'value_column' with the actual column name you want to plot
 plt.xlabel('Treatment')
 plt.ylabel('Value')  # Replace 'Value' with the appropriate label
 plt.title('Boxplot of Treatment Groups')
 plt.show()
 
 # %% Histplots of corest overview
-# chla and log chla
+# Filter data to include only rows where Location_label is 'natural'
+natural_samp_array = samp_array[samp_array['Location_label'] == 'natural']
+
+# chla and log chla for natural samples
+# Filter data to include only rows where Location_label is 'natural'
+natural_samp_array = samp_array[samp_array['Location_label'] == 'natural']
+
+# chla and log chla for natural samples
 fig, axes = plt.subplots(nrows=1, ncols=2)
-axes[0].set_title('Chl-a(mg/m2) all 173 core sections (2018/2019)')
-axes[1].set_title('log(Chl-a(mg/m2) all 173 core sections (2018/2019)')
-sns.histplot(data=samp_array, x='Chl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack",
-             ax=axes[0])
-sns.histplot(data=samp_array, x='logChl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack",
-             ax=axes[1])
 
-# hplc data
+sns.histplot(data=natural_samp_array, x='Chl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack", ax=axes[0])
+sns.histplot(data=natural_samp_array, x='logChl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack", ax=axes[1])
+
+# Add internal tick marks and remove legends
+for ax in axes:
+    ax.tick_params(axis='both', which='both', direction='in')
+    ax.legend_.remove()
+
+plt.show()
+
+# Filter data to include only rows where Location_label is not 'natural'
+not_natural_samp_array = samp_array[samp_array['Location_label'] != 'natural']
+
+# chla and log chla for not natural samples
+fig, axes = plt.subplots(nrows=1, ncols=2)
+
+sns.histplot(data=not_natural_samp_array, x='Chl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack", ax=axes[0])
+sns.histplot(data=not_natural_samp_array, x='logChl-a(mg/m2)', hue='Cut_label', color=".3", palette='Greys_r', multiple="stack", ax=axes[1])
+
+# Add internal tick marks and remove legends
+for ax in axes:
+    ax.tick_params(axis='both', which='both', direction='in')
+    ax.legend_.remove()
+
+plt.show()
+
+# Filter data to include only rows where Location_label is 'natural'
+natural_samp_array_acp = samp_array_acp[samp_array_acp['Location_label'] == 'natural']
+natural_samp_array_fuc = samp_array_fuc[samp_array_fuc['Location_label'] == 'natural']
+
+# hplc data for natural samples
 fig, axes = plt.subplots(nrows=1, ncols=3)
-axes[0].set_title('48 HPLC cores section 2019')
-axes[1].set_title('48 HPLC cores2019')
-axes[2].set_title('48 HPLC cores2019')
-sns.histplot(data=samp_array_acp, x='DD+DT:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[0])
-sns.histplot(data=samp_array_fuc, x='Fuco:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[2])
-sns.histplot(data=samp_array_acp, x='PPC:PSC', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[1])
 
+sns.histplot(data=natural_samp_array_acp, x='DD+DT:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[0])
+sns.histplot(data=natural_samp_array_fuc, x='Fuco:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[2])
+sns.histplot(data=natural_samp_array_acp, x='PPC:PSC', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[1])
+
+# Remove legends
+for ax in axes:
+    ax.legend_.remove()
+
+plt.show()
+
+# Filter data to include only rows where Location_label is not 'natural'
+not_natural_samp_array_acp = samp_array_acp[samp_array_acp['Location_label'] != 'natural']
+not_natural_samp_array_fuc = samp_array_fuc[samp_array_fuc['Location_label'] != 'natural']
+
+# hplc data for not natural samples
+fig, axes = plt.subplots(nrows=1, ncols=3)
+
+sns.histplot(data=not_natural_samp_array_acp, x='DD+DT:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[0])
+sns.histplot(data=not_natural_samp_array_fuc, x='Fuco:chla', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[2])
+sns.histplot(data=not_natural_samp_array_acp, x='PPC:PSC', hue='Cut_label', multiple="stack", palette='Greys_r', ax=axes[1])
+
+# Remove legends
+for ax in axes:
+    ax.legend_.remove()
+
+plt.show()
 # %% Season time analyses of natural cores
 
 samp_array['Date'] = pd.to_datetime(samp_array['Date']).dt.date
@@ -437,6 +502,60 @@ sns.boxplot(data=natural_rows, x='Chl-a(mg/m2)', y='Date', hue='Field_camp', dod
 # Move the legend to the top outside the plots
 axes[0].legend(loc='upper center', bbox_to_anchor=(0.5, 1.15))
 axes[1].legend(loc='upper center', bbox_to_anchor=(0.5, 1.15))
+
+# Adjust layout
+plt.tight_layout()
+# Adjust layout
+plt.tight_layout()
+
+# Filter the DataFrame to include only rows where 'Location_label' is 'natural' and 'Cut_label' is 'bottom'
+natural_bottom_rows = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'bottom')]
+
+# Season boxplot
+fig, axes = plt.subplots(nrows=1, ncols=2)
+sns.boxplot(data=natural_bottom_rows, x='Chl-a(mg/m2)', y='Field_camp', hue='Field_camp', dodge=False, ax=axes[0], linewidth=0.7, fliersize=1.5)
+
+# Date progression boxplot
+sns.boxplot(data=natural_bottom_rows, x='Chl-a(mg/m2)', y='Date', hue='Field_camp', dodge=False, ax=axes[1], linewidth=0.7, fliersize=1.5)
+
+# Remove the legend
+axes[0].get_legend().remove()
+axes[1].get_legend().remove()
+
+# Adjust layout
+plt.tight_layout()
+
+
+# Filter the DataFrame to include only rows where 'Location_label' is 'natural' and 'Cut_label' is 'middle'
+natural_middle_rows = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'middle')]
+
+# Season boxplot
+fig, axes = plt.subplots(nrows=1, ncols=2)
+sns.boxplot(data=natural_middle_rows, x='Chl-a(mg/m2)', y='Field_camp', hue='Field_camp', dodge=False, ax=axes[0], linewidth=0.7, fliersize=1.5)
+
+# Date progression boxplot
+sns.boxplot(data=natural_middle_rows, x='Chl-a(mg/m2)', y='Date', hue='Field_camp', dodge=False, ax=axes[1], linewidth=0.7, fliersize=1.5)
+
+# Remove the legend
+axes[0].get_legend().remove()
+axes[1].get_legend().remove()
+
+# Adjust layout
+plt.tight_layout()
+
+# Filter the DataFrame to include only rows where 'Location_label' is 'natural' and 'Cut_label' is 'middle'
+natural_top_rows = samp_array[(samp_array['Location_label'] == 'natural') & (samp_array['Cut_label'] == 'top')]
+
+# Season boxplot
+fig, axes = plt.subplots(nrows=1, ncols=2)
+sns.boxplot(data=natural_top_rows, x='Chl-a(mg/m2)', y='Field_camp', hue='Field_camp', dodge=False, ax=axes[0], linewidth=0.7, fliersize=1.5)
+
+# Date progression boxplot
+sns.boxplot(data=natural_top_rows, x='Chl-a(mg/m2)', y='Date', hue='Field_camp', dodge=False, ax=axes[1], linewidth=0.7, fliersize=1.5)
+
+# Remove the legend
+axes[0].get_legend().remove()
+axes[1].get_legend().remove()
 
 # Adjust layout
 plt.tight_layout()
@@ -640,6 +759,43 @@ plt.plot(wavelengths, mean_spectrum, label='Mean Spectra', color='dimgrey')
 # Fill between the upper and lower bounds defined by mean +/- std deviation
 plt.fill_between(wavelengths, mean_spectrum - std_deviation, mean_spectrum + std_deviation,
                  alpha=0.5, color='grey', label='Mean +/- Std Deviation')
+
+#%% Season analyses only 2019 by date
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Filter out rows where Field_camp is CE2018_K043
+samp_array = samp_array[samp_array['Field_camp'] != 'CE2018_K043']
+
+# Convert Date column to datetime
+samp_array['Date'] = pd.to_datetime(samp_array['Date']).dt.date
+
+# Filter for natural rows
+natural_rows = samp_array[samp_array['Location_label'] == 'natural']
+
+# Create subplots with shared axes
+fig, axes = plt.subplots(nrows=1, ncols=3, figsize=(15, 5), sharey='row', sharex='col')
+
+# Define cut labels
+cut_labels = ['bottom', 'middle', 'top']
+
+# Plot for each cut label
+for i, cut_label in enumerate(cut_labels):
+    # Filter the DataFrame to include only rows where 'Cut_label' is the current cut label
+    cut_rows = natural_rows[natural_rows['Cut_label'] == cut_label]
+
+    # Date progression boxplot
+    sns.boxplot(data=cut_rows, y='Date', x='Chl-a(mg/m2)', dodge=False, ax=axes[i], linewidth=0.7, fliersize=1.5, color='grey')
+    axes[i].set_xlabel('')
+    axes[i].set_ylabel('')
+    axes[i].set_title('')
+    axes[i].legend().remove()
+
+# Adjust layout
+plt.tight_layout()
+plt.show()
+
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # all tops NATURAL-----------------------------------------
@@ -1170,16 +1326,58 @@ panel_mean_chl_aabovetop= panels_abovetop['Chl-a(mg/m2)'].mean()
 print(natural_mean_chl_atop,natural_std_chl_aabovetop,panel_mean_chl_aabovetop,panel_std_chl_aabovetop)
 
 
-t_statistic, p_value = stats.ttest_ind(natural_bottoms['Chl-a(mg/m2)'], panels_bottoms['Chl-a(mg/m2)'], equal_var=False)
+# Remove NaN values before performing t-tests
+natural_bottoms_clean = natural_bottoms['Chl-a(mg/m2)'].dropna()
+panels_bottoms_clean = panels_bottoms['Chl-a(mg/m2)'].dropna()
+natural_middle_clean = natural_middle['Chl-a(mg/m2)'].dropna()
+panels_middle_clean = panels_middle['Chl-a(mg/m2)'].dropna()
+natural_top_clean = natural_top['Chl-a(mg/m2)'].dropna()
+panels_top_clean = panels_top['Chl-a(mg/m2)'].dropna()
+natural_abovetop_clean = natural_abovetop['Chl-a(mg/m2)'].dropna()
+panels_abovetop_clean = panels_abovetop['Chl-a(mg/m2)'].dropna()
+
+# Perform t-tests
+t_statistic, p_value = stats.ttest_ind(natural_bottoms_clean, panels_bottoms_clean, equal_var=False)
 print("T-statistic:", t_statistic)
 print("P-value:", p_value)
-t_statistic, p_value = stats.ttest_ind(panels_middle['Chl-a(mg/m2)'],natural_middle['Chl-a(mg/m2)'],  equal_var=False)
+
+t_statistic, p_value = stats.ttest_ind(panels_middle_clean, natural_middle_clean, equal_var=False)
 print("T-statistic:", t_statistic)
 print("P-value:", p_value)
-t_statistic, p_value = stats.ttest_ind(panels_top['Chl-a(mg/m2)'],natural_top['Chl-a(mg/m2)'], equal_var=False)
+
+t_statistic, p_value = stats.ttest_ind(panels_top_clean, natural_top_clean, equal_var=False)
 print("T-statistic:", t_statistic)
 print("P-value:", p_value)
-t_statistic, p_value = stats.ttest_ind(panels_abovetop['Chl-a(mg/m2)'], natural_abovetop['Chl-a(mg/m2)'], equal_var=False)
+
+t_statistic, p_value = stats.ttest_ind(panels_abovetop_clean, natural_abovetop_clean, equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+
+# %%
+# Remove NaN values before performing t-tests
+natural_bottoms_clean = natural_bottoms['Fuco:chla'].dropna()
+panels_bottoms_clean = panels_bottoms['Fuco:chla'].dropna()
+natural_middle_clean = natural_middle['Fuco:chla'].dropna()
+panels_middle_clean = panels_middle['Fuco:chla'].dropna()
+natural_top_clean = natural_top['Fuco:chla'].dropna()
+panels_top_clean = panels_top['Fuco:chla'].dropna()
+natural_abovetop_clean = natural_abovetop['Fuco:chla'].dropna()
+panels_abovetop_clean = panels_abovetop['Fuco:chla'].dropna()
+
+# Perform t-tests
+t_statistic, p_value = stats.ttest_ind(natural_bottoms_clean, panels_bottoms_clean, equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+
+t_statistic, p_value = stats.ttest_ind(panels_middle_clean, natural_middle_clean, equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+
+t_statistic, p_value = stats.ttest_ind(panels_top_clean, natural_top_clean, equal_var=False)
+print("T-statistic:", t_statistic)
+print("P-value:", p_value)
+
+t_statistic, p_value = stats.ttest_ind(panels_abovetop_clean, natural_abovetop_clean, equal_var=False)
 print("T-statistic:", t_statistic)
 print("P-value:", p_value)
 # %% OBSERVATIONS BY CORE SECTIONS
@@ -1596,59 +1794,21 @@ trios_all_T
 
 # %% Prepare datasets linear regression HI
 ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress")
-ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ln_regress")
+ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\ln_regress_onlybot")
 
 ln_chla_spectra = pd.concat([samp_array, idx_array], axis=1)
 ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
                             axis=1)
-ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_add.csv")
+ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_new.csv")
 
 ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_add.csv")
+ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_new.csv")
 
 ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_add.csv")
+ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_new.csv")
 
 ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
-ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_add.csv")
-
-
-# # %% Prepare datasets linear regression STS refl
-# ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
-# ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
-#
-# ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_refl], axis=1)
-# # ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
-# #                             axis=1)
-# ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_STS_refl.csv")
-#
-# # ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# # ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_refl.csv")
-# #
-# # ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# # ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_refl.csv")
-# #
-# # ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
-# # ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_refl.csv")
-#
-# # %% Prepare datasets linear regression STS trans
-# ln_folder_in = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing")
-# ln_folder_out = Path(r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\STS_processing\ln_regress")
-#
-# ln_chla_spectra = pd.concat([samp_array_STS, idx_array_STS_trans], axis=1)
-# # ln_chla_spectra = pd.concat([ln_chla_spectra, np.log(ln_chla_spectra['Chl-a(mg/m2)']).rename('logChl-a(mg/m2)')],
-# #                             axis=1)
-# ln_chla_spectra.to_csv(ln_folder_out / "ln_chla_idx_trans.csv")
-#
-# # ln_dddt_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# # ln_dddt_spectra.to_csv(ln_folder_out / "ln_dddt_idx_trans.csv")
-# #
-# # ln_pcsc_spectra = pd.concat([samp_array_acp, idx_array_acp], axis=1)
-# # ln_pcsc_spectra.to_csv(ln_folder_out / "ln_pcsc_idx_trans.csv")
-# #
-# # ln_fuc_spectra = pd.concat([samp_array_fuc, idx_array_fuc], axis=1)
-# # ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_trans.csv")
-#
+ln_fuc_spectra.to_csv(ln_folder_out / "ln_fuc_idx_new.csv")
 
 
 # %% Prepare datasets RFM
