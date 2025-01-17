@@ -5,25 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/UHI/UHI_functions.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/xarray_imp.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/regression/linear_regress_onlybot.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/Nuyina_ant.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/UHI/UHI_processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/UHI/UHI_processing.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_imp/envi_spectra_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_spectra_ASCII_imp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/diversity/func_div_map_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/func_div_map_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/linear_regress.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/linear_regress.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/linear_regress_integrated.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/linear_regress_integrated.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/regress_func.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/regress_func.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/regression/regress_img_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/regression/regress_img_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/ANOVA.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/ANOVA.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/dataset_CE18_19.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/dataset_CE18_19.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/dataset_CE18_19_integrated.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/dataset_CE18_19_integrated.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/plot_spectra.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/plotting/plot_spectra.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SYM.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SYM.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SYM.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SYM.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -807,7 +789,9 @@
       <workItem from="1736899620478" duration="871000" />
       <workItem from="1736996760798" duration="132000" />
       <workItem from="1737002825920" duration="242000" />
-      <workItem from="1737003374200" duration="2452000" />
+      <workItem from="1737003374200" duration="2889000" />
+      <workItem from="1737006398180" duration="344000" />
+      <workItem from="1737075881313" duration="919000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -1152,7 +1136,7 @@
       <option name="project" value="LOCAL" />
       <updated>1687743606527</updated>
     </task>
-    <option name="localTasksCounter" value="71" />
+    <option name="localTasksCounter" value="72" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
