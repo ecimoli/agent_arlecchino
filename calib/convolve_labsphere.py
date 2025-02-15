@@ -13,7 +13,7 @@ Created on Tue Oct 23 10:21:57 2018
 #version:       
 
 #change:        05/05/2021: Arko - New calibration file (explicit lamp settings)
-                06/05/2021: Arko - Radiance unit conversion in scripts + optimisation of output
+                06/05/2021: Arko - Radiance unit conversion in project_scripts + optimisation of output
 """
 from pathlib import Path
 import time

@@ -11,7 +11,6 @@ input_folder = folder containing input datasets
 by Emiliano Cimoli @EC_lambda
 '''
 
-
 import pandas as pd
 import matplotlib.pyplot as plt
 from dask.distributed import Client

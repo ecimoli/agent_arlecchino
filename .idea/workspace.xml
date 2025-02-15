@@ -5,7 +5,28 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
+      <change afterPath="$PROJECT_DIR$/calib/caligeo_batch.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/project_scripts/ArcWatch GoPro/biomass_count.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_TOUCAN_class.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/project_scripts/gypsum_track/normalize.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UHI/UHI_processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/UHI/UHI_processing.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/calib/convolve_labsphere.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/convolve_labsphere.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/calib/spectral_convolution.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/spectral_convolution.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/ANOVA.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/FD_paper/ANOVA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/Nuyina_ant.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_ANT.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/correct_mask_FD.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/FD_paper/correct_mask_FD.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/dataset_CE18_19.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/dataset_CE18_19.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/dataset_CE18_19_integrated.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/dataset_CE18_19_integrated.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/explore_CE18_19.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/explore_CE18_19.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/explore_CE18_19_batch.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/explore_CE18_19_batch.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/panel_removal_CE19.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/panel_removal_CE19.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/plotting/correlation_matrix.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/correlation_matrix.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/plotting/dataframe.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/dataframe.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/plotting/pie_chart.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/pie_chart.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/plotting/plot_spectra.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/plot_spectra.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/scale_area_relationship.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/spatial_analysis.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,6 +44,12 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;ecimoli&quot;
+  }
+}</component>
   <component name="GitLabMergeRequestFiltersHistory">{
   &quot;lastFilter&quot;: {
     &quot;state&quot;: &quot;OPENED&quot;,
@@ -47,6 +74,12 @@
       <filtered-out-file-type name="COMMIT_BY_MESSAGE" />
     </file-type-list>
   </component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/ecimoli/H.S.S..git&quot;,
+    &quot;accountId&quot;: &quot;fc4a848d-410b-448e-b50a-715ae1df58d5&quot;
+  }
+}</component>
   <component name="MarkdownSettingsMigration">
     <option name="stateVersion" value="1" />
   </component>
@@ -73,7 +106,7 @@
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/diversity/FTD_upload&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/project_scripts/gypsum_track&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
@@ -91,18 +124,18 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\gypsum_track" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity\FTD_upload" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\CE_panels_work" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\Nuyina_Multispec" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression\RFM" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts\plotting" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\specidx" />
     </key>
   </component>
   <component name="RunManager" selected="Python.classification_stats">
@@ -792,6 +825,19 @@
       <workItem from="1737003374200" duration="2889000" />
       <workItem from="1737006398180" duration="344000" />
       <workItem from="1737075881313" duration="919000" />
+      <workItem from="1737083474611" duration="405000" />
+      <workItem from="1737165489515" duration="1195000" />
+      <workItem from="1737171787217" duration="22000" />
+      <workItem from="1738310725985" duration="615000" />
+      <workItem from="1738983725986" duration="3161000" />
+      <workItem from="1739230214687" duration="8772000" />
+      <workItem from="1739239437587" duration="4341000" />
+      <workItem from="1739243845205" duration="18029000" />
+      <workItem from="1739325831686" duration="2139000" />
+      <workItem from="1739409921498" duration="11642000" />
+      <workItem from="1739517573262" duration="959000" />
+      <workItem from="1739575381973" duration="4975000" />
+      <workItem from="1739593900219" duration="14817000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -1136,7 +1182,7 @@
       <option name="project" value="LOCAL" />
       <updated>1687743606527</updated>
     </task>
-    <option name="localTasksCounter" value="72" />
+    <option name="localTasksCounter" value="73" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -1167,7 +1213,7 @@
           <option name="timeStamp" value="1" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/scripts/explore_CE18_19.py</url>
+          <url>file://$PROJECT_DIR$/project_scripts/CE_panels_work/explore_CE18_19.py</url>
           <line>115</line>
           <option name="timeStamp" value="2" />
         </line-breakpoint>

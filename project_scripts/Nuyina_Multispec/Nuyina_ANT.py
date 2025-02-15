@@ -31,7 +31,7 @@ output_file_path_ant = out_dir / "ant_data_array.tif"
 #select the name of the enire dataset array (dataarray for now)
 output_file_path_toucan = out_dir / "toucan_data_array.tif"
 
-#%% import TOUCAN VIS
+#%% import TOUCAN VIS per time stamp and create a multispectral image
 # Define the base directory containing the Band subdirectories
 base_dir = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\TOUCAN_2024-02-27_12-22-31")
 
@@ -49,35 +49,36 @@ for sub_dir in base_dir.iterdir():
             positional_files_dict[i].append(file)
             print(f"Added {file} to position {i} list")
 
-# Access the first list of files
-first_position_files = positional_files_dict[1]
+# Loop through each position in the dictionary
+for position, files in positional_files_dict.items():
+    # Filter out files that are not .jpg
+    png_files = [file for file in files if file.suffix == '.jpg']
 
- # Filter out files that are not .jpg
-png_files = [file for file in first_position_files if file.suffix == '.jpg']
+    # Initialize a list to hold the DataArrays
+    data_arrays = []
 
-# Initialize a list to hold the DataArrays
-data_arrays = []
+    for png_file in png_files:
+        data_array = rioxarray.open_rasterio(png_file)
+        # Collapse the first dimension
+        collapsed_data_array = data_array.mean(dim=data_array.dims[0])
 
-for png_file in png_files:
-    data_array = rioxarray.open_rasterio(png_file)
-    # Collapse the first dimension
-    collapsed_data_array = data_array.mean(dim=data_array.dims[0])
+        # Mask out values equal to 0 and drop all-NaN slices in 'x' and 'y' dimensions
+        cropped_data_array = collapsed_data_array.where(collapsed_data_array != 0).dropna(dim='x', how='all').dropna(
+            dim='y', how='all')
 
-    # Mask out values equal to 0 and drop all-NaN slices in 'x' and 'y' dimensions
-    cropped_data_array = collapsed_data_array.where(collapsed_data_array != 0).dropna(dim='x', how='all').dropna(
-        dim='y', how='all')
+        data_arrays.append(cropped_data_array)
 
-    data_arrays.append(cropped_data_array)
+    # Assuming data_arrays contains your collapsed DataArray objects
+    stacked_data_array = xr.concat(data_arrays, dim='stacked_dim')
 
-# Assuming data_arrays contains your collapsed DataArray objects
-stacked_data_array = xr.concat(data_arrays, dim='stacked_dim')
+    # Optional: Assign coordinates to the new dimension for better tracking
+    toucan_data_array = stacked_data_array.assign_coords(stacked_dim=range(len(data_arrays)))
 
-# Optional: Assign coordinates to the new dimension for better tracking
-toucan_data_array = stacked_data_array.assign_coords(stacked_dim=range(len(data_arrays)))
-
-# Export the DataArray as a GeoTIFF file
-toucan_data_array.rio.to_raster(output_file_path_toucan, driver='GTiff')
-
+    # Define the output file path for each file, keeping the original file name
+    for png_file in png_files:
+        output_file_path_toucan = out_dir / f"{png_file.stem}_toucan.tif"
+        # Export the DataArray as a GeoTIFF file
+        toucan_data_array.rio.to_raster(output_file_path_toucan, driver='GTiff')
 
 #%% import ANT SWIR
 
@@ -125,6 +126,23 @@ stacked_data_array = xr.concat(data_arrays, dim='stacked_dim')
 ant_data_array = stacked_data_array.assign_coords(stacked_dim=range(len(data_arrays)))
 
 ant_data_array.rio.to_raster(output_file_path_ant, driver='GTiff')
+
+
+#%% apply index
+
+# Select the bands (assuming 0-based indexing)
+band3 = ant_data_array.isel(stacked_dim=3)
+band6 = ant_data_array.isel(stacked_dim=6)
+
+# Compute NDWI
+ndwi = (band3 - band6) / (band3 + band6)
+
+# Plot the NDWI
+plt.imshow(ndwi, cmap='RdYlGn')
+plt.title('NDWI')
+plt.axis('off')
+plt.colorbar()
+plt.show()
 
 #%% k-means
 
@@ -175,7 +193,6 @@ plt.axis('off')
 plt.colorbar()
 plt.show()
 #%% merge VIS and SWIR data
-
 
 # Assuming stacked_data_array is your DataArray with the 'stacked_dim' dimension
 # Select three images for R, G, B channels (replace 0, 1, 2 with your chosen indices)

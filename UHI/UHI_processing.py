@@ -16,6 +16,16 @@ from sklearn.decomposition import PCA
 from scipy.signal import savgol_filter
 
 #%%
+def create_dirs(path):
+    """Create directories if they do not exist."""
+    if not os.path.exists(os.path.dirname(path)):
+        try:
+            os.makedirs(os.path.dirname(path))
+        except OSError as exc:  # Guard against race condition
+            if exc.errno != errno.EEXIST:
+                raise
+
+#%%
 # KEEP h5 files in separate folders based on surveys.
 # also limite the number or size of files in one folder because this will create problems with processing
 # e.g., if the files altogether are over approx 10 GB then python internal memory will not be enough
@@ -128,6 +138,72 @@ X_all = X_all[:, :, wavelength_mask]
 # Update the img_bands array to include only the selected bands
 wvl_L1 = wvl_L1[wavelength_mask]
 
+
+#%% Image composite
+# Define the target wavelengths
+wv_blue = 479.771240
+wv_green = 555.051880
+wv_red = 622.934082
+
+# Function to find the nearest index for a given wavelength
+def find_nearest(wavelengths, target_wavelength):
+    index = (np.abs(wavelengths - target_wavelength)).argmin()
+    return index
+
+# Assuming wvl_L1 contains the wavelengths corresponding to the bands in X_all
+ind_blue = find_nearest(wvl_L1, wv_blue)
+ind_green = find_nearest(wvl_L1, wv_green)
+ind_red = find_nearest(wvl_L1, wv_red)
+
+# Extract the bands from X_all
+band_blue = X_all[:, :, ind_blue]
+band_green = X_all[:, :, ind_green]
+band_red = X_all[:, :, ind_red]
+
+# Normalize the bands to the range [0, 1]
+band_blue_norm = (band_blue - band_blue.min()) / (band_blue.max() - band_blue.min())
+band_green_norm = (band_green - band_green.min()) / (band_green.max() - band_green.min())
+band_red_norm = (band_red - band_red.min()) / (band_red.max() - band_red.min())
+
+# Stack the bands to create an RGB image
+rgb_image = np.stack((band_red_norm, band_green_norm, band_blue_norm), axis=-1)
+
+# Plot the composite image and histograms
+fig, axes = plt.subplots(2, 2, figsize=(20, 20))
+
+# Plot the composite image
+axes[0, 0].imshow(rgb_image)
+axes[0, 0].set_title('Composite RGB Image')
+axes[0, 0].axis('off')
+
+# Plot the histograms of normalized bands
+axes[0, 1].hist(band_blue_norm.ravel(), bins=256, color='blue', alpha=0.5, label='Blue Band')
+axes[0, 1].hist(band_green_norm.ravel(), bins=256, color='green', alpha=0.5, label='Green Band')
+axes[0, 1].hist(band_red_norm.ravel(), bins=256, color='red', alpha=0.5, label='Red Band')
+axes[0, 1].set_title('Histograms of Normalized RGB Bands')
+axes[0, 1].set_xlabel('Normalized Value')
+axes[0, 1].set_ylabel('Frequency')
+axes[0, 1].legend()
+
+# Plot the histograms of non-normalized bands
+axes[1, 0].hist(band_blue.ravel(), bins=256, color='blue', alpha=0.5, label='Blue Band')
+axes[1, 0].hist(band_green.ravel(), bins=256, color='green', alpha=0.5, label='Green Band')
+axes[1, 0].hist(band_red.ravel(), bins=256, color='red', alpha=0.5, label='Red Band')
+axes[1, 0].set_title('Histograms of Non-Normalized RGB Bands')
+axes[1, 0].set_xlabel('Value')
+axes[1, 0].set_ylabel('Frequency')
+axes[1, 0].legend()
+
+# Plot the combined histogram of all pixels from the three bands
+all_pixels = np.concatenate((band_blue.ravel(), band_green.ravel(), band_red.ravel()))
+axes[1, 1].hist(all_pixels, bins=256, color='gray', alpha=0.5)
+axes[1, 1].set_title('Combined Histogram of All Pixels')
+axes[1, 1].set_xlabel('Value')
+axes[1, 1].set_ylabel('Frequency')
+
+plt.tight_layout()
+plt.show()
+
 #%% Find max and normalize
 ## Extract the 2D slice at the third dimension position 138
 slice_2d = X_all[:, :, 90]
@@ -194,10 +270,69 @@ X_all_smooth = savgol_filter(X_all, window_length=window_length, polyorder=polyo
 # show a smoothed example
 plt.figure()
 plt.plot(X_all_smooth[10, 10, :])
-plt.plot(X_all_smooth[10, 10, :])
+plt.plot(X_all[10, 10, :])
 X_all = X_all_smooth
 
-#%%
+
+
+#%% PCA on concatenated images
+
+
+# Reshape X_all to 2D
+data_2d = X_all.reshape(X_all.shape[0] * X_all.shape[1], -1)
+
+n_components = None  # Number of principal components you want to keep
+pca = PCA(n_components=n_components)
+principal_components = pca.fit_transform(data_2d)
+
+# Access explained variance and principal components
+explained_variance_ratio = pca.explained_variance_ratio_
+components = pca.components_
+
+# Project your data onto the principal components
+projected_data = pca.inverse_transform(principal_components)
+
+# Reshape the projected data back to the original shape
+projected_data_3d = projected_data.reshape(X_all.shape[0], X_all.shape[1], X_all.shape[2])
+
+print('Relative variance in principal components:', explained_variance_ratio)
+
+# Plot the second, third, and fourth principal components
+num_columns_to_plot = 4  # Set 'x' to the number of columns you want to plot
+fig, ax = plt.subplots(figsize=(8, 6))
+
+for i in range(0, num_columns_to_plot + 1):
+    column_data = principal_components[:, i]
+    ax.plot(column_data, label=f'Column {i + 1}')
+
+ax.set_xlabel('Data Point Index')
+ax.set_ylabel('Value')
+ax.set_title(f'Line Plots of Second, Third, and Fourth Principal Components')
+ax.legend()
+plt.grid(True)
+plt.show()
+
+#%% plot components
+
+# Extract the first four layers from projected_data_3d across the third dimension
+layers_to_plot = [projected_data_3d[:, :, i] for i in range(7)]
+
+# Create a figure with four subplots
+fig, axes = plt.subplots(1, 4, figsize=(20, 5))
+
+# Plot each layer in a separate subplot
+for i, ax in enumerate(axes):
+    layer_data = layers_to_plot[i]
+    im = ax.imshow(layer_data, cmap='viridis', vmin=-0.1, vmax=0.1)
+    ax.set_title(f'Layer {i + 1}')
+    ax.axis('off')
+    # fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+
+plt.tight_layout()
+plt.show()
+
+#%% old garbage previous code
+
 envi_L1 = os.path.join(im_name_L1 + '.hdr')
 envi.save_image(envi_L1, X_all, dtype=np.float32, force=True)
 ###################################
@@ -353,62 +488,3 @@ fig_path_L1 = os.path.join(resdir_L1, '_' + str(i) + '_' + im_name_L1 + '_L1_som
 create_dirs(fig_path_L1)
 plt.savefig(fig_path_L1, dpi=200)
 bplt.show()
-
-
-#%% PCA on concatenated images
-# # Transpose the smoothed array to match the desired dimensions
-# X_all = X_all_smooth.transpose(2, 0, 1)
-
-# Reshape X_all to 2D
-data_2d = X_all.reshape(X_all.shape[0] * X_all.shape[1], -1)
-
-n_components = None  # Number of principal components you want to keep
-pca = PCA(n_components=n_components)
-principal_components = pca.fit_transform(data_2d)
-
-# Access explained variance and principal components
-explained_variance_ratio = pca.explained_variance_ratio_
-components = pca.components_
-
-# Project your data onto the principal components
-projected_data = pca.inverse_transform(principal_components)
-
-# Reshape the projected data back to the original shape
-projected_data_3d = projected_data.reshape(X_all.shape[0], X_all.shape[1], X_all.shape[2])
-
-print('Relative variance in principal components:', explained_variance_ratio)
-
-# Plot the second, third, and fourth principal components
-num_columns_to_plot = 4  # Set 'x' to the number of columns you want to plot
-fig, ax = plt.subplots(figsize=(8, 6))
-
-for i in range(0, num_columns_to_plot + 1):
-    column_data = principal_components[:, i]
-    ax.plot(column_data, label=f'Column {i + 1}')
-
-ax.set_xlabel('Data Point Index')
-ax.set_ylabel('Value')
-ax.set_title(f'Line Plots of Second, Third, and Fourth Principal Components')
-ax.legend()
-plt.grid(True)
-plt.show()
-
-#%% plot components
-
-# Extract the first four layers from projected_data_3d across the third dimension
-layers_to_plot = [projected_data_3d[:, :, i] for i in range(7)]
-
-# Create a figure with four subplots
-fig, axes = plt.subplots(1, 4, figsize=(20, 5))
-
-# Plot each layer in a separate subplot
-for i, ax in enumerate(axes):
-    layer_data = layers_to_plot[i]
-    im = ax.imshow(layer_data, cmap='viridis', vmin=-0.1, vmax=0.1)
-    ax.set_title(f'Layer {i + 1}')
-    ax.axis('off')
-    # fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-
-plt.tight_layout()
-plt.show()
-
