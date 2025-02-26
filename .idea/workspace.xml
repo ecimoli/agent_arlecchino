@@ -5,28 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/calib/caligeo_batch.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/ArcWatch GoPro/biomass_count.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_TOUCAN_class.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/gypsum_track/normalize.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/UHI/UHI_processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/UHI/UHI_processing.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/calib/convolve_labsphere.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/convolve_labsphere.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/calib/spectral_convolution.py" beforeDir="false" afterPath="$PROJECT_DIR$/calib/spectral_convolution.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/ANOVA.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/FD_paper/ANOVA.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/Nuyina_ant.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_ANT.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/correct_mask_FD.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/FD_paper/correct_mask_FD.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/dataset_CE18_19.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/dataset_CE18_19.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/dataset_CE18_19_integrated.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/dataset_CE18_19_integrated.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/explore_CE18_19.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/explore_CE18_19.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/explore_CE18_19_batch.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/explore_CE18_19_batch.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/panel_removal_CE19.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/panel_removal_CE19.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/correlation_matrix.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/correlation_matrix.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/dataframe.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/dataframe.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/pie_chart.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/pie_chart.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/plot_spectra.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/plot_spectra.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/plotting/scale_area_relationship.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/plotting/scale_area_relationship.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/spatial_analysis.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/ArcWatch GoPro/biomass_count.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/ArcWatch GoPro/biomass_count.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_TOUCAN_class.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_TOUCAN_class.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -103,6 +85,7 @@
     &quot;Python.hyperspec_idx_apply_SYM.executor&quot;: &quot;Run&quot;,
     &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
@@ -290,8 +273,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-1d06a55b98c1-0b3e54e931b4-JavaScript-PY-241.18034.82" />
-        <option value="bundled-python-sdk-975db3bf15a3-2767605e8bc2-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-241.18034.82" />
+        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-PY-243.24978.54" />
+        <option value="bundled-python-sdk-91e3b7efe1d4-466328ff949b-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-243.24978.54" />
       </set>
     </attachedChunks>
   </component>
@@ -838,6 +821,14 @@
       <workItem from="1739517573262" duration="959000" />
       <workItem from="1739575381973" duration="4975000" />
       <workItem from="1739593900219" duration="14817000" />
+      <workItem from="1739626695716" duration="63000" />
+      <workItem from="1739749966701" duration="770000" />
+      <workItem from="1739750848408" duration="12425000" />
+      <workItem from="1739837147266" duration="802000" />
+      <workItem from="1739838664813" duration="8301000" />
+      <workItem from="1739860140704" duration="6526000" />
+      <workItem from="1740180134029" duration="985000" />
+      <workItem from="1740186402878" duration="18245000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -1182,7 +1173,7 @@
       <option name="project" value="LOCAL" />
       <updated>1687743606527</updated>
     </task>
-    <option name="localTasksCounter" value="73" />
+    <option name="localTasksCounter" value="74" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

@@ -16,6 +16,7 @@ from collections import defaultdict
 import rioxarray
 import xarray as xr
 import os
+import pandas as pd
 
 # %% Set directories prepare file
 # select folder with traits GeoTIFF data
@@ -187,8 +188,9 @@ plt.close()
 
 #%% loop through all images and extract fractional cover per date - time and place in an excel file
 # Define the output directories
-out_dir = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\out")
-out_img = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\img")
+
+out_dir = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\out_stacked")
+out_img = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\img_jpg")
 
 # Retrieve all TIFF files from the output directory
 tiff_files = sorted(out_dir.glob("*.tif"))
@@ -218,9 +220,12 @@ for tiff_file in tiff_files:
     flat_data = data_array.values.reshape((data_array.shape[0], -1)).T
     classified_image = kmeans.predict(flat_data).reshape(data_array.shape[1], data_array.shape[2])
 
+    # Crop the classified image at the edges (adjust the crop dimensions as needed)
+    cropped_classified_image = classified_image[90:-90, 90:-90]
+
     # Calculate counts and total_pixels
-    counts = np.bincount(classified_image.flatten())
-    total_pixels = classified_image.size
+    counts = np.bincount(cropped_classified_image.flatten())
+    total_pixels = cropped_classified_image.size
 
     # Calculate the percentage of pixels for each class
     percentages = (counts / total_pixels) * 100
@@ -229,14 +234,42 @@ for tiff_file in tiff_files:
     for i, class_name in enumerate(["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]):
         percentage_data[class_name].append(percentages[sorted_indices[i]])
 
+    # Plot the composite image and the classification result side by side
+    fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+
+    # Plot the composite image
+    axes[0].imshow(composite_image)
+    axes[0].set_title('Composite Image (Bands 2, 4, 7)')
+    axes[0].axis('off')
+
+    # Plot the classification result
+    im = axes[1].imshow(cropped_classified_image, cmap=mcolors.ListedColormap(colors))
+    axes[1].set_title('ISO Data Classification (4 Classes)')
+    axes[1].axis('off')
+
+    # Add legend overlaying the image
+    legend = plt.legend(handles=class_patches, loc='upper right', bbox_to_anchor=(1, 1), fontsize='small', fancybox=True, framealpha=0.7)
+    axes[1].add_artist(legend)
+
+    plt.tight_layout()
+
+    # Save the figure as a JPG file
+    output_image_path = out_img / f"{tiff_file.stem}_classification_result.jpg"
+    plt.savefig(output_image_path, format='jpg', dpi=300)
+
+    plt.close()
+
+# Extract the numeric part from the base_dir folder name
+numeric_part = ''.join(filter(str.isdigit, base_dir.name))
+
 # Create a DataFrame from the percentage data
 df = pd.DataFrame(percentage_data, index=[tiff_file.stem[:21] for tiff_file in tiff_files])
 
 # Transpose the DataFrame to have classes as rows and file names as columns
 df = df.T
 
-# Save the DataFrame to an Excel file in the out_img directory
-output_excel_path = out_img / "classification_percentages.xlsx"
+# Save the DataFrame to an Excel file in the out_img directory with the numeric part in the file name
+output_excel_path = out_img / f"classification_percentages_{numeric_part}.xlsx"
 df.to_excel(output_excel_path)
 
 # Print the DataFrame
