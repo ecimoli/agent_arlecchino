@@ -4,11 +4,17 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 # Define the folder path
-folder_path = r'F:\GOPRO\station_2'
+
+folder_path = r'D:\GOPRO\station_9'
+
 output_folder = os.path.join(folder_path, 'output')
 
 # Create the output folder if it doesn't exist
 os.makedirs(output_folder, exist_ok=True)
+
+# Set the filter and flagging threshold
+threshold_value = 80 # Change this value as needed
+flagging_percentage = 2  # Change this value as needed
 
 # List to store results
 results = []
@@ -46,23 +52,26 @@ for root, dirs, files in os.walk(folder_path):
             hist_green = cv2.calcHist([green_channel], [0], None, [256], [0, 256])
             hist_red = cv2.calcHist([red_channel], [0], None, [256], [0, 256])
 
-            # Count the pixels with values less than 100 in the green channel
-            pixel_count = int(hist_green[:120].sum())
+            # Count the pixels with values less than the threshold in the green channel
+            pixel_count = int(hist_green[:threshold_value].sum())
 
-            # Calculate the percentage of pixels with values less than 100
+            # Calculate the percentage of pixels with values less than the threshold
             total_pixels_image = image.shape[0] * image.shape[1]
             pixel_percentage = (pixel_count / total_pixels_image) * 100
 
-            # Update summary variables
-            total_images += 1
-            total_pixels_below_threshold += pixel_count
-            total_pixels += total_pixels_image
+            # Flag if the image has more than the flagging percentage coverage
+            flag = pixel_percentage > flagging_percentage
 
             # Store the result
-            results.append({'File Name': file_path, 'Pixel Count < 100': pixel_count, 'Pixel Percentage < 100': pixel_percentage})
+            results.append({
+                'File Name': file_path,
+                'Pixel Count < Threshold': pixel_count,
+                'Pixel Percentage < Threshold': pixel_percentage,
+                'Flag': flag
+            })
 
             # Inform the user
-            print(f'Processed {file_path}: {pixel_count} pixels with value < 120 ({pixel_percentage:.2f}%)')
+            print(f'Processed {file_path}: {pixel_count} pixels with value < {threshold_value} ({pixel_percentage:.2f}%)')
 
             # Save the figure
             plt.figure(figsize=(15, 10))
@@ -73,13 +82,13 @@ for root, dirs, files in os.walk(folder_path):
             plt.title('Green Channel Image')
             plt.axis('off')
 
-            # Display the pixels counted with value < 100
-            mask = green_channel < 120
+            # Display the pixels counted with value < threshold
+            mask = green_channel < threshold_value
             masked_image = green_channel.copy()
             masked_image[~mask] = 0
             plt.subplot(2, 2, 2)
             plt.imshow(masked_image, cmap='gray')
-            plt.title('Pixels with Value < 100')
+            plt.title(f'Pixels with Value < {threshold_value}')
             plt.axis('off')
 
             # Display the histograms
@@ -87,11 +96,14 @@ for root, dirs, files in os.walk(folder_path):
             plt.plot(hist_blue, color='blue', label='Blue Channel')
             plt.plot(hist_green, color='green', label='Green Channel')
             plt.plot(hist_red, color='red', label='Red Channel')
-            plt.axvline(x=120, color='black', linestyle='--', label='Threshold')
+            plt.axvline(x=threshold_value, color='black', linestyle='--', label='Threshold')
             plt.title('Histogram')
             plt.xlabel('Pixel Value')
             plt.ylabel('Frequency')
             plt.legend()
+
+            # Add the percentage text to the image
+            plt.figtext(0.5, 0.01, f'Pixel Percentage < {threshold_value}: {pixel_percentage:.2f}%', ha='center', fontsize=12)
 
             # Save the figure
             output_file_path = os.path.join(output_folder, f'{os.path.splitext(file)[0]}_output.png')
@@ -108,23 +120,51 @@ excel_output_file_path = os.path.join(folder_path, 'pixel_counts.xlsx')
 # Save the results to an Excel file
 df.to_excel(excel_output_file_path, index=False)
 
-# Calculate the total percentage
-total_percentage = (total_pixels_below_threshold / total_pixels) * 100
+# Filter out flagged images for the summary
+df_filtered = df[df['Flag'] == False]
 
-# Create a summary DataFrame
-summary_data = {
-    'Total Images Processed': [total_images],
-    'Total Pixels Below Threshold': [f'{total_pixels_below_threshold:.2e}'],
-    'Total Pixels': [f'{total_pixels:.2e}'],
-    'Total Percentage Below Threshold': [total_percentage]
+# Calculate the total percentage for non-flagged images
+total_images_filtered = df_filtered.shape[0]
+total_pixels_below_threshold_filtered = df_filtered['Pixel Count < Threshold'].sum()
+total_pixels_filtered = total_images_filtered * total_pixels_image
+total_percentage_filtered = (total_pixels_below_threshold_filtered / total_pixels_filtered) * 100
+
+# Create a summary DataFrame for non-flagged images
+summary_data_filtered = {
+    'Total Images Processed': [total_images_filtered],
+    'Total Pixels Below Threshold': [f'{total_pixels_below_threshold_filtered:.2e}'],
+    'Total Pixels': [f'{total_pixels_filtered:.2e}'],
+    'Total Percentage Below Threshold': [total_percentage_filtered]
 }
-summary_df = pd.DataFrame(summary_data)
+summary_df_filtered = pd.DataFrame(summary_data_filtered)
 
-# Define the summary Excel file path
-summary_excel_output_file_path = os.path.join(folder_path, 'summary_pixel_counts.xlsx')
+# Define the summary Excel file path for non-flagged images
+summary_excel_output_file_path_filtered = os.path.join(folder_path, 'summary_pixel_counts_filtered.xlsx')
 
-# Save the summary to an Excel file
-summary_df.to_excel(summary_excel_output_file_path, index=False)
+# Save the summary for non-flagged images to an Excel file
+summary_df_filtered.to_excel(summary_excel_output_file_path_filtered, index=False)
+
+# Create a summary DataFrame for flagged images
+flagged_df = df[df['Flag'] == True]
+total_images_flagged = flagged_df.shape[0]
+total_pixels_below_threshold_flagged = flagged_df['Pixel Count < Threshold'].sum()
+total_pixels_flagged = total_images_flagged * total_pixels_image
+total_percentage_flagged = (total_pixels_below_threshold_flagged / total_pixels_flagged) * 100
+
+summary_data_flagged = {
+    'Total Images Processed': [total_images_flagged],
+    'Total Pixels Below Threshold': [f'{total_pixels_below_threshold_flagged:.2e}'],
+    'Total Pixels': [f'{total_pixels_flagged:.2e}'],
+    'Total Percentage Below Threshold': [total_percentage_flagged]
+}
+summary_df_flagged = pd.DataFrame(summary_data_flagged)
+
+# Define the summary Excel file path for flagged images
+summary_excel_output_file_path_flagged = os.path.join(folder_path, 'summary_pixel_counts_flagged.xlsx')
+
+# Save the summary for flagged images to an Excel file
+summary_df_flagged.to_excel(summary_excel_output_file_path_flagged, index=False)
 
 print(f'Results saved to {excel_output_file_path}')
-print(f'Summary saved to {summary_excel_output_file_path}')
+print(f'Summary for non-flagged images saved to {summary_excel_output_file_path_filtered}')
+print(f'Summary for flagged images saved to {summary_excel_output_file_path_flagged}')

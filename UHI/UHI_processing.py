@@ -1,17 +1,3 @@
-#!/usr/bin/env python3.6
-# -*- coding: utf-8 -*-
-import glob
-import gc
-gc.collect()
-from pathlib import Path
-import sys, os
-import h5py
-# import plotly.express as px
-import matplotlib.pyplot as plt
-import numpy as np
-import seaborn as sns
-import spectral.io.envi as envi
-sns.axes_style('whitegrid');
 import glob
 import gc
 gc.collect()
@@ -26,22 +12,15 @@ from sklearn.decomposition import PCA
 from scipy.signal import savgol_filter
 from collections import defaultdict
 
-#%%
-def create_dirs(path):
-    """Create directories if they do not exist."""
-    if not os.path.exists(os.path.dirname(path)):
-        try:
-            os.makedirs(os.path.dirname(path))
-        except OSError as exc:  # Guard against race condition
-            if exc.errno != errno.EEXIST:
-                raise
+# Set normalization option
+Normalization = 'No'  # Set to 'No' if normalization is not required
 
 #%%
 # KEEP h5 files in separate folders based on surveys.
 # also limit the number or size of files in one folder because this will create problems with processing
 # e.g., if the files altogether are over approx 10 GB then python internal memory will not be enough
 # this is wherever this script is located
-CODE_DIR_L1 = Path(r"E:\UHI\UHI_station_1")
+CODE_DIR_L1 = Path(r"D:\UHI\UHI_station_1")
 print(CODE_DIR_L1)
 
 # UHI_list = glob.glob(CODE_DIR_L1+'/*.h5') # use this in Linux
@@ -90,6 +69,11 @@ for group_key, group_files in file_groups.items():
         # integrates radiance over spectra and plots it
         B_L1 = np.trapz(X, wvl_L1, axis=2)  # this uses trapezoidal integration
         # B_L1 = np.sum(X, axis=2) # this just sums
+
+        if Normalization == 'Yes':
+            # Normalize the data
+            X_max = np.max(X)
+            X = X / X_max
 
         if X_all is None:
             X_all = X
@@ -171,7 +155,7 @@ for group_key, group_files in file_groups.items():
 
     axes[0, 1].plot(wvl_L1, SomeSpectra)
     axes[0, 1].set_xlabel('Wavelengths in nm')
-    axes[0, 1].set_ylabel('Radiance')
+    axes[0, 1].set_ylabel('Normalized Radiance' if Normalization == 'Yes' else 'Radiance')
     axes[0, 1].set_title('Some Spectra Examples')
 
     # Plot the composite image
@@ -210,63 +194,6 @@ for group_key, group_files in file_groups.items():
     plt.savefig(fig_path_L1, dpi=200)
     plt.show()
     plt.close()
-
-#%% Find max and normalize
-## Extract the 2D slice at the third dimension position 138
-slice_2d = X_all[:, :, 90]
-
-# Find the coordinates of the maximum value in the 2D slice
-max_coords = np.unravel_index(np.argmax(slice_2d, axis=None), slice_2d.shape)
-
-# Extract the entire vector from X_all corresponding to these coordinates
-max_vector = X_all[max_coords[0], max_coords[1], :]
-
-# Plot the extracted vector
-plt.figure()
-plt.plot(max_vector)
-plt.xlabel('Wavelength Index')
-plt.ylabel('Value')
-plt.title('Max Vector from X\_all at Position 138')
-plt.grid(True)
-plt.show()
-
-# Normalize the entire X_all array by the max vector
-X_all_normalized = X_all / max_vector
-
-
-# Extract some example vectors from X_all over the third dimension
-example_indices = [(10, 10), (20, 20), (30, 30)]  # Example coordinates
-example_vectors_original = [X_all[i, j, :] for i, j in example_indices]
-example_vectors_normalized = [X_all_normalized[i, j, :] for i, j in example_indices]
-
-# Create a figure with two subplots
-fig, axes = plt.subplots(2, 1, figsize=(10, 8))
-
-# Plot the original vectors on the first subplot
-for idx, vector in enumerate(example_vectors_original):
-    axes[0].plot(vector, label=f'Original Vector at {example_indices[idx]}')
-axes[0].set_xlabel('Wavelength Index')
-axes[0].set_ylabel('Value')
-axes[0].set_title('Original Vectors from X_all')
-axes[0].legend()
-axes[0].grid(True)
-
-# Plot the normalized vectors on the second subplot
-for idx, vector in enumerate(example_vectors_normalized):
-    axes[1].plot(vector, label=f'Normalized Vector at {example_indices[idx]}')
-axes[1].set_xlabel('Wavelength Index')
-axes[1].set_ylabel('Value')
-axes[1].set_title('Normalized Vectors from X_all')
-axes[1].legend()
-axes[1].grid(True)
-
-# Show the plots
-plt.tight_layout()
-plt.show()
-
-X_all = X_all_normalized
-
-
 
 #%% PCA on concatenated images
 

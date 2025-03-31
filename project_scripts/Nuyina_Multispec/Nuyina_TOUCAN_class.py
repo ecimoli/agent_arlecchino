@@ -1,7 +1,6 @@
 
 '''
 Script to extract fractional coverage of sea ice from Nuyina's ant SWIR multispectral data
-
 by Emiliano Cimoli @EC_lambda
 '''
 
@@ -17,104 +16,81 @@ import rioxarray
 import xarray as xr
 import os
 import pandas as pd
+from pathlib import Path
+import warnings
+
+# Silence the NotGeoreferencedWarning by matching the warning message
+warnings.filterwarnings("ignore", message="Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.")
 
 # %% Set directories prepare file
-# select folder with traits GeoTIFF data
-in_dir = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant")
 
-# create output folder in case not existent
-if not os.path.exists(os.path.join(in_dir, 'out')):
-    os.mkdir(os.path.join(in_dir, 'out'))
+# Define the base directory containing the Band subdirectories
+base_dir = Path(r"D:\TOUCAN\TOUCAN\2024-03-22_12-40-10")
 
-# select folder and files names for the outputs
-out_dir = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\out_stacked")
-out_img = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\img_jpg")
-#select the name of the enire dataset array (dataarray for now)
+# Create output folders if they do not exist
+out_dir = base_dir / "out_stacked"
+out_img = base_dir / "img_jpg"
+out_dir.mkdir(parents=True, exist_ok=True)
+out_img.mkdir(parents=True, exist_ok=True)
+
+# Select the name of the entire dataset array (dataarray for now)
 output_file_path_toucan = out_dir / "toucan_data_array.tif"
 
-#%% import TOUCAN VIS
-# Define the base directory containing the Band subdirectories
-base_dir = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\TOUCAN_2024-02-27_12-22-31")
+#%% Train model KMEANS and perform class test for one image
 
-# Initialize a dictionary to hold lists of files for each position
-positional_files_dict = defaultdict(list)
+# Silence the NotGeoreferencedWarning by matching the warning message
+warnings.filterwarnings("ignore", message="Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.")
 
-# Loop through each directory within base_dir that starts with "Band"
-for sub_dir in base_dir.iterdir():
-    if sub_dir.is_dir() and sub_dir.name.startswith("Band"):
-        print(f"Processing {sub_dir.name}")
-        # Retrieve all .jpg files in the current subdirectory and sort them
-        jpg_files = sorted([file for file in sub_dir.iterdir() if file.suffix == '.jpg'], key=lambda x: x.name)
-        # Loop through each .jpg file and add it to its respective positional list
-        for i, file in enumerate(jpg_files):
-            positional_files_dict[i].append(file)
-            print(f"Added {file} to position {i} list")
+# Retrieve all TIFF files from the output directory
+tiff_files = sorted(out_dir.glob("*.tif"))
 
-# Loop through each position in the dictionary
-for position, files in positional_files_dict.items():
-    # Filter out files that are not .jpg
-    jpg_files = [file for file in files if file.suffix == '.jpg']
+# Select TIFF files from multiple ranges
+selected_tiff_files = tiff_files[0:50]
 
-    # Initialize a list to hold the DataArrays
-    data_arrays = []
+# Initialize a list to hold the flattened DataArrays
+flattened_data_arrays = []
 
-    for jpg_file in jpg_files:
-        data_array = rioxarray.open_rasterio(jpg_file)
-        # Collapse the first dimension
-        collapsed_data_array = data_array.mean(dim=data_array.dims[0])
-
-        # Mask out values equal to 0 and drop all-NaN slices in 'x' and 'y' dimensions
-        cropped_data_array = collapsed_data_array.where(collapsed_data_array != 0).dropna(dim='x', how='all').dropna(
-            dim='y', how='all')
-
-        data_arrays.append(cropped_data_array)
-
-    # Assuming data_arrays contains your collapsed DataArray objects
-    stacked_data_array = xr.concat(data_arrays, dim='stacked_dim')
-
-    # Optional: Assign coordinates to the new dimension for better tracking
-    toucan_data_array = stacked_data_array.assign_coords(stacked_dim=range(len(data_arrays)))
-
-    # Define the output file path for each file, keeping the first 21 characters of the original file name and adding TOUCAN_VNIR
-    for jpg_file in jpg_files:
-        output_file_path_toucan = out_dir / f"{jpg_file.stem[:21]}_TOUCAN_VNIR.tif"
-        # Check if the output file already exists
-        if output_file_path_toucan.exists():
-            print(f"File {output_file_path_toucan} already exists. Skipping.")
-            continue
-        # Export the DataArray as a GeoTIFF file
-        toucan_data_array.rio.to_raster(output_file_path_toucan, driver='GTiff')
-
-
-#%% compute general stats for the first X number of images in folder
-# Retrieve the first ten TIFF files from the output directory
-tiff_files = sorted(out_dir.glob("*.tif"))[:10]
-
-# Initialize a list to hold the DataArrays
-data_arrays = []
-
-# Open each of the first ten TIFF files as a DataArray and append to the list
-for tiff_file in tiff_files:
+# Open each selected TIFF file as a DataArray, fill NaNs, flatten it, and append to the list
+for tiff_file in selected_tiff_files:
     data_array = rioxarray.open_rasterio(tiff_file)
-    data_arrays.append(data_array)
 
-# Concatenate the DataArray objects along a new dimension
-stacked_data_array = xr.concat(data_arrays, dim='new_dim')
+    # Fill NaN values with neighboring values
+    data_array = data_array.ffill(dim='x').ffill(dim='y').bfill(dim='x').bfill(dim='y')
 
-# Flatten the concatenated data
-flat_data = stacked_data_array.values.reshape((stacked_data_array.shape[0], -1)).T
+    flattened_data = data_array.values.reshape((-1, data_array.shape[0]))
+    flattened_data_arrays.append(flattened_data)
+
+# Stack the flattened data arrays along a new dimension
+stacked_flattened_data = np.stack(flattened_data_arrays, axis=0)
+
+# Reshape the stacked data to the required format for KMeans
+flat_data = stacked_flattened_data.reshape((-1, stacked_flattened_data.shape[-1]))
 
 # Perform ISO data classification (KMeans with 4 clusters)
-kmeans = KMeans(n_clusters=4, random_state=0).fit(flat_data)
+kmeans = KMeans(n_clusters=4, n_init=1).fit(flat_data)
 
-#%% class test for 1 image
-# Define the output directory
+# Calculate the mean of each cluster center
+cluster_means = kmeans.cluster_centers_.mean(axis=1)
+
+# Sort the clusters by their mean values
+sorted_indices = np.argsort(cluster_means)
+
+# Assign class names based on the sorted order
+class_names = ["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]
+cluster_classes = {sorted_indices[i]: class_names[i] for i in range(4)}
+
+# Print the cluster classes
+for cluster_idx, class_name in cluster_classes.items():
+    print(f"Cluster {cluster_idx} is assigned to class '{class_name}'")
 
 # Get the first TIFF file from the output directory
-first_tiff_file = sorted(out_dir.glob("*.tif"))[0]
+first_tiff_file = sorted(out_dir.glob("*.tif"))[10]
 
 # Open the first TIFF file as a DataArray
 data_array = rioxarray.open_rasterio(first_tiff_file)
+
+# Fill NaN values with neighboring values
+data_array = data_array.ffill(dim='x').ffill(dim='y').bfill(dim='x').bfill(dim='y')
 
 # Select bands 2, 4, and 7 from the first dimension (adjusting for 0-based indexing)
 r_channel = data_array.isel(band=1)
@@ -129,36 +105,16 @@ b_channel = (b_channel - b_channel.min()) / (b_channel.max() - b_channel.min())
 # Stack the bands to create a composite image
 composite_image = np.stack([r_channel, g_channel, b_channel], axis=-1)
 
-# # Perform ISO data classification (KMeans with 4 clusters)
-# flat_data = data_array.values.reshape((data_array.shape[0], -1)).T
-# kmeans = KMeans(n_clusters=4, random_state=0).fit(flat_data)
-# classified_image = kmeans.labels_.reshape(data_array.shape[1], data_array.shape[2])
-# Perform ISO data classification using KMeans prediction (assuming kmeans is already trained)
+# Perform ISO data classification using KMeans prediction
 flat_data = data_array.values.reshape((data_array.shape[0], -1)).T
 classified_image = kmeans.predict(flat_data).reshape(data_array.shape[1], data_array.shape[2])
 
-# Calculate the mean of each cluster center
-cluster_means = kmeans.cluster_centers_.mean(axis=1)
-
-# Sort the clusters by their mean values
-sorted_indices = np.argsort(cluster_means)[::-1]
-
-# Assign class names based on the sorted order
-class_names = ["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]
-cluster_classes = {sorted_indices[i]: class_names[i] for i in range(4)}
-
-# Print the cluster classes
-for cluster_idx, class_name in cluster_classes.items():
-    print(f"Cluster {cluster_idx} is assigned to class '{class_name}'")
-
-# Define colors for each class
-colors = ['white', 'lightblue', 'darkgrey', 'blue']
-
 # Calculate counts and total_pixels
-counts = np.bincount(classified_image.flatten())
+counts = np.bincount(classified_image.flatten(), minlength=4)
 total_pixels = classified_image.size
 
-class_patches = [mpatches.Patch(color=colors[sorted_indices[i]], label=f'{class_names[i]}: {counts[sorted_indices[i]]} pixels ({counts[sorted_indices[i]] / total_pixels * 100:.2f}%)')
+# Create class patches for the legend
+class_patches = [mpatches.Patch(color=sorted_colors[i], label=f'{sorted_class_names[i]}: {counts[sorted_indices[i]]} pixels ({counts[sorted_indices[i]] / total_pixels * 100:.2f}%)')
                  for i in range(4)]
 
 # Plot the composite image and the classification result side by side
@@ -170,7 +126,7 @@ axes[0].set_title('Composite Image (Bands 2, 4, 7)')
 axes[0].axis('off')
 
 # Plot the classification result
-im = axes[1].imshow(classified_image, cmap=mcolors.ListedColormap(colors))
+im = axes[1].imshow(classified_image, cmap=mcolors.ListedColormap(sorted_colors))
 axes[1].set_title('ISO Data Classification (4 Classes)')
 axes[1].axis('off')
 
@@ -185,79 +141,101 @@ output_image_path = out_img / "classification_result.jpg"
 plt.savefig(output_image_path, format='jpg', dpi=300)
 
 plt.close()
-
-#%% loop through all images and extract fractional cover per date - time and place in an excel file
-# Define the output directories
-
-out_dir = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\out_stacked")
-out_img = Path(r"C:\Users\ecimoli\Dropbox\Sharing Groups\Nuyina_toucan_ant\img_jpg")
-
+#%% loop through all images and save classification results
 # Retrieve all TIFF files from the output directory
 tiff_files = sorted(out_dir.glob("*.tif"))
 
 # Initialize a dictionary to hold the percentage data
 percentage_data = {class_name: [] for class_name in ["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]}
 
-# Loop through each TIFF file
+# Define class names and colors
+class_names = ["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]
+colors = ['white', 'darkgrey', 'lightblue', 'blue']
+
+# Calculate the mean of each cluster center
+cluster_means = kmeans.cluster_centers_.mean(axis=1)
+
+# Sort the clusters by their mean values
+sorted_indices = np.argsort(cluster_means)[::-1]  # Reverse to have the highest mean first
+
+# Ensure the highest mean is "pure_snow" and the lowest is "water"
+sorted_class_names = [class_names[i] for i in sorted_indices]
+sorted_colors = [colors[i] for i in sorted_indices]
+
 for tiff_file in tiff_files:
-    # Open the TIFF file as a DataArray
-    data_array = rioxarray.open_rasterio(tiff_file)
+    try:
+        # Open the TIFF file as a DataArray
+        data_array = rioxarray.open_rasterio(tiff_file)
 
-    # Select bands 2, 4, and 7 from the first dimension (adjusting for 0-based indexing)
-    r_channel = data_array.isel(band=1)
-    g_channel = data_array.isel(band=3)
-    b_channel = data_array.isel(band=6)
+        # Fill NaN values with neighboring values
+        data_array = data_array.ffill(dim='x').ffill(dim='y').bfill(dim='x').bfill(dim='y')
 
-    # Normalize the bands to the range [0, 1]
-    r_channel = (r_channel - r_channel.min()) / (r_channel.max() - r_channel.min())
-    g_channel = (g_channel - g_channel.min()) / (g_channel.max() - g_channel.min())
-    b_channel = (b_channel - b_channel.min()) / (b_channel.max() - b_channel.min())
+        # Select bands 2, 4, and 7 from the first dimension (adjusting for 0-based indexing)
+        r_channel = data_array.isel(band=1)
+        g_channel = data_array.isel(band=3)
+        b_channel = data_array.isel(band=6)
 
-    # Stack the bands to create a composite image
-    composite_image = np.stack([r_channel, g_channel, b_channel], axis=-1)
+        # Normalize the bands to the range [0, 1]
+        r_channel = (r_channel - r_channel.min()) / (r_channel.max() - r_channel.min())
+        g_channel = (g_channel - g_channel.min()) / (g_channel.max() - g_channel.min())
+        b_channel = (b_channel - b_channel.min()) / (b_channel.max() - b_channel.min())
 
-    # Perform ISO data classification using KMeans prediction (assuming kmeans is already trained)
-    flat_data = data_array.values.reshape((data_array.shape[0], -1)).T
-    classified_image = kmeans.predict(flat_data).reshape(data_array.shape[1], data_array.shape[2])
+        # Stack the bands to create a composite image
+        composite_image = np.stack([r_channel, g_channel, b_channel], axis=-1)
 
-    # Crop the classified image at the edges (adjust the crop dimensions as needed)
-    cropped_classified_image = classified_image[90:-90, 90:-90]
+        # Perform ISO data classification using KMeans prediction (assuming kmeans is already trained)
+        flat_data = data_array.values.reshape((data_array.shape[0], -1)).T
+        classified_image = kmeans.predict(flat_data).reshape(data_array.shape[1], data_array.shape[2])
 
-    # Calculate counts and total_pixels
-    counts = np.bincount(cropped_classified_image.flatten())
-    total_pixels = cropped_classified_image.size
+        # Map the predicted labels to the correct class names
+        mapped_classified_image = np.vectorize(lambda x: sorted_indices[x])(classified_image)
 
-    # Calculate the percentage of pixels for each class
-    percentages = (counts / total_pixels) * 100
+        # Crop the classified image at the edges (adjust the crop dimensions as needed)
+        cropped_classified_image = mapped_classified_image[30:-30, 30:-30]
 
-    # Add the percentages to the dictionary
-    for i, class_name in enumerate(["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]):
-        percentage_data[class_name].append(percentages[sorted_indices[i]])
+        # Calculate counts and total_pixels
+        counts = np.bincount(cropped_classified_image.flatten(), minlength=4)
+        total_pixels = cropped_classified_image.size
 
-    # Plot the composite image and the classification result side by side
-    fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+        # Calculate the percentage of pixels for each class
+        percentages = (counts / total_pixels) * 100
 
-    # Plot the composite image
-    axes[0].imshow(composite_image)
-    axes[0].set_title('Composite Image (Bands 2, 4, 7)')
-    axes[0].axis('off')
+        # Add the percentages to the dictionary
+        for i, class_name in enumerate(sorted_class_names):
+            percentage_data[class_name].append(percentages[i])
 
-    # Plot the classification result
-    im = axes[1].imshow(cropped_classified_image, cmap=mcolors.ListedColormap(colors))
-    axes[1].set_title('ISO Data Classification (4 Classes)')
-    axes[1].axis('off')
+        # Update class_patches for the current image
+        class_patches = [mpatches.Patch(color=sorted_colors[i], label=f'{sorted_class_names[i]}: {percentages[i]:.2f}%')
+                         for i in range(4)]
 
-    # Add legend overlaying the image
-    legend = plt.legend(handles=class_patches, loc='upper right', bbox_to_anchor=(1, 1), fontsize='small', fancybox=True, framealpha=0.7)
-    axes[1].add_artist(legend)
+        # Plot the composite image and the classification result side by side
+        fig, axes = plt.subplots(1, 2, figsize=(12, 6))
 
-    plt.tight_layout()
+        # Plot the composite image
+        axes[0].imshow(composite_image)
+        axes[0].set_title('Composite Image (Bands 2, 4, 7)')
+        axes[0].axis('off')
 
-    # Save the figure as a JPG file
-    output_image_path = out_img / f"{tiff_file.stem}_classification_result.jpg"
-    plt.savefig(output_image_path, format='jpg', dpi=300)
+        # Plot the classification result
+        im = axes[1].imshow(classified_image, cmap=mcolors.ListedColormap(sorted_colors))
+        axes[1].set_title('ISO Data Classification (4 Classes)')
+        axes[1].axis('off')
 
-    plt.close()
+        # Add legend overlaying the image
+        legend = plt.legend(handles=class_patches, loc='upper right', bbox_to_anchor=(1, 1), fontsize='small',
+                            fancybox=True, framealpha=0.7)
+        axes[1].add_artist(legend)
+
+        plt.tight_layout()
+
+        # Save the figure as a JPG file
+        output_image_path = out_img / f"{tiff_file.stem}_classification_result.jpg"
+        plt.savefig(output_image_path, format='jpg', dpi=300)
+
+        plt.close()
+    except Exception as e:
+        print(f"Error processing {tiff_file}: {e}")
+        continue
 
 # Extract the numeric part from the base_dir folder name
 numeric_part = ''.join(filter(str.isdigit, base_dir.name))
@@ -301,4 +279,56 @@ plt.close()
 
 
 
-# %% extract fractional cover per date - time and place in an excel file
+#%% import TOUCAN VIS
+# Initialize a dictionary to hold lists of files for each common prefix
+prefix_files_dict = defaultdict(list)
+
+# Loop through each directory within base_dir that starts with "Band"
+for sub_dir in base_dir.iterdir():
+    if sub_dir.is_dir() and sub_dir.name.startswith("Band"):
+        print(f"Processing {sub_dir.name}")
+        # Retrieve all .jpg files in the current subdirectory and sort them
+        jpg_files = sorted([file for file in sub_dir.iterdir() if file.suffix == '.jpg'], key=lambda x: x.name)
+        # Loop through each .jpg file and add it to its respective prefix list
+        for file in jpg_files:
+            prefix = file.stem[:19]
+            prefix_files_dict[prefix].append(file)
+            print(f"Added {file} to prefix {prefix} list")
+
+# Loop through each prefix in the dictionary
+for prefix, files in prefix_files_dict.items():
+    # Filter out files that are not .jpg
+    jpg_files = [file for file in files if file.suffix == '.jpg']
+
+    # Initialize a list to hold the DataArrays
+    data_arrays = []
+
+    for jpg_file in jpg_files:
+        data_array = rioxarray.open_rasterio(jpg_file)
+        # Collapse the first dimension
+        collapsed_data_array = data_array.mean(dim=data_array.dims[0])
+
+        # Mask out values equal to 0 and drop all-NaN slices in 'x' and 'y' dimensions
+        cropped_data_array = collapsed_data_array.where(collapsed_data_array != 0).dropna(dim='x', how='all').dropna(
+            dim='y', how='all')
+
+        data_arrays.append(cropped_data_array)
+
+    # Ensure the data_arrays list has exactly 10 elements
+    while len(data_arrays) < 10:
+        data_arrays.append(data_arrays[-1])
+
+    # Assuming data_arrays contains your collapsed DataArray objects
+    stacked_data_array = xr.concat(data_arrays, dim='stacked_dim')
+
+    # Optional: Assign coordinates to the new dimension for better tracking
+    toucan_data_array = stacked_data_array.assign_coords(stacked_dim=range(len(data_arrays)))
+
+    # Define the output file path for each file, keeping the first 19 characters of the original file name and adding TOUCAN_VNIR
+    output_file_path_toucan = out_dir / f"{prefix}_TOUCAN_VNIR.tif"
+    # Check if the output file already exists
+    if output_file_path_toucan.exists():
+        print(f"File {output_file_path_toucan} already exists. Skipping.")
+        continue
+    # Export the DataArray as a GeoTIFF file
+    toucan_data_array.rio.to_raster(output_file_path_toucan, driver='GTiff')
