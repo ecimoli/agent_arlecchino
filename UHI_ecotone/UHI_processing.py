@@ -375,7 +375,7 @@ NDI_level = (Im_L1NDI1_level - Im_L1NDI2_level) / ( Im_L1NDI1_level + Im_L1NDI2_
 #NDVI_ridge = (Im_L1NIR_ridge - Im_L1red_ridge) / (Im_L1NIR_ridge + Im_L1red_ridge)
 #NDI_ridge = (Im_L1NDI1_ridge - Im_L1NDI2_ridge) / ( Im_L1NDI1_ridge + Im_L1NDI2_ridge)
 
-# RGB image from UHI
+# RGB image from UHI_ecotone
 plt.figure(20)
 plt.imshow(Im_L1RGB_level)
 fig_path_L2 = os.path.join(resdir_L1, '_' +  im_name_L1 + '_RGB.png')

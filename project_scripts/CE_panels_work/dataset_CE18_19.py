@@ -227,7 +227,7 @@ ddR_array_fuc = ddR_array[samp_array['Fuco:chla'].notna()]
 samp_array_fuc = samp_array[samp_array['Fuco:chla'].notna()]
 idx_array_fuc = idx_array[samp_array['Fuco:chla'].notna()]
 
-# %% Preliminary plotting
+# %% Preliminary random_plotting
 # settings sns parameters
 sns.set()
 sns.set_theme(style='white')

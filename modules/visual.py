@@ -26,7 +26,7 @@ def img_view(spectral_array, bands, w1, w2=None, w3=None):
         spectral_array.bands = bands
         view = spy.imshow(spectral_array, (
             bandAi, bandBi,
-            bandCi))  # I need to modify spy.imshow so it shows the wavelengths when plotting the spectra
+            bandCi))  # I need to modify spy.imshow so it shows the wavelengths when random_plotting the spectra
         plt.tight_layout()
         return view
 

@@ -41,7 +41,7 @@ trait_2_file = str(in_dir / "Datt_Cab_proc.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
 # ... add more traits if needed replicating the same line
 
-# name the traits for plotting and analysis in the same order as above
+# name the traits for random_plotting and analysis in the same order as above
 trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # name output file for stack array of traits selected
@@ -263,7 +263,7 @@ masked_fdiv.rio.to_raster(file_out_fdiv)
 # masked_feve.plot()
 # masked_feve.rio.to_raster(file_out_feve)
 
-# %% Optional plotting
+# %% Optional random_plotting
 
 traits_np = traits_xr.values.T
 traits_np = np.transpose(traits_xr.values, (1, 0, 2))

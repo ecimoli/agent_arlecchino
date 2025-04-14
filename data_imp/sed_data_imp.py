@@ -28,7 +28,7 @@ meta_lines = 27 # number of metadata lines associated with the file
 
 # set the path of your files folder 
 
-data_folder = Path(r"C:\Users\ecimoli\Dropbox\PostDoc_ACEAS\Writing\1_HI_HPLC_bio-optics\Figure_1_panels_light_trans\2024_Jan_23" )
+data_folder = Path(r"C:\Users\ecimoli\Dropbox\4_JSPS_Hokkaido\Fieldwork\Saroma_Ko" )
 
 if file_format == 0:
 # set name and output folder of your exported .csv dataframes

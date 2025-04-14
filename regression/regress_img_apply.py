@@ -59,7 +59,7 @@ img_procs = {trait: rxr.open_rasterio(file) for trait, file in trait_files.items
 from regression import regress_func
 
 # %% index traits stack and normalized
-# name the traits for plotting and analysis in the same order as above
+# name the traits for random_plotting and analysis in the same order as above
 trait_names = ['LAUC', 'ANCB', 'SR', 'SR2', 'NDI',  'CRI', 'PRI', 'PRI2']
 
 # select traits you are going to analyze

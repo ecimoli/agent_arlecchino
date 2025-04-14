@@ -35,7 +35,7 @@ file_name = "T1_UAS.TIF"
 # select traits you are going to analyze
 stacked_subplot = str(in_dir / file_name)  #
 
-# name the traits for plotting and analysis in the same order as above
+# name the traits for random_plotting and analysis in the same order as above
 trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # define variables
@@ -236,7 +236,7 @@ for i in kernel_sizes:
     # masked_feve.plot()
     # masked_feve.rio.to_raster(file_out_feve)
 
-    # %% Optional plotting
+    # %% Optional random_plotting
 
     # Calculates statistics
     # find original image centroid

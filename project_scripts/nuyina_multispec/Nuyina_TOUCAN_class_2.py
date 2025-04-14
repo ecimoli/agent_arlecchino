@@ -19,13 +19,10 @@ import pandas as pd
 from pathlib import Path
 import warnings
 
-# Silence the NotGeoreferencedWarning by matching the warning message
-warnings.filterwarnings("ignore", message="Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.")
-
 # %% Set directories prepare file
 
 # Define the base directory containing the Band subdirectories
-base_dir = Path(r"D:\TOUCAN\TOUCAN\2024-03-22_12-40-10")
+base_dir = Path(r"D:\TOUCAN\TOUCAN\2024-03-21_09-00-18")
 
 # Create output folders if they do not exist
 out_dir = base_dir / "out_stacked"
@@ -36,39 +33,80 @@ out_img.mkdir(parents=True, exist_ok=True)
 # Select the name of the entire dataset array (dataarray for now)
 output_file_path_toucan = out_dir / "toucan_data_array.tif"
 
-#%% Train model KMEANS and perform class test for one image
-
-# Silence the NotGeoreferencedWarning by matching the warning message
+#Silence the NotGeoreferencedWarning by matching the warning message
 warnings.filterwarnings("ignore", message="Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.")
+
+#%% Train model KMEANS and perform class test for one image
 
 # Retrieve all TIFF files from the output directory
 tiff_files = sorted(out_dir.glob("*.tif"))
 
-# Select TIFF files from multiple ranges
-selected_tiff_files = tiff_files[0:50]
+# Select TIFF files from multiple ranges to train and seed KMeans (e.g., first 10 files)
+selected_tiff_files = tiff_files[0:10]
+
+# Define the list of specific ranges you want to process on the loop
+selected_ranges = [(0, 1100)]
 
 # Initialize a list to hold the flattened DataArrays
 flattened_data_arrays = []
 
 # Open each selected TIFF file as a DataArray, fill NaNs, flatten it, and append to the list
 for tiff_file in selected_tiff_files:
+    # Open the TIFF file as a DataArray
     data_array = rioxarray.open_rasterio(tiff_file)
+
+    # Transpose the DataArray to move the 'band' dimension to the last position
+    data_array = data_array.transpose('y', 'x', 'band')
 
     # Fill NaN values with neighboring values
     data_array = data_array.ffill(dim='x').ffill(dim='y').bfill(dim='x').bfill(dim='y')
 
-    flattened_data = data_array.values.reshape((-1, data_array.shape[0]))
+    # Flatten the data so that bands is the number of columns
+    flattened_data = data_array.values.reshape((-1, data_array.shape[2]))
     flattened_data_arrays.append(flattened_data)
 
-# Stack the flattened data arrays along a new dimension
-stacked_flattened_data = np.stack(flattened_data_arrays, axis=0)
-
-# Reshape the stacked data to the required format for KMeans
-flat_data = stacked_flattened_data.reshape((-1, stacked_flattened_data.shape[-1]))
+# Stack the flattened data arrays along the rows
+stacked_flattened_data = np.vstack(flattened_data_arrays)
 
 # Perform ISO data classification (KMeans with 4 clusters)
-kmeans = KMeans(n_clusters=4, n_init=1).fit(flat_data)
+kmeans = KMeans(n_clusters=4, init='k-means++',
+            max_iter=100, n_init=1, verbose=0, random_state=3425).fit(stacked_flattened_data)
 
+# Extract the cluster centers
+cluster_centers = kmeans.cluster_centers_
+
+# Select 100 random rows from flat_data
+random_indices = np.random.choice(stacked_flattened_data.shape[0], 100, replace=False)
+random_rows = stacked_flattened_data[random_indices, :]
+
+# Extract the cluster centers
+cluster_centers = kmeans.cluster_centers_
+
+# Create a figure with two subplots
+fig, axes = plt.subplots(2, 1, figsize=(12, 16))
+
+# Plot the selected rows in the first subplot
+for i, row in enumerate(random_rows):
+    axes[0].plot(row, label=f'Row {i}')
+axes[0].set_xlabel('Dimension Index')
+axes[0].set_ylabel('Value')
+axes[0].set_title('Randomly Selected 100 Rows from flat_data')
+axes[0].grid(True)
+
+# Plot each cluster center in the second subplot
+for i, center in enumerate(cluster_centers):
+    axes[1].plot(center, label=f'Cluster {i}')
+axes[1].set_xlabel('Dimension Index')
+axes[1].set_ylabel('Value')
+axes[1].set_title('KMeans Cluster Centers')
+axes[1].legend()
+axes[1].grid(True)
+
+# Show the combined plot
+plt.tight_layout()
+plt.show()
+
+#% create classification for 1 image
 # Calculate the mean of each cluster center
 cluster_means = kmeans.cluster_centers_.mean(axis=1)
 
@@ -76,15 +114,27 @@ cluster_means = kmeans.cluster_centers_.mean(axis=1)
 sorted_indices = np.argsort(cluster_means)
 
 # Assign class names based on the sorted order
-class_names = ["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]
+class_names = ["pure_snow", "wet_disturbed_snow", "ice_slush_water","water"] [-1::-1]
+
 cluster_classes = {sorted_indices[i]: class_names[i] for i in range(4)}
 
 # Print the cluster classes
 for cluster_idx, class_name in cluster_classes.items():
     print(f"Cluster {cluster_idx} is assigned to class '{class_name}'")
 
+# Define the colors corresponding to the class names
+color_mapping = {
+    "pure_snow": "white",
+    "wet_disturbed_snow": "darkgrey",
+    "ice_slush_water": "lightblue",
+    "water": "blue"
+}
+
+# Sort the colors based on the sorted class names
+sorted_colors = [color_mapping[class_names[i]] for i in sorted_indices]
+
 # Get the first TIFF file from the output directory
-first_tiff_file = sorted(out_dir.glob("*.tif"))[10]
+first_tiff_file = sorted(out_dir.glob("*.tif"))[50]
 
 # Open the first TIFF file as a DataArray
 data_array = rioxarray.open_rasterio(first_tiff_file)
@@ -113,10 +163,6 @@ classified_image = kmeans.predict(flat_data).reshape(data_array.shape[1], data_a
 counts = np.bincount(classified_image.flatten(), minlength=4)
 total_pixels = classified_image.size
 
-# Create class patches for the legend
-class_patches = [mpatches.Patch(color=sorted_colors[i], label=f'{sorted_class_names[i]}: {counts[sorted_indices[i]]} pixels ({counts[sorted_indices[i]] / total_pixels * 100:.2f}%)')
-                 for i in range(4)]
-
 # Plot the composite image and the classification result side by side
 fig, axes = plt.subplots(1, 2, figsize=(12, 6))
 
@@ -130,6 +176,12 @@ im = axes[1].imshow(classified_image, cmap=mcolors.ListedColormap(sorted_colors)
 axes[1].set_title('ISO Data Classification (4 Classes)')
 axes[1].axis('off')
 
+# Create class patches for the legend
+class_patches = [
+    mpatches.Patch(color=sorted_colors[i], label=f'{class_names[sorted_indices[i]]}: {counts[sorted_indices[i]]} pixels ({counts[sorted_indices[i]] / total_pixels * 100:.2f}%)')
+    for i in range(4)
+]
+
 # Add legend overlaying the image
 legend = plt.legend(handles=class_patches, loc='upper right', bbox_to_anchor=(1, 1), fontsize='small', fancybox=True, framealpha=0.7)
 axes[1].add_artist(legend)
@@ -141,9 +193,18 @@ output_image_path = out_img / "classification_result.jpg"
 plt.savefig(output_image_path, format='jpg', dpi=300)
 
 plt.close()
-#%% loop through all images and save classification results
+
+#%loop through all images and save classification results
+
 # Retrieve all TIFF files from the output directory
 tiff_files = sorted(out_dir.glob("*.tif"))
+
+# Filter the TIFF files based on the selected ranges
+selected_tiff_files = []
+for start, end in selected_ranges:
+    selected_tiff_files.extend(tiff_files[start:end])
+
+tiff_files = selected_tiff_files
 
 # Initialize a dictionary to hold the percentage data
 percentage_data = {class_name: [] for class_name in ["pure_snow", "wet_disturbed_snow", "ice_slush_water", "water"]}
@@ -190,12 +251,9 @@ for tiff_file in tiff_files:
         # Map the predicted labels to the correct class names
         mapped_classified_image = np.vectorize(lambda x: sorted_indices[x])(classified_image)
 
-        # Crop the classified image at the edges (adjust the crop dimensions as needed)
-        cropped_classified_image = mapped_classified_image[30:-30, 30:-30]
-
         # Calculate counts and total_pixels
-        counts = np.bincount(cropped_classified_image.flatten(), minlength=4)
-        total_pixels = cropped_classified_image.size
+        counts = np.bincount(mapped_classified_image.flatten(), minlength=4)
+        total_pixels = mapped_classified_image.size
 
         # Calculate the percentage of pixels for each class
         percentages = (counts / total_pixels) * 100
@@ -217,7 +275,7 @@ for tiff_file in tiff_files:
         axes[0].axis('off')
 
         # Plot the classification result
-        im = axes[1].imshow(classified_image, cmap=mcolors.ListedColormap(sorted_colors))
+        im = axes[1].imshow(mapped_classified_image, cmap=mcolors.ListedColormap(sorted_colors))
         axes[1].set_title('ISO Data Classification (4 Classes)')
         axes[1].axis('off')
 
@@ -332,3 +390,22 @@ for prefix, files in prefix_files_dict.items():
         continue
     # Export the DataArray as a GeoTIFF file
     toucan_data_array.rio.to_raster(output_file_path_toucan, driver='GTiff')
+
+    #%%
+
+    # Extract the numeric part from the base_dir folder name
+    numeric_part = ''.join(filter(str.isdigit, base_dir.name))
+
+    # Create a DataFrame from the percentage data
+    df = pd.DataFrame(percentage_data, index=[tiff_file.stem[:21] for tiff_file in tiff_files[:len(
+        next(iter(percentage_data.values())))]])  # Adjust index length
+
+    # Transpose the DataFrame to have classes as rows and file names as columns
+    df = df.T
+
+    # Save the DataFrame to an Excel file in the out_img directory with the numeric part in the file name
+    output_excel_path = out_img / f"classification_percentages_{numeric_part}.xlsx"
+    df.to_excel(output_excel_path)
+
+    # Print the DataFrame
+    print(df)

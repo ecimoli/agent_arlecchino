@@ -68,7 +68,7 @@ def zonal_stats(stack,block_info=None, block_id=None):
     image = stack[:,:,1:]
     #print(str(block_info) + '\n' + str(block_id) + ': labels: ' + str(labels.shape) + '; image: ' + str(image.shape))
     
-    # holds mean values for this block only. Used to return results from this function and used for plotting
+    # holds mean values for this block only. Used to return results from this function and used for random_plotting
     regions_mean = np.zeros((relab.size,nbands), dtype=np.float32)
     # Region properties in scikit-image
     # https://scikit-image.org/docs/0.18.x/api/skimage.measure.html?highlight=regionprops#skimage.measure.regionprops
