@@ -23,15 +23,15 @@ from modules.utilities_xr import *
 
 # define folder and file of hyperspectral image
 folder_in = Path(
-    r"I:\Under_Ice_Habitat_Project_Backup\2019_transect_6\HI_CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_6_after_dark_chunk")
-file_name = "6_after_dark_chunk"
-spectra_file = folder_in / str(file_name + ".bil") #
+    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\calibrations")
+file_name = "K882A_T1_CET2_2023-11-12_01-44-43_radiance"
+spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(
-    r"I:\Under_Ice_Habitat_Project_Backup\2019_transect_6\HI_CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks")
-ref_file = ref_folder_in / "after_dark_zone.csv"
+    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\ref_spectra")
+ref_file = ref_folder_in / "ref_symp.csv"
 
 # define output folders
 # create output folder in case not existent
@@ -42,14 +42,14 @@ ref_file = ref_folder_in / "after_dark_zone.csv"
 #     r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\out_" + file_name)
 
 data_folder_out = Path(
-    r"I:\Under_Ice_Habitat_Project_Backup\2019_transect_6\HI_CE2019_t6_forward_2019-11-24_10-28-11\proc_chunks\out_6_after_dark_chunk" + file_name)
+    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\calibrations" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 
 # name of the preprocessed file output
-proc_hdr_file = data_folder_out / str("d_trs_" + file_name + ".hdr")
+proc_hdr_file = data_folder_out / str("trs_" + file_name + ".hdr")
 
-proc_hdr_file = folder_in / str("d_trs_" + file_name + ".hdr")
+proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
 data_folder_out = folder_in
 
 # %% Set variables
@@ -67,7 +67,7 @@ cavity_band = 700
 cavity_threshold = 0.8
 
 # define coarsening options
-spatial_res = 1
+spatial_res = 0
 native_res = 0.000624
 desired_res = 0.001
 res_ratio = int(math.ceil(desired_res / native_res))
@@ -77,13 +77,13 @@ ref_norm = 1
 
 # define if smoothing
 smoothing = 1
-savgol_window = 9
-savgol_polyorder = 1
+savgol_window = 7
+savgol_polyorder = 2
 
 # define if cropping
-cropping = 1
-w1_crop = 400
-w2_crop = 700
+cropping = 0
+w1_crop = 410
+w2_crop = 800
 
 # define NDI mask settings
 LAUC_mask = 0
@@ -94,9 +94,10 @@ LAUC_thres_up = 3.5
 
 derivative = 0
 
+
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['SR_487_675', 'SR_508_630', 'SR_508_675', 'NDI_517_449', 'NDI_487_675',
-               'LAUC', 'ANMB_chla', 'ANCB', 'ANCB_507_556', 'ANMB_507_556', 'PRI_canopy', 'PRI_leaf', "CRI_510_670", 'CRI2']
+index_list = ['SR_487_675', 'SR_508_630', 'SR_508_675', 'NDI_517_449',
+               'LAUC', 'ANMB_chla', 'ANCB']
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
@@ -161,10 +162,32 @@ if isinstance(img_array, xr.DataArray):
             img_bands = img_bands[minbi:maxbi]
 
         if smoothing == 1:  # apply savgol filter
-            img_array_smooth = savgol_filter_xr(img_array, window_length=savgol_window, polyorder=savgol_polyorder,
-                                                deriv=0,
-                                                delta=None,
-                                                dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
+            # Ensure window_length is odd and greater than polyorder
+            if savgol_window % 2 == 0:
+                savgol_window += 1  # Make it odd
+            if savgol_window <= savgol_polyorder:
+                raise ValueError("`savgol_window` must be greater than `savgol_polyorder`.")
+
+            # Check for NaN or Inf values in the data
+            if np.isnan(img_array).any() or np.isinf(img_array).any():
+                img_array = img_array.fillna(0)  # Replace NaNs with 0 (or use interpolation)
+
+            # Apply the Savitzky-Golay filter
+            try:
+                img_array_smooth = savgol_filter_xr(
+                    img_array,
+                    window_length=savgol_window,
+                    polyorder=savgol_polyorder,
+                    deriv=0,
+                    delta=None,
+                    dim='wavelength',
+                    mode='interp',
+                    cval=0.,
+                    dask_arg='allowed'
+                )
+            except np.linalg.LinAlgError as e:
+                print("Error applying Savitzky-Golay filter:", e)
+                raise
 
             img_array_smooth = img_array_smooth.transpose('wavelength', 'longitude', 'latitude')
             # show a smoothed example

@@ -60,11 +60,11 @@ def norm_array_xr(darray, dim=None):
 
 def ref_norm_xr(darray, spectra_df, dim=None):
     """
-normalizes entire array by a reference spectrum
+    Normalizes the entire array by a reference spectrum.
     """
     if dim is None:
         ref_spectra = xr.DataArray(
-            spectra_df.to_numpy().squeeze(1),
+            spectra_df.to_numpy().squeeze() if spectra_df.ndim > 1 else spectra_df.to_numpy(),
             dims=['wavelength'],
             coords=[darray.indexes["wavelength"]])
     norm_darray = darray / ref_spectra

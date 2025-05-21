@@ -18,20 +18,21 @@ from data_imp.xarray_imp import *
 from modules.filters_xr import *
 from modules.spec_func import *
 from modules.utilities_xr import *
+import matplotlib.pyplot as plt
 
 # %% import entire ENVI image data
 
 # define folder and file of hyperspectral image
 folder_in = Path(
-    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\selection\trs_9_1_coars_masked")
-file_name = "trs_CE2019_RED_removed_2019-11-20_17-49-04_full"
+    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\benthic_indices")
+file_name = "MPB_a"
 spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(
-    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\selection")
-ref_file = ref_folder_in / "RED_REMOVED.csv"
+    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\ref_spectra")
+ref_file = ref_folder_in / "UW_panels_spectra_all.csv"
 
 # define output folders
 # create output folder in case not existent
@@ -42,15 +43,16 @@ ref_file = ref_folder_in / "RED_REMOVED.csv"
 #     r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\out_" + file_name)
 
 data_folder_out = Path(
-    r"D:\2019_Cape_Evans_data\2018-19_processed_data\CE18_19_HIce_transects\selection\trs_9_1_coars" + file_name)
+    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\benthic_indices" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 
 # name of the preprocessed file output
-proc_hdr_file = data_folder_out / str("trs_" + file_name + ".hdr")
+proc_hdr_file = data_folder_out / str(file_name + "_refl" + ".hdr")
 
-proc_hdr_file = folder_in / str("trs_" + file_name + ".hdr")
+proc_hdr_file = folder_in / str( file_name + "_refl" + ".hdr")
 data_folder_out = folder_in
+
 # %% Set variables
 
 xarray = True
@@ -68,7 +70,7 @@ shadow_threshold = 0.05
 # define coarsening options
 spatial_res = 1
 native_res = 0.000624
-desired_res = 0.002
+desired_res = 0.001
 res_ratio = int(math.ceil(desired_res / native_res))
 
 # define if image should be normalized by a reference wavelength
@@ -76,8 +78,8 @@ ref_norm = 1
 
 # define if smoothing
 smoothing = 1
-savgol_window = 9
-savgol_polyorder = 1
+savgol_window = 7
+savgol_polyorder = 2
 
 # define if cropping
 cropping = 0
@@ -91,8 +93,7 @@ w2_NDVI = 800
 NDVI_thres = 0.7
 
 # select a list of indices (tune wavelengths to your liking below)
-index_list = ['SR_487_675', 'SR_508_630', 'SR_508_675', 'NDI_517_449',
-               'LAUC', 'ANMB_chla', 'ANCB']
+index_list = ['ANMB', 'MPBI_75']
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html
@@ -138,10 +139,10 @@ if isinstance(img_array, xr.DataArray):
 
         if ref_norm == 1:
             ref_spectra = pd.read_csv(ref_file, sep=',', index_col=0)
-            norm_img_array = ref_norm_xr(img_array, ref_spectra, dim=None)
+            ref_spectra.plot()
+            norm_img_array = ref_norm_xr(img_array, ref_spectra.iloc[:, 2], dim=None)
             plt.figure()
             norm_img_array.isel(wavelength=80).plot()
-            ref_spectra.plot()
             img_array.isel(longitude=5, latitude=5).plot()
             norm_img_array.isel(longitude=5, latitude=5).plot()
             img_array = norm_img_array
@@ -155,10 +156,32 @@ if isinstance(img_array, xr.DataArray):
             img_bands = img_bands[minbi:maxbi]
 
         if smoothing == 1:  # apply savgol filter
-            img_array_smooth = savgol_filter_xr(img_array, window_length=savgol_window, polyorder=savgol_polyorder,
-                                                deriv=0,
-                                                delta=None,
-                                                dim='wavelength', mode='interp', cval=0., dask_arg='allowed')
+            # Ensure window_length is odd and greater than polyorder
+            if savgol_window % 2 == 0:
+                savgol_window += 1  # Make it odd
+            if savgol_window <= savgol_polyorder:
+                raise ValueError("`savgol_window` must be greater than `savgol_polyorder`.")
+
+            # Check for NaN or Inf values in the data
+            if np.isnan(img_array).any() or np.isinf(img_array).any():
+                img_array = img_array.fillna(0)  # Replace NaNs with 0 (or use interpolation)
+
+            # Apply the Savitzky-Golay filter
+            try:
+                img_array_smooth = savgol_filter_xr(
+                    img_array,
+                    window_length=savgol_window,
+                    polyorder=savgol_polyorder,
+                    deriv=0,
+                    delta=None,
+                    dim='wavelength',
+                    mode='interp',
+                    cval=0.,
+                    dask_arg='allowed'
+                )
+            except np.linalg.LinAlgError as e:
+                print("Error applying Savitzky-Golay filter:", e)
+                raise
 
             img_array_smooth = img_array_smooth.transpose('wavelength', 'longitude', 'latitude')
             # show a smoothed example
@@ -191,6 +214,26 @@ write_envi(proc_hdr_file, img_array, dtype=img_array.dtype, ext='bil', interleav
 
 # %% APPLY SPECTRAL INDICES
 with performance_report(filename=daskreport_name):
+    if 'ANMB' in index_list:
+        ANMB_proc = f_ANMB(img_array, w1=543, w2=583, bands=img_bands, client=client)
+        file_out = data_folder_out / str(file_name + "_ANMB_proc.TIFF")
+        if isinstance(img_array, xr.DataArray):
+            # Ensure correct dimension order
+            ANMB_proc = ANMB_proc.transpose('latitude', 'longitude')
+            ANMB_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(ANMB_proc, geodata, str(file_out), gdal_driver='GTiff')
+
+    if 'MPBI_75' in index_list:
+        MPBI_75_proc = f_MPBI_75(img_array, w1=650, w2=700, constant_band=675, bands=img_bands, client=client)
+        file_out = data_folder_out / str(file_name + "_MPBI_75_proc.TIFF")
+        if isinstance(img_array, xr.DataArray):
+            # Ensure correct dimension order
+            MPBI_75_proc = MPBI_75_proc.transpose('latitude', 'longitude')
+            MPBI_75_proc.rio.to_raster(file_out)
+        elif isinstance(img_array, np.ndarray):
+            array2geotiff(MPBI_75_proc, geodata, str(file_out), gdal_driver='GTiff')
+
     if 'NDI' in index_list:
         NDI_proc = f_NDI(spectral_array=img_array, w1=587, w2=621, bands=img_bands, client=client)
         file_out = data_folder_out / "NDI_proc.TIFF"  #
@@ -290,13 +333,6 @@ with performance_report(filename=daskreport_name):
         elif isinstance(img_array, np.ndarray):
             array2geotiff(LAUC_proc, geodata, str(file_out), gdal_driver='GTiff')
 
-    if 'ANMB' in index_list:
-        ANMB_proc = f_ANMB(img_array, w1=650, w2=700, bands=img_bands, client=client)
-        file_out = data_folder_out / "ANMB_proc.TIFF"  #
-        if isinstance(img_array, xr.DataArray):
-            ANMB_proc.rio.to_raster(file_out)
-        elif isinstance(img_array, np.ndarray):
-            array2geotiff(ANMB_proc, geodata, str(file_out), gdal_driver='GTiff')
 
     if 'ANCB' in index_list:
         ANCB_proc = f_ANCB(img_array, w1=650, w2=700, constant_band=681, bands=img_bands, client=client)

@@ -24,6 +24,8 @@ import rioxarray as rio
 from dask.distributed import Client, progress
 from modules.spec_func import spectra_crop, continuum_removal
 from scipy.signal import savgol_filter
+import matplotlib.pyplot as plt
+import matplotlib
 
 # %% ##########################################################################
 # SPECTRAL INDICES FUNCTIONS
@@ -563,7 +565,6 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
             return AUC
 
 # %% ##########################################################################
-
 def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
     """
     This is script computing the LAUC optical index from reflectance, same as AUC but logaritm
@@ -642,6 +643,10 @@ def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
     waveMBD = wavelength of the Maximal Bend Depth [nm]
     """
     if isinstance(spectral_array, xr.DataArray):
+        # Ensure CRS is set
+        if spectral_array.rio.crs is None:
+            spectral_array.rio.write_crs(4326, inplace=True)  # Set CRS to EPSG:4326 or another appropriate CRS
+
         peak = spectral_array.sel(wavelength=slice(w1, w2))
         endpoints = peak.isel(wavelength=[0, -1])
         continuum = endpoints.interp_like(peak, method='linear')
@@ -650,7 +655,6 @@ def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
         ANMB_xda = client.compute(ANMB)
         # ANMB_xda = ANMB_xda.result()
         ANMB_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         ANMB_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
         return ANMB_xda
     else:
@@ -687,6 +691,91 @@ def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
     else:
         ANMB = pd.DataFrame(data=ANMB, index=samples, columns=['ANMB_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
         return ANMB
+
+# %% ##########################################################################
+def f_MPBI_75(spectral_array, w1, w2, constant_band, bands=None, client=None):
+    """
+    This script computes the MPBI_75 optical index from the logarithm of reflectance
+    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands.
+    constant_band = wavelength of the constant Band Depth [nm] selected by user.
+    """
+    if isinstance(spectral_array, xr.DataArray):
+        # Apply logarithm to the spectral array
+        log_spectral_array = np.log(spectral_array.clip(1e-8, None))  # Handle negative/zero values
+
+        peak = log_spectral_array.sel(wavelength=slice(w1, w2))
+        endpoints = peak.isel(wavelength=[0, -1])
+        continuum = endpoints.interp_like(peak, method='linear')
+        crs = 1 - (peak / continuum).clip(1e-8, 1)
+        constant_band_crs = crs.sel(wavelength=constant_band, method='nearest')
+        MPBI_75 = constant_band_crs
+        MPBI_75_xda = client.compute(MPBI_75)
+        MPBI_75_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        MPBI_75_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+
+        # Plot the log reflectance and overlay the continuum
+        plt.figure(figsize=(10, 6))
+        for i in range(min(10, log_spectral_array.sizes['latitude'])):  # Replace 'latitude' with the correct dimension
+            spectrum = log_spectral_array.isel(latitude=i, longitude=0)  # Adjust dimensions as needed
+            plt.plot(log_spectral_array['wavelength'], spectrum, label=f'Spectrum {i + 1}')
+            plt.plot(continuum['wavelength'], continuum.isel(latitude=i, longitude=0), linestyle='--',
+                     label=f'Continuum {i + 1}')
+
+        plt.xlabel('Wavelength (nm)')
+        plt.ylabel('Log Reflectance')
+        plt.title('Log Reflectance vs Wavelength with Continuum Overlay')
+        plt.legend()
+        plt.grid(True)
+        plt.show()
+
+        return MPBI_75_xda
+    else:
+        # Unfold data cube 3D to 2D
+        if isinstance(spectral_array, np.ndarray):
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
+
+        # Apply logarithm to the spectral array and handle negative/zero values
+        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
+        unfold_spec[unfold_spec <= 0] = min_unfold_spec
+        log_unfold_spec = np.log(unfold_spec)
+
+        # Plot the log reflectance
+        plt.figure(figsize=(10, 6))
+        for i in range(min(10, log_unfold_spec.shape[0])):  # Plot up to 10 spectra
+            plt.plot(bands, log_unfold_spec[i, :], label=f'Spectrum {i + 1}')
+        plt.xlabel('Wavelength (nm)')
+        plt.ylabel('Log Reflectance')
+        plt.title('Log Reflectance vs Wavelength')
+        plt.legend()
+        plt.grid(True)
+        plt.show()
+
+        # Crop spectral region where MPBI_75 will be applied
+        crop_unfold_spec, bands = spectra_crop(log_unfold_spec, bands, w1, w2)
+        # Apply continuum removal
+        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
+
+        # Find constant band depth for every spectrum (column)
+        temp = [abs(x - constant_band) for x in bands]
+        constant_band_index = temp.index(min(temp))
+        constant_band = cr_unfold_spec[:, constant_band_index]
+
+        # Compute the Area Under Curve (AUC) of the continuum-removed (CR) reflectance
+        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
+
+        # Compute the MPBI_75
+        MPBI_75 = constant_band
+
+    if isinstance(spectral_array, np.ndarray):
+        MPBI_75 = np.reshape(MPBI_75, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
+        return MPBI_75
+    else:
+        MPBI_75 = pd.DataFrame(data=MPBI_75, index=samples, columns=['MPBI_75_' + str(w1) + '_' + str(w2)])
+        return MPBI_75
 
 # %% ##########################################################################
 
