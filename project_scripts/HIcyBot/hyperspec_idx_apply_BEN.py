@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 # define folder and file of hyperspectral image
 folder_in = Path(
     r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\benthic_indices")
-file_name = "MPB_a"
+file_name = "MPB_e_main"
 spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
@@ -68,7 +68,7 @@ shadow_band = 600
 shadow_threshold = 0.05
 
 # define coarsening options
-spatial_res = 1
+spatial_res = 0
 native_res = 0.000624
 desired_res = 0.001
 res_ratio = int(math.ceil(desired_res / native_res))

@@ -33,7 +33,7 @@ for file_path in all_files:
 # Group DataFrames by the first 4 letters of their names
 grouped_dataframes = defaultdict(list)
 for file_name, df in dataframes.items():
-    group_key = file_name[:5]  # First 4 letters of the file name
+    group_key = file_name[:4]  # First 4 letters of the file name
     grouped_dataframes[group_key].append(df)
 
 # Combine DataFrames within each group and plot
@@ -42,7 +42,7 @@ for group_key, dfs in grouped_dataframes.items():
     combined_df = pd.concat(dfs).groupby('Wavelength (nm)').mean()
 
     # Filter the DataFrame to include only wavelengths between 400 and 700
-    filtered_df = combined_df.loc[410:700]
+    filtered_df = combined_df.loc[430:700]
 
     # Calculate mean and standard deviation
     mean_values = filtered_df.mean(axis=1)

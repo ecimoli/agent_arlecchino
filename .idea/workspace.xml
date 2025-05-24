@@ -5,13 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/nav_data.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/modules/utilities_xr.py" beforeDir="false" afterPath="$PROJECT_DIR$/modules/utilities_xr.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_BEN.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_apply_SYM.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_SYM.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -872,6 +868,7 @@
       <workItem from="1747628618042" duration="4442000" />
       <workItem from="1747783513813" duration="15341000" />
       <workItem from="1747807314726" duration="5134000" />
+      <workItem from="1747873318125" duration="13301000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
