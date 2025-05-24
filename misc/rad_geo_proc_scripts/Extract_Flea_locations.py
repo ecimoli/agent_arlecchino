@@ -377,7 +377,7 @@ def main():
         F3_y = F3_y1 + F3_frac*(F3_y2 - F3_y1)
         F3_z = F3_z1 + F3_frac*(F3_z2 - F3_z1)
         
-        # Append for plotting
+        # Append for random_plotting
         F3_xlst.append(F3_x)
         F3_ylst.append(F3_y)
         F3_zlst.append(F3_z)

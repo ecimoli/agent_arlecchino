@@ -5,9 +5,101 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/Documents/Appendix_D_UAS_FD_FTD_repository.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/Documents/FTD.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/Documents/FTD_social.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/data_manager.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/div_algorithms.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/func_div_map_xr.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/Datt_Cab.TIFF.enp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/NDVI_proc.TIFF.enp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/TO_proc.TIFF.enp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/dask-report.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/out/FDiv_test.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/out/FRic_test.TIFF" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/out/nan_mask.TIFF" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/UHI/UHI_processing.py" beforeDir="false" afterPath="$PROJECT_DIR$/UHI/UHI_processing.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/ARI1_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/ARI1_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/ARI2_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/ARI2_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/CCI_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/CRI1_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/CRI2_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/Datt_Cab_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/Datt_Cab_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/Datt_Ccar_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/Datt_Ccar_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_ANT_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/GIT_THREEBAND_ANT_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_CAR_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/GIT_THREEBAND_CAR_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/GIT_THREEBAND_CHL_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/GIT_THREEBAND_CHL_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/MTVI2_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/NDVI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/NDVI_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/PRI_leaf_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/PRI_norm_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/PSRI_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/PSSR_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/PSSR_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/RGRI_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/SIPI_proc.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/Swansea_test_subset.bsq" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/Swansea_test_subset.hdr" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/TO_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/TO_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_10_1_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_15_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_10_20_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_30_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_005_5_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/div_test_subset_UAS_61_01_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/nan_mask.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_1_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_10_4_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_15_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_10_20_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_30_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_005_5_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/ric_test_subset_UAS_61_01_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_norm.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_norm_triPRI_Datt_Cab_mARI_5.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/out/stacked_traits_norm.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_3d_triPRI_Datt_Cab_mARI_5.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/out/stacked_traits.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_mask.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out/stacked_traits_mask_norm.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_1_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_1_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_4_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_10_4_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_15_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_15_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_20_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_10_20_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_30_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_30_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_5_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_005_5_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_01_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_div_test_subset_UAS_61_01_10_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_1_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_1_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_4_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_10_4_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_15_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_15_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_20_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_10_20_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_30_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_30_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_5_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_005_5_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_01_10_10_2_70.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/masked_ric_test_subset_UAS_61_01_10_10_2_70.TIFF.aux.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/out_masked/test_set_nan_mask.TIFF" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/test_trait_stack.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/test_trait_stack.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/diversity/test_set/triPRI_proc.TIFF" beforeDir="false" afterPath="$PROJECT_DIR$/diversity/FTD_upload/test_set/triPRI_proc.TIFF" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/ArcWatch GoPro/biomass_count.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/ArcWatch GoPro/biomass_count.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_TOUCAN_class.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/Nuyina_Multispec/Nuyina_TOUCAN_class.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -113,11 +205,11 @@
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\HIcyBot" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\CE_panels_work" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\Nuyina_Multispec" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\regression\RFM" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
     </key>
   </component>
   <component name="RunManager" selected="Python.classification_stats">
@@ -272,8 +364,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-PY-243.26053.29" />
-        <option value="bundled-python-sdk-b1dbf8ef85a6-4df51de95216-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-243.26053.29" />
+        <option value="bundled-js-predefined-d6986cc7102b-76f8388c3a79-JavaScript-PY-243.24978.54" />
+        <option value="bundled-python-sdk-91e3b7efe1d4-466328ff949b-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-243.24978.54" />
       </set>
     </attachedChunks>
   </component>
@@ -848,27 +940,7 @@
       <workItem from="1742711386447" duration="2191000" />
       <workItem from="1743310382483" duration="3718000" />
       <workItem from="1743373691585" duration="6800000" />
-      <workItem from="1743422383372" duration="1571000" />
-      <workItem from="1744676598048" duration="1247000" />
-      <workItem from="1744680161634" duration="4901000" />
-      <workItem from="1744953896972" duration="1249000" />
-      <workItem from="1745559930604" duration="3000" />
-      <workItem from="1745801527208" duration="3560000" />
-      <workItem from="1746151686627" duration="34000" />
-      <workItem from="1746501607007" duration="2000" />
-      <workItem from="1746508444318" duration="19331000" />
-      <workItem from="1747011788654" duration="3008000" />
-      <workItem from="1747092538590" duration="3373000" />
-      <workItem from="1747096327902" duration="17492000" />
-      <workItem from="1747183603351" duration="4437000" />
-      <workItem from="1747188106650" duration="8816000" />
-      <workItem from="1747290192653" duration="5207000" />
-      <workItem from="1747350410566" duration="11445000" />
-      <workItem from="1747608521651" duration="16386000" />
-      <workItem from="1747628618042" duration="4442000" />
-      <workItem from="1747783513813" duration="15341000" />
-      <workItem from="1747807314726" duration="5134000" />
-      <workItem from="1747873318125" duration="13301000" />
+      <workItem from="1743422383372" duration="1217000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -1213,7 +1285,7 @@
       <option name="project" value="LOCAL" />
       <updated>1687743606527</updated>
     </task>
-    <option name="localTasksCounter" value="79" />
+    <option name="localTasksCounter" value="78" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

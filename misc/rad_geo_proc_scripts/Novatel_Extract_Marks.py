@@ -643,7 +643,7 @@ def main():
         F3_y = F3_y1 + F3_frac*(F3_y2 - F3_y1)
         F3_z = F3_z1 + F3_frac*(F3_z2 - F3_z1)
         
-        # Append for plotting
+        # Append for random_plotting
         F3_xlst.append(F3_x)
         F3_ylst.append(F3_y)
         F3_zlst.append(F3_z)
@@ -755,7 +755,7 @@ def main():
 #        HS_y = HS_y1 + HS_frac*(HS_y2 - HS_y1)
 #        HS_z = HS_z1 + HS_frac*(HS_z2 - HS_z1)
 #
-#        # Append to lists for plotting
+#        # Append to lists for random_plotting
 #        HS_xlst.append(HS_x)
 #        HS_ylst.append(HS_y)
 #        HS_zlst.append(HS_z)

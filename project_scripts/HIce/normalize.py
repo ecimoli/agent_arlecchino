@@ -6,7 +6,6 @@ Code to apply any spectral index to an RGB, multispectral or hyperspectral image
 
 @author: ecimoli
 """
-
 __version__ = '0.1'
 
 import numpy as np

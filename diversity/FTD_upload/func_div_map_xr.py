@@ -54,7 +54,7 @@ trait_2_file = str(in_dir / "Datt_Cab_proc.TIFF")  #
 trait_3_file = str(in_dir / "GIT_THREEBAND_ANT_proc.TIFF")  #
 # ... add more traits if needed by replicating the same line with a different trait .TIFF file
 
-# name the traits for plotting and analysis in the same order as above
+# name the traits for random_plotting and analysis in the same order as above
 trait_names = ['trait_1', 'trait_2', 'trait_3']
 
 # name output file for stack array of traits selected

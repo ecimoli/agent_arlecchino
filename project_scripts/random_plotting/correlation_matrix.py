@@ -58,10 +58,10 @@ trait_7_file_2 = str(in_dir_2 / "CRI1_proc.TIFF") #
 # ... add more traits if needed
 
 
-# name the traits for plotting and analysis in the same order as above
+# name the traits for random_plotting and analysis in the same order as above
 trait_names = ['tri-PRI', 'Datt_Cab', 'GIT_ant', 'TO', 'CRI2']
 
-# # name the traits for plotting and analysis in the same order as above
+# # name the traits for random_plotting and analysis in the same order as above
 # trait_names = ['tri-PRI', 'Datt_Cab', 'CRI2', 'GIT_ant', 'PRI', 'TO', 'PSSR']
 
 # name output file for stack array of traits selected
@@ -121,12 +121,12 @@ trait_df_2['area'] = area_2
 
 trait_df = pd.concat([trait_df_1, trait_df_2], ignore_index=True)
 
-# plotting combined areas
+# random_plotting combined areas
 
 sns.set(style="white", color_codes=True)
 g = sns.pairplot(trait_df, hue='area', kind="hist", palette='vlag_r', diag_kind="hist")
 
-# plotting individual area
+# random_plotting individual area
 area_1 = sns.pairplot(trait_df_1, hue='area', kind="hist", palette='vlag_r', diag_kind="hist")
 area_1.map_lower(corrfunc)
 plt.show()

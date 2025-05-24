@@ -144,7 +144,7 @@ idx_array = idx_array.replace(0, np.nan)
 dR_array = dR_array.replace(0, np.nan)
 ddR_array = ddR_array.replace(0, np.nan)
 
-# %% Preliminary plotting
+# %% Preliminary random_plotting
 # settings sns parameters
 sns.set()
 sns.set_theme(style='white')
