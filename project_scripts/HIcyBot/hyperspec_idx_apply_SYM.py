@@ -97,7 +97,7 @@ derivative = 0
 
 # select a list of indices (tune wavelengths to your liking below)
 index_list = ['SR_487_675', 'SR_508_630', 'SR_508_675', 'NDI_517_449',
-               'LAUC', 'ANMB_chla', 'ANCB']
+               'LAUC', 'ANMB_chla', 'ANCB', 'PRI_leaf']
 
 # %% import data
 # dask web interface: http://distributed.dask.org/en/latest/web.html

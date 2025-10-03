@@ -91,44 +91,38 @@ df_gpzda = df_gpzda.dropna(subset=['utc', 'day', 'month', 'year'])
 # Show the first few rows of the filtered DataFrame
 print(df_gpzda.head())
 
+#%% metashape cameras file
+# File path
+file_path = r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\capture\cameras_symp.txt"
+
+# Column names
+column_names = [
+    "Label", "X/Longitude", "Y/Latitude", "Z/Altitude",
+    "Yaw", "Pitch", "Roll",
+    "X_est", "Y_est", "Z_est",
+    "Yaw_est", "Pitch_est", "Roll_est"
+]
+
+# Load the data
+df = pd.read_csv(
+    file_path,
+    sep=';',
+    skiprows=1,            # Skip coordinate system line
+    names=column_names,    # Force header names
+    header=0,              # Treat next line as header but override with `names`
+    comment='#',           # Skip additional metadata lines
+    engine='python'
+)
+
+# Preview
+print(df.head())
+
+#%% prepare file
+
+#%% add correction borehead etc
+
+
 #%%
-# Set the path to your cameras.xml file
-xml_path = Path(
-    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\capture\cameras.xml")
-
-# Load and parse the XML
-tree = ET.parse(xml_path)
-root = tree.getroot()
-
-camera_data = []
-
-for camera in root.findall(".//camera"):
-    cam_id = camera.attrib.get('id')
-    label = camera.attrib.get('label')
-    transform_elem = camera.find('transform')
-
-    if transform_elem is not None and transform_elem.text:
-        values = list(map(float, transform_elem.text.strip().split()))
-        if len(values) == 16:
-            matrix = np.array(values).reshape((4, 4))
-            x, y, z = matrix[0, 3], matrix[1, 3], matrix[2, 3]
-            camera_data.append({
-                'id': cam_id,
-                'label': label,
-                'x': x,
-                'y': y,
-                'z': z,
-                'transform': matrix
-            })
-
-# Convert to DataFrame
-df_cameras = pd.DataFrame(camera_data)
-
-# Display key info
-print(df_cameras[['id', 'label', 'x', 'y', 'z']].head())
-
-# Optionally: save to CSV
-# df_cameras.to_csv("camera_positions.csv", index=False)
 
 #%% export
 
