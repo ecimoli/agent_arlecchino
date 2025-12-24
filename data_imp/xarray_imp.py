@@ -67,14 +67,16 @@ def read_header(fpath, process=True) -> dict:
 
 
 def _process_envi_fields(HDR: dict) -> dict:
-    '''subfunctions used to read header file information'''
-    lines, samples, bands = [int(HDR[_]) for _ in (
-        'lines',
-        'samples',
-        'bands')
-                             ]
-    interleave = HDR['interleave']
+    """Process ENVI header fields into usable metadata"""
 
+    lines = int(HDR['lines'])
+    samples = int(HDR['samples'])
+    bands = int(HDR['bands'])
+    interleave = HDR['interleave'].lower()
+
+    # ------------------
+    # shape + dims
+    # ------------------
     if interleave == 'bil':
         shape = (lines, bands, samples)
         dims = ('y', 'wavelength', 'x')
@@ -87,25 +89,49 @@ def _process_envi_fields(HDR: dict) -> dict:
         shape = (bands, lines, samples)
         dims = ('wavelength', 'y', 'x')
 
+    else:
+        raise ValueError(f"Unsupported ENVI interleave: {interleave}")
+
+    # ------------------
+    # dtype (FIXED)
+    # ------------------
     data_type = int(HDR['data type'])
-    if data_type == 4:
-        dtype = 'float32'
-    elif data_type == 8:
-        dtype = 'uint8'
-    elif data_type > 8:
-        dtype = 'uint16'
-    elif data_type == 2:
-        dtype = 'int16'
 
+    dtype_map = {
+        1: 'uint8',
+        2: 'int16',
+        3: 'int32',
+        4: 'float32',
+        5: 'float64',
+        12: 'uint16',
+        13: 'uint32',
+        14: 'int64',
+        15: 'uint64',
+    }
+
+    if data_type not in dtype_map:
+        raise ValueError(
+            f"Unsupported ENVI data type: {data_type}. "
+            "Please extend dtype_map."
+        )
+
+    dtype = dtype_map[data_type]
+
+    # ------------------
+    # wavelengths
+    # ------------------
     wavelength_arr = HDR['wavelength']
-    # remove the { & } at the start and end, and interpret as float
-    wavelengths = np.array([
-        float(_) for _ in wavelength_arr[1:-1].split(',')])
+    wavelengths = np.array(
+        [float(w) for w in wavelength_arr.strip('{}').split(',')]
+    )
 
-    HDR['wavelength'] = wavelengths
+    # ------------------
+    # update HDR
+    # ------------------
     HDR['shape'] = shape
-    HDR['dtype'] = dtype
     HDR['dims'] = dims
+    HDR['dtype'] = dtype
+    HDR['wavelength'] = wavelengths
 
     return HDR
 

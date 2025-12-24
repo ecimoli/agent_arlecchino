@@ -23,14 +23,14 @@ from modules.utilities_xr import *
 
 # define folder and file of hyperspectral image
 folder_in = Path(
-    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\calibrations")
+    r"D:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\calibrations")
 file_name = "K882A_T1_CET2_2023-11-12_01-44-43_radiance"
 spectra_file = folder_in / str(file_name + ".dat") #
 hdr_file = folder_in / str(file_name + ".hdr") #
 
 # define folder and file reference vector to normalize image
 ref_folder_in = Path(
-    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\ref_spectra")
+    r"d:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\ref_spectra")
 ref_file = ref_folder_in / "ref_symp.csv"
 
 # define output folders
@@ -42,7 +42,7 @@ ref_file = ref_folder_in / "ref_symp.csv"
 #     r"D:\2019_Cape_Evans_data\2018-19_processed_data\regress\out_" + file_name)
 
 data_folder_out = Path(
-    r"E:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\calibrations" + file_name)
+    r"d:\K882A_HYPERSPECTRAL_DIVES\202311_selected_dives\K882A_T1_symp_2023-11-12_01-44-43\calibrations" + file_name)
 
 daskreport_name = folder_in / 'dask-report.html'
 

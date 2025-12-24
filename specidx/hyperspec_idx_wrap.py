@@ -141,7 +141,7 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
             w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
             NDI = (w2_refl - w1_refl) / (w2_refl + w1_refl)
             NDI_xda = client.compute(NDI)
-            # NDI_xda = NDI_xda.result()
+            NDI_xda = NDI_xda.result()
             NDI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
             # new_xda.rio.update_attrs(xda.attrs, inplace=True)
             NDI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -197,56 +197,78 @@ def f_NDI(spectral_array, w1, w2, bands=None, client=None):
 
 def f_NDVI(spectral_array, w1, w2, bands=None, client=None):
     """
-    Normalized Use the NDVI tool to transform multispectral data into a single image band representing vegetation distribution.
-    The NDVI (Normalized Difference Vegetation Index) values indicate the amount of green vegetation present in the pixel.
-    Higher NDVI values indicate more green vegetation. Valid results fall between -1 and +1.
-    Range: − 1 to 1
+    NDVI = (R_w2 - R_w1) / (R_w2 + R_w1)
+
+    Range: [-1, 1]
     """
+
+    # ==============================
+    # XRARRAY PATH
+    # ==============================
     if isinstance(spectral_array, xr.DataArray):
+
+        # ---- ensure CRS exists
+        if spectral_array.rio.crs is None:
+            spectral_array.rio.write_crs(4326, inplace=True)
+
         w2_refl = spectral_array.sel(wavelength=w2, method='nearest')
         w1_refl = spectral_array.sel(wavelength=w1, method='nearest')
+
         NDVI = (w2_refl - w1_refl) / (w2_refl + w1_refl)
-        NDVI_xda = client.compute(NDVI)
-        # NDVI_xda = NDVI_xda.result()
-        NDVI_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        # new_xda.rio.update_attrs(xda.attrs, inplace=True)
-        NDVI_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return NDVI_xda
+
+        # ---- dask-safe compute
+        if client is not None:
+            NDVI = client.compute(NDVI)
+
+        # ---- propagate CRS / encoding
+        NDVI.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        NDVI.rio.update_encoding(spectral_array.encoding, inplace=True)
+
+        # ---- CRITICAL FIX: enforce spatial order
+        if set(NDVI.dims) >= {"latitude", "longitude"}:
+            NDVI = NDVI.transpose("latitude", "longitude")
+
+        return NDVI
+
+    # ==============================
+    # NUMPY / DATAFRAME PATH
+    # ==============================
     else:
-        # unfold data cube 3D to 2D
+        import numpy as np
+        import pandas as pd
+
+        # unfold data cube
         if isinstance(spectral_array, np.ndarray):
-            # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
             bands = list(spectral_array.columns.values)
             samples = list(spectral_array.index.values)
 
-        # find array index of selected target bands
-        temp = [abs(x - w1) for x in bands]
-        w1_index = temp.index(min(temp))
-        temp = [abs(x - w2) for x in bands]
-        w2_index = temp.index(min(temp))
+        # nearest band indices
+        w1_idx = np.argmin(np.abs(np.asarray(bands) - w1))
+        w2_idx = np.argmin(np.abs(np.asarray(bands) - w2))
 
-        # calculate number of pixels to process
-        rows = unfold_spec.shape[0]
-        NDVI = np.zeros(rows, dtype=float)
-        NDVI[:] = -1
+        w1_refl = unfold_spec[:, w1_idx]
+        w2_refl = unfold_spec[:, w2_idx]
 
-        # perform index computation formula for each row (pixel)
-        for r in range(rows):
-            w1_refl = unfold_spec[r, w1_index]
-            w2_refl = unfold_spec[r, w2_index]
-            if w1_refl != 0 and w2_refl != 0:
-                NDVI[r] = (w2_refl - w1_refl) / (w2_refl + w1_refl)
+        denom = w2_refl + w1_refl
+        NDVI = np.full_like(denom, -1.0, dtype=float)
+
+        valid = denom != 0
+        NDVI[valid] = (w2_refl[valid] - w1_refl[valid]) / denom[valid]
 
         if isinstance(spectral_array, np.ndarray):
-            NDVI = np.reshape(NDVI, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-            return NDVI
-        else:
-            NDVI = pd.DataFrame(data=NDVI, columns=['NDVI_'+ str(w1)+'_'+ str(w2)], index=samples)  # 1st row as the column names
-            return NDVI
+            return NDVI.reshape(
+                spectral_array.shape[0],
+                spectral_array.shape[1]
+            )
 
+        return pd.DataFrame(
+            NDVI,
+            index=samples,
+            columns=[f"NDVI_{w1}_{w2}"]
+        )
 
 # %% ##########################################################################
 def f_GIT_THREE_BAND(spectral_array, w1a, w1b, w2a, w2b, w3a, w3b, bands=None, client=None):
@@ -521,15 +543,15 @@ def f_AUC(spectral_array, w1, w2, bands=None, client=None):
     """Area Under the Curve (AUC): is a continuum removal technique
    applied to a spectral region to enhance the specific absorption features
    of biochemical constituents by normalising """
-
     if isinstance(spectral_array, xr.DataArray):
+        spectral_array.rio.write_crs(4326, inplace=True)
         peak = spectral_array.sel(wavelength=slice(w1, w2))
         endpoints = peak.isel(wavelength=[0, -1])
         continuum = endpoints.interp_like(peak, method='linear')
         crs = 1 - (peak / continuum).clip(1e-8, 1)
         AUC = crs.integrate('wavelength')  # / Apeak.max('W')
         AUC_xda = client.compute(AUC)
-        AUC_xda = AUC_xda.result()
+        #AUC_xda = AUC_xda.result()
         AUC_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
         # new_xda.rio.update_attrs(xda.attrs, inplace=True)
         AUC_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
@@ -638,59 +660,314 @@ def f_LAUC(spectral_array, w1, w2, bands=None, client=None):
 # %% ##########################################################################
 def f_ANMB(spectral_array, w1, w2, bands=None, client=None):
     """
-    This is script computing the ANMB optical index from reflectance
-    removed continuum at wrange1-wrange2 nm wavelength interval from n spectral bands
-    waveMBD = wavelength of the Maximal Bend Depth [nm]
-    """
-    if isinstance(spectral_array, xr.DataArray):
-        # Ensure CRS is set
-        if spectral_array.rio.crs is None:
-            spectral_array.rio.write_crs(4326, inplace=True)  # Set CRS to EPSG:4326 or another appropriate CRS
+    ANMB (Area Normalized Maximum Band depth)
 
+    Continuum-removed area normalized by maximum band depth
+    over the wavelength interval [w1, w2].
+
+    Parameters
+    ----------
+    spectral_array : xr.DataArray | np.ndarray | pd.DataFrame
+        Spectral data cube or unfolded spectra.
+    w1, w2 : float
+        Wavelength bounds (nm).
+    bands : list, optional
+        Required for NumPy input.
+    client : dask.distributed.Client, optional
+        Used to persist Dask-backed xarray results.
+
+    Returns
+    -------
+    xr.DataArray | np.ndarray | pd.DataFrame
+    """
+
+    # ================================================================
+    # XARRAY CASE (EnMAP / PRISMA / hyperspectral cubes)
+    # ================================================================
+    if isinstance(spectral_array, xr.DataArray):
+
+        # Ensure CRS exists (required by rioxarray)
+        if spectral_array.rio.crs is None:
+            spectral_array = spectral_array.rio.write_crs(4326)
+
+        # Crop spectral interval
+        peak = spectral_array.sel(wavelength=slice(w1, w2))
+
+        # Continuum endpoints
+        endpoints = peak.isel(wavelength=[0, -1])
+        continuum = endpoints.interp_like(peak, method="linear")
+
+        # Continuum removal (numerically safe)
+        cr = 1.0 - (peak / continuum).clip(1e-8, 1.0)
+
+        # ANMB computation
+        ANMB = cr.integrate("wavelength") / cr.max("wavelength")
+
+        # Remove any leftover singleton dimensions
+        ANMB = ANMB.squeeze(drop=True)
+
+        # Optional Dask persistence
+        if client is not None and ANMB.chunks is not None:
+            ANMB = client.persist(ANMB)
+
+        # Register spatial dimensions explicitly
+        ANMB = ANMB.rio.set_spatial_dims(
+            x_dim="longitude",
+            y_dim="latitude",
+            inplace=False
+        )
+
+        # Enforce GDAL-required (Y, X) order
+        ANMB = ANMB.transpose("latitude", "longitude")
+
+        # Preserve CRS
+        ANMB = ANMB.rio.write_crs(spectral_array.rio.crs)
+
+        # Metadata
+        ANMB.name = f"ANMB_{w1}_{w2}"
+        ANMB.attrs.update({
+            "long_name": "Area Normalized Maximum Band Depth",
+            "wavelength_range_nm": f"{w1}-{w2}"
+        })
+
+        return ANMB
+
+    # ================================================================
+    # NUMPY / PANDAS CASE (unfolded spectra)
+    # ================================================================
+    if isinstance(spectral_array, pd.DataFrame):
+        bands = np.asarray(spectral_array.columns, dtype=float)
+        data = spectral_array.to_numpy()
+        samples = spectral_array.index
+
+    elif isinstance(spectral_array, np.ndarray):
+        if bands is None:
+            raise ValueError("bands must be provided for NumPy input")
+        data = spectral_array.reshape(-1, len(bands))
+        bands = np.asarray(bands, dtype=float)
+
+    else:
+        raise TypeError("Unsupported input type")
+
+    # Replace non-positive values (continuum removal safety)
+    min_val = data[data > 0].min()
+    data[data <= 0] = min_val
+
+    # Crop spectral interval
+    mask = (bands >= w1) & (bands <= w2)
+    crop_data = data[:, mask]
+    crop_bands = bands[mask]
+
+    # Continuum removal (vectorized)
+    left = crop_data[:, 0][:, None]
+    right = crop_data[:, -1][:, None]
+    continuum = np.linspace(left, right, crop_data.shape[1], axis=1)
+    cr = 1.0 - (crop_data / continuum)
+
+    # ANMB computation
+    MBD = np.max(cr, axis=1)
+    AUC = np.trapz(cr, crop_bands, axis=1)
+    ANMB = AUC / MBD
+
+    # Restore structure
+    if isinstance(spectral_array, np.ndarray):
+        ny, nx = spectral_array.shape[1:3]
+        return ANMB.reshape(ny, nx)
+
+    return pd.DataFrame(
+        ANMB,
+        index=samples,
+        columns=[f"ANMB_{w1}_{w2}"]
+    )
+
+# %% ##########################################################################
+def f_ANMB_CCA(
+    spectral_array,
+    w1, w2,          # continuum window
+    w3, w4,          # integration / MBD window
+    bands=None,
+    client=None,
+    plot_check=False,
+    plot_idx=0
+):
+    """
+    Computes the ANMB_CCA optical index.
+
+    Continuum is fitted over [w1, w2].
+    Integration and max band depth are computed over [w3, w4].
+
+    Optional diagnostic plots show:
+      - raw spectrum
+      - continuum fit
+      - continuum-removed spectrum
+      - marked w1, w2, w3, w4
+
+    Parameters
+    ----------
+    spectral_array : xr.DataArray | np.ndarray | pd.DataFrame
+    w1, w2 : float
+        Continuum endpoints [nm]
+    w3, w4 : float
+        ANMB integration window [nm]
+    bands : array-like, optional
+        Wavelength vector (required for numpy / dataframe input)
+    client : dask.distributed.Client, optional
+    plot_check : bool
+        If True, generate diagnostic plots
+    plot_idx : int
+        Spectrum index for numpy / dataframe plotting
+
+    Returns
+    -------
+    xr.DataArray | np.ndarray | pd.DataFrame
+    """
+
+    # ------------------------------
+    # sanity checks
+    # ------------------------------
+    if not (w1 <= w3 <= w4 <= w2):
+        raise ValueError("Require w1 ≤ w3 ≤ w4 ≤ w2")
+
+    # ------------------------------
+    # plotting helper
+    # ------------------------------
+    def _plot_anmb_check(wl, raw, continuum, cr, w1, w2, w3, w4):
+        import matplotlib.pyplot as plt
+
+        fig, ax = plt.subplots(1, 2, figsize=(12, 4), sharex=True)
+
+        # ---- raw + continuum
+        ax[0].plot(wl, raw, 'k-', lw=1.5, label='Raw spectrum')
+        ax[0].plot(wl, continuum, 'r--', lw=2, label='Continuum')
+        ax[0].axvspan(w1, w2, color='grey', alpha=0.2, label='Continuum window')
+        ax[0].axvline(w1, color='k', ls=':')
+        ax[0].axvline(w2, color='k', ls=':')
+        ax[0].set_ylabel('Reflectance')
+        ax[0].set_title('Continuum fitting')
+        ax[0].legend()
+
+        # ---- continuum removed
+        ax[1].plot(wl, cr, 'b-', lw=1.5, label='CR spectrum')
+        ax[1].axvspan(w3, w4, color='orange', alpha=0.3, label='ANMB window')
+        for w in [w1, w2, w3, w4]:
+            ax[1].axvline(w, color='k', ls=':')
+        ax[1].set_ylabel('1 − R / Rc')
+        ax[1].set_title('Continuum-removed spectrum')
+        ax[1].legend()
+
+        for a in ax:
+            a.set_xlabel('Wavelength [nm]')
+            a.grid(True, alpha=0.3)
+
+        plt.tight_layout()
+        plt.show()
+
+    # ==============================
+    # XRARRAY PATH
+    # ==============================
+    if isinstance(spectral_array, xr.DataArray):
+
+        if spectral_array.rio.crs is None:
+            spectral_array.rio.write_crs(4326, inplace=True)
+
+        # ---- continuum window
         peak = spectral_array.sel(wavelength=slice(w1, w2))
         endpoints = peak.isel(wavelength=[0, -1])
-        continuum = endpoints.interp_like(peak, method='linear')
-        crs = 1 - (peak / continuum).clip(1e-8, 1)
-        ANMB = crs.integrate('wavelength') / crs.max('wavelength')
-        ANMB_xda = client.compute(ANMB)
-        # ANMB_xda = ANMB_xda.result()
-        ANMB_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
-        ANMB_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
-        return ANMB_xda
+        continuum = endpoints.interp_like(peak, method="linear")
+
+        # ---- continuum removal
+        cr_full = 1 - (peak / continuum).clip(1e-8, 1)
+
+        # ---- ANMB window
+        cr = cr_full.sel(wavelength=slice(w3, w4))
+
+        # ---- metrics
+        auc = cr.integrate("wavelength")
+        mbd = cr.max("wavelength")
+        ANMB_CCA = auc / mbd
+
+        # ---- compute (dask-safe)
+
+        ANMB_CCA = client.compute(ANMB_CCA)
+
+        # ---- plotting (single representative pixel)
+        if plot_check:
+            spec = spectral_array.isel(latitude=0, longitude=0)
+            raw = spec.sel(wavelength=slice(w1, w2)).values
+            cont = continuum.isel(latitude=0, longitude=0).values
+            cr_plot = cr_full.isel(latitude=0, longitude=0).values
+
+            _plot_anmb_check(
+                wl=peak.wavelength.values,
+                raw=raw,
+                continuum=cont,
+                cr=cr_plot,
+                w1=w1, w2=w2, w3=w3, w4=w4
+            )
+
+        ANMB_CCA.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        ANMB_CCA.rio.update_encoding(spectral_array.encoding, inplace=True)
+
+        return ANMB_CCA
+
+    # ==============================
+    # NUMPY / DATAFRAME PATH
+    # ==============================
     else:
-        # unfold data cube 3D to 2D
+        import numpy as np
+        import pandas as pd
+
+        # ---- unfold
         if isinstance(spectral_array, np.ndarray):
-            # unfold data cube 3D to 2D
             unfold_spec = spectral_array.reshape(-1, len(bands))
         else:
             unfold_spec = spectral_array.to_numpy()
-            bands = list(spectral_array.columns.values)
-            samples = list(spectral_array.index.values)
-        # Assigns negative and zero values the minimum value found in the imager else continuum removal and
-        # interpolation functions dont work
-        min_unfold_spec = unfold_spec[unfold_spec > 0].min()
-        unfold_spec[unfold_spec <= 0] = min_unfold_spec  # change
+            bands = np.asarray(spectral_array.columns.values)
+            samples = spectral_array.index.values
 
-        # crop spectral region where ANMB will be applied
-        crop_unfold_spec, bands = spectra_crop(unfold_spec, bands, w1, w2)
-        # apply continuum removal
-        cr_unfold_spec = continuum_removal(crop_unfold_spec, bands)
+        # ---- non-positive handling
+        min_val = unfold_spec[unfold_spec > 0].min()
+        unfold_spec[unfold_spec <= 0] = min_val
 
-        # find maximun band depth for every spectrum (column)
-        MBD = np.amax(cr_unfold_spec, axis=1)
+        # ---- continuum window
+        spec_cont, bands_cont = spectra_crop(unfold_spec, bands, w1, w2)
+        cr_cont = continuum_removal(spec_cont, bands_cont)
 
-        # computation of the Area Under Curve (AUC) of the continuum removed (CR) reflectance
-        AUC = np.trapz(cr_unfold_spec, bands, axis=1)
+        # ---- ANMB window
+        cr, bands_anmb = spectra_crop(cr_cont, bands_cont, w3, w4)
 
-        # computation of the ANMB
-        ANMB = AUC / MBD
+        # ---- metrics
+        mbd = np.max(cr, axis=1)
+        auc = np.trapz(cr, bands_anmb, axis=1)
+        ANMB_CCA = auc / mbd
 
-    if isinstance(spectral_array, np.ndarray):
-        ANMB = np.reshape(ANMB, (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1])))
-        return ANMB
-    else:
-        ANMB = pd.DataFrame(data=ANMB, index=samples, columns=['ANMB_'+ str(w1)+'_'+ str(w2)])  # 1st row as the column names
-        return ANMB
+        # ---- plotting
+        if plot_check:
+            i = plot_idx
+            raw = spec_cont[i, :]
+            cont = raw / (1 - cr_cont[i, :])
+            cr_plot = cr_cont[i, :]
+
+            _plot_anmb_check(
+                wl=bands_cont,
+                raw=raw,
+                continuum=cont,
+                cr=cr_plot,
+                w1=w1, w2=w2, w3=w3, w4=w4
+            )
+
+        if isinstance(spectral_array, np.ndarray):
+            return ANMB_CCA.reshape(
+                spectral_array.shape[0],
+                spectral_array.shape[1]
+            )
+
+        return pd.DataFrame(
+            ANMB_CCA,
+            index=samples,
+            columns=[f"ANMB_CCA_{w1}_{w2}_{w3}_{w4}"]
+        )
+
 
 # %% ##########################################################################
 def f_MPBI_75(spectral_array, w1, w2, constant_band, bands=None, client=None):
@@ -1591,6 +1868,75 @@ def f_RGRI(spectral_array, w1, w2, bands=None, client=None):
     else:
         RGRI = pd.DataFrame(data=RGRI, index=samples, columns=['RGRI'])  # 1st row as the column names
         return RGRI
+
+def f_SD(spectral_array, w1, bands=None, client=None):
+    """
+    SD (formerly RGRI)
+
+    Single-band reflectance extraction at wavelength w1.
+    Originally derived from Red-Green Ratio Index logic, but here
+    simplified to return the reflectance at the selected wavelength.
+
+    Parameters
+    ----------
+    spectral_array : xr.DataArray | np.ndarray | pd.DataFrame
+        Spectral data cube or unfolded spectra.
+    w1 : float
+        Target wavelength.
+    bands : list, optional
+        List of band wavelengths (required for numpy input).
+    client : dask client, optional
+        Dask client for computation.
+
+    Returns
+    -------
+    xr.DataArray | np.ndarray | pd.DataFrame
+        SD output in the same spatial/sample structure as input.
+    """
+
+    if isinstance(spectral_array, xr.DataArray):
+        w1 = spectral_array.sel(wavelength=w1, method='nearest')
+        SD = w1
+        SD_xda = client.compute(SD)
+        SD_xda = SD_xda.result()
+        SD_xda.rio.write_crs(spectral_array.rio.crs, inplace=True)
+        SD_xda.rio.update_encoding(spectral_array.encoding, inplace=True)
+        return SD_xda
+
+    else:
+        # unfold data cube 3D to 2D
+        if isinstance(spectral_array, np.ndarray):
+            unfold_spec = spectral_array.reshape(-1, len(bands))
+        else:
+            unfold_spec = spectral_array.to_numpy()
+            bands = list(spectral_array.columns.values)
+            samples = list(spectral_array.index.values)
+
+        # find array index of selected target band
+        temp = [abs(x - w1) for x in bands]
+        w1_index = temp.index(min(temp))
+
+        # calculate number of pixels to process
+        rows = unfold_spec.shape[0]
+        SD = np.zeros(rows, dtype=float)
+        SD[:] = -1
+
+        # perform SD computation for each row (pixel)
+        for r in range(rows):
+            w1_val = unfold_spec[r, w1_index]
+            if w1_val != 0:
+                SD[r] = w1_val
+
+    if isinstance(spectral_array, np.ndarray):
+        SD = np.reshape(
+            SD,
+            (len(spectral_array[:, 1, 1]), len(spectral_array[1, :, 1]))
+        )
+        return SD
+    else:
+        SD = pd.DataFrame(data=SD, index=samples, columns=['SD'])
+        return SD
+
 
 
 # %% ##########################################################################

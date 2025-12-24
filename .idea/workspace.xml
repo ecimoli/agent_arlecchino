@@ -5,13 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/calib/External_NAV_Converter.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/HIce/mineral_detection.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/bio_optical_apply.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/UHI_ecotone/bio_optical_apply_ECOTONE.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/UHI_ecotone/hyperspec_idx_apply_ECOTONE.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/project_scripts/HIce/temperature_logger.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/raw_nav_data.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/xarray_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/xarray_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/bio_optical_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/bio_optical_apply.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_SYM.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_SYM.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/nav_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/nav_data.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/nav_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/line_nav_data.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,25 +87,25 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Python.classification_stats.executor&quot;: &quot;Run&quot;,
-    &quot;Python.hyperspec_idx_apply_SYM.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/project_scripts/HIce&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Python.classification_stats.executor": "Run",
+    "Python.hyperspec_idx_apply_SYM.executor": "Run",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "git-widget-placeholder": "master",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/ecimoli/PycharmProjects/HSS/project_scripts/HIcyBot",
+    "node.js.detected.package.eslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="PyConsoleOptionsProvider">
     <option name="myPythonConsoleState">
       <console-settings>
@@ -110,11 +115,11 @@
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\HIcyBot" />
+      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\UHI_ecotone" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\HIce" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\project_scripts\gypsum_track" />
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity\FTD_upload" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\diversity" />
-      <recent name="C:\Users\ecimoli\PycharmProjects\HSS\scripts" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\ecimoli\PycharmProjects\HSS\calib" />
@@ -872,7 +877,33 @@
       <workItem from="1759206143591" duration="595000" />
       <workItem from="1759276712830" duration="2000" />
       <workItem from="1759300531786" duration="1314000" />
-      <workItem from="1759369543554" duration="22754000" />
+      <workItem from="1759369543554" duration="24724000" />
+      <workItem from="1759810329811" duration="28000" />
+      <workItem from="1759887235173" duration="6581000" />
+      <workItem from="1760077856074" duration="1105000" />
+      <workItem from="1760242618454" duration="1000" />
+      <workItem from="1760324679120" duration="1776000" />
+      <workItem from="1760392784274" duration="2458000" />
+      <workItem from="1760424855040" duration="1188000" />
+      <workItem from="1760485997091" duration="9680000" />
+      <workItem from="1760683695992" duration="1685000" />
+      <workItem from="1760841495688" duration="18599000" />
+      <workItem from="1762154001616" duration="431000" />
+      <workItem from="1762409512045" duration="435000" />
+      <workItem from="1763368587242" duration="591000" />
+      <workItem from="1763446176404" duration="6534000" />
+      <workItem from="1763455844821" duration="704000" />
+      <workItem from="1765329104942" duration="1187000" />
+      <workItem from="1765421263441" duration="31766000" />
+      <workItem from="1765525394302" duration="5921000" />
+      <workItem from="1765759307821" duration="20642000" />
+      <workItem from="1765848610403" duration="28154000" />
+      <workItem from="1765936095320" duration="3710000" />
+      <workItem from="1765940053503" duration="171000" />
+      <workItem from="1765940287680" duration="5121000" />
+      <workItem from="1766285435228" duration="3235000" />
+      <workItem from="1766388840053" duration="975000" />
+      <workItem from="1766456894133" duration="9950000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -1217,7 +1248,7 @@
       <option name="project" value="LOCAL" />
       <updated>1687743606527</updated>
     </task>
-    <option name="localTasksCounter" value="78" />
+    <option name="localTasksCounter" value="79" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
