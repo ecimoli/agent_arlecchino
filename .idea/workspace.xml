@@ -5,23 +5,26 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="3275d0c9-e714-4b87-ad10-236fda478274" name="Changes" comment="std upload">
-      <change afterPath="$PROJECT_DIR$/UHI_ecotone/bio_optical_apply_ECOTONE.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/UHI_ecotone/hyperspec_idx_apply_ECOTONE.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/HIce/temperature_logger.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/raw_nav_data.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/AGENTS.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/project_scripts/CE_panels_work/FF_Akan.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/project_scripts/satellite_saroma/PRISMA_EnMAP.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_imp/xarray_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/xarray_imp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/bio_optical_apply.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/bio_optical_apply.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_BEN.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_SYM.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/hyperspec_idx_apply_SYM.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/nav_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/line_nav_data.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/spectra_plot.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/hyperspec_idx_wrap.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_imp/envi_roi_ASCII_imp.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/project_scripts/HIcyBot/line_nav_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/project_scripts/HIcyBot/line_nav_data.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SYM.py" beforeDir="false" afterPath="$PROJECT_DIR$/specidx/df_spec_idx_apply_SYM.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_C:/Users/ecimoli/PycharmProjects/HSS" value="1wxzEXw6rwNwUr3wEIUK2gUBLmW" />
+    </persistenceIdMap>
+  </component>
+  <component name="CopilotUserSelectedChatMode">
+    <option name="chatModeId" value="Agent" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -29,6 +32,17 @@
         <option value="Jupyter Notebook" />
         <option value="Python Script" />
       </list>
+    </option>
+  </component>
+  <component name="FlaskConsoleOptions" custom-start-script="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass">
+    <envs>
+      <env key="FLASK_APP" value="app" />
+    </envs>
+    <option name="myCustomStartScript" value="import sys; print('Python %s on %s' % (sys.version, sys.platform)); sys.path.extend([WORKING_DIR_AND_PYTHON_PATHS])&#10;from flask.cli import ScriptInfo, NoAppException&#10;for module in [&quot;main.py&quot;, &quot;wsgi.py&quot;, &quot;app.py&quot;]:&#10;    try: locals().update(ScriptInfo(app_import_path=module, create_app=None).load_app().make_shell_context()); print(&quot;\nFlask App: %s&quot; % app.import_name); break&#10;    except NoAppException: pass" />
+    <option name="myEnvs">
+      <map>
+        <entry key="FLASK_APP" value="app" />
+      </map>
     </option>
   </component>
   <component name="Git.Settings">
@@ -73,6 +87,10 @@
   <component name="MarkdownSettingsMigration">
     <option name="stateVersion" value="1" />
   </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
   </component>
@@ -87,25 +105,32 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.classification_stats.executor": "Run",
-    "Python.hyperspec_idx_apply_SYM.executor": "Run",
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "WebServerToolWindowFactoryState": "false",
-    "git-widget-placeholder": "master",
-    "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "C:/Users/ecimoli/PycharmProjects/HSS/project_scripts/HIcyBot",
-    "node.js.detected.package.eslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.classification_stats.executor&quot;: &quot;Run&quot;,
+    &quot;Python.hyperspec_idx_apply_SYM.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/ecimoli/PycharmProjects/HSS/project_scripts/HIcyBot&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;terminal&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="PyConsoleOptionsProvider">
     <option name="myPythonConsoleState">
       <console-settings>
@@ -143,7 +168,9 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
@@ -166,7 +193,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/modules/classification_stats.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
@@ -189,7 +218,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/diversity/func_div_map_xr.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
@@ -212,7 +243,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="C:\Users\ecimoli\PycharmProjects\HSS\data_proc_scripts\scale_area_plotting_mean.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
@@ -235,7 +268,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/data_proc_scripts/spectral_index_apply.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
@@ -258,7 +293,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/modules/visual.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="true" />
@@ -281,8 +318,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-PY-243.26053.29" />
-        <option value="bundled-python-sdk-b1dbf8ef85a6-4df51de95216-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-243.26053.29" />
+        <option value="bundled-js-predefined-d6986cc7102b-3bd3a6803838-JavaScript-PY-261.22158.340" />
+        <option value="bundled-python-sdk-b63d5a1f7c97-b61e75351b1f-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-261.22158.340" />
       </set>
     </attachedChunks>
   </component>
@@ -903,7 +940,38 @@
       <workItem from="1765940287680" duration="5121000" />
       <workItem from="1766285435228" duration="3235000" />
       <workItem from="1766388840053" duration="975000" />
-      <workItem from="1766456894133" duration="9950000" />
+      <workItem from="1766456894133" duration="13239000" />
+      <workItem from="1767055246121" duration="26271000" />
+      <workItem from="1767416758884" duration="3000" />
+      <workItem from="1768440538584" duration="1799000" />
+      <workItem from="1768532379749" duration="5835000" />
+      <workItem from="1769387769816" duration="9183000" />
+      <workItem from="1769847555377" duration="981000" />
+      <workItem from="1769851860257" duration="3007000" />
+      <workItem from="1770032812577" duration="1261000" />
+      <workItem from="1771122891585" duration="4706000" />
+      <workItem from="1771496664277" duration="2000" />
+      <workItem from="1772178843894" duration="15724000" />
+      <workItem from="1772622970881" duration="14922000" />
+      <workItem from="1772760967412" duration="25352000" />
+      <workItem from="1773396134871" duration="1202000" />
+      <workItem from="1773631974988" duration="22527000" />
+      <workItem from="1773874496034" duration="9741000" />
+      <workItem from="1774322292173" duration="10000" />
+      <workItem from="1774588254646" duration="1329000" />
+      <workItem from="1775004668546" duration="3468000" />
+      <workItem from="1775100123338" duration="46000" />
+      <workItem from="1775100179276" duration="709000" />
+      <workItem from="1775101052616" duration="705000" />
+      <workItem from="1775101802223" duration="4624000" />
+      <workItem from="1775445249299" duration="2487000" />
+      <workItem from="1775520765782" duration="1663000" />
+      <workItem from="1775523919307" duration="2591000" />
+      <workItem from="1775627146315" duration="1340000" />
+      <workItem from="1775628675866" duration="3761000" />
+      <workItem from="1775632853581" duration="2668000" />
+      <workItem from="1776321183066" duration="1211000" />
+      <workItem from="1776730584843" duration="2546000" />
     </task>
     <task id="LOCAL-00018" summary="std upload">
       <created>1636958250254</created>
@@ -1248,7 +1316,7 @@
       <option name="project" value="LOCAL" />
       <updated>1687743606527</updated>
     </task>
-    <option name="localTasksCounter" value="79" />
+    <option name="localTasksCounter" value="80" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -1292,10 +1360,17 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/project_scripts/CE_panels_work/explore_CE18_19.py</url>
-          <line>115</line>
           <option name="timeStamp" value="2" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
+  </component>
+  <component name="github-copilot-workspace">
+    <instructionFileLocations>
+      <option value=".github/instructions" />
+    </instructionFileLocations>
+    <promptFileLocations>
+      <option value=".github/prompts" />
+    </promptFileLocations>
   </component>
 </project>
